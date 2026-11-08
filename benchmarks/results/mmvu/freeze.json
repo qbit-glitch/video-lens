@@ -1,0 +1,19 @@
+{
+ "git_commit": "00801613940d8afb7bb454be421267cacb19670f",
+ "split_checksum": "eed7c1c4906b38f3a445678e977567b77ff15b8bbb82c8beaeb340ba4b417e85",
+ "prompt_hash": "1fe315329aae2aedbbd9596965ff7f8146b6187a679cec3e14670bd6c13f2df1",
+ "system_prompt_sha256": "f81ea18c780034e146416f16550d0aa62b1176cdb997a42536485f87200daee9",
+ "model": "claude-haiku-5-5",
+ "schedule_seed": 20261108,
+ "max_hours": 1.0,
+ "selection_sha256": "0217db82eee4673bb49cda271cffdf1cb5fde7985ca2090fc6e324aef9f7b130",
+ "published_sha256": "missing",
+ "prepared_sha256": "50a9dff3716e822688c7c8336fa43ee8baf706f46c377d70a285fd5877128f35",
+ "effort": "",
+ "timeout_s": "900",
+ "whisper_model": "small",
+ "claude_version": "2.1.319 (Claude Code)",
+ "python": "3.12.11",
+ "platform": "macOS-26.6.2-arm64-arm-64bit",
+ "created_at": "2026-11-08T16:48:22+00:00"
+}
