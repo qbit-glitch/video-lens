@@ -25,6 +25,9 @@ def flag(args: list[str], name: str) -> str | None:
 
 def main() -> int:
     args = sys.argv[1:]
+    if args == ["--version"]:
+        sys.stdout.write("9.9.9 (Claude Code)\n")
+        return 0
     scenario = os.environ.get("FAKE_CLAUDE_SCENARIO", "ok")
     answer = os.environ.get("FAKE_CLAUDE_ANSWER", "C")
     log = os.environ.get("FAKE_CLAUDE_LOG")
