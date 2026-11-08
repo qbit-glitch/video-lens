@@ -91,6 +91,13 @@ Text from the index (speech, on-screen text, captions) is used to decide where t
 tools return real frames, and Claude is told to answer from the frames. A missing layer is not
 an error: results come from the layers that exist, with a note.
 
+The default caption model (`mlx-community/Qwen2.5-VL-3B-Instruct-4bit`) is distributed under
+the Qwen research license, which does not allow commercial use. For commercial use set
+`VIDEO_LENS_CAPTION_MODEL` to a model whose license fits. The image-search model is SigLIP
+(Apache 2.0 weights as published on the Hub; check the license of the repo you configure).
+The image-text model reads English: a query in a script its vocabulary lacks (for example
+Chinese) is refused by `video_find`, and `video_evidence` falls back to text matches.
+
 What is and is not claimed: the question router in `video_evidence` is a fixed keyword
 heuristic, not a model. Ranking quality depends on SigLIP, which handles scenes and objects
 better than fine detail or small text (use `video_frames` with a crop for that). Whether the

@@ -5,6 +5,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from index_fakes import FakeEmbedder, build_color_video
@@ -72,3 +73,20 @@ def test_load_frame_files_skips_unreadable(tmp_path: Path) -> None:
     assert times.tolist() == [1.5]
     assert arr.shape == (1, INPUT_SIZE, INPUT_SIZE, 3)
     assert arr[0, 0, 0, 0] > 250 and arr[0, 0, 0, 1:].max() < 5  # JPEG is lossy
+
+
+def test_noisy_stderr_does_not_stall_sampling(tmp_path: Path, settings: Settings,
+                                              monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+    from dataclasses import replace
+
+    import video_lens.index.sampler as sampler
+
+    script = ("import sys\n"
+              "sys.stderr.write('x' * 400000)\n"
+              "sys.stderr.flush()\n"
+              "sys.stdout.buffer.write(bytes(224 * 224 * 3 * 3))\n")
+    monkeypatch.setattr(sampler, "_command", lambda *_a: [sys.executable, "-c", script])
+    quick = replace(settings, tool_timeout_s=5)
+    parts = list(sampler.iter_batches(tmp_path / "v.mp4", (0.0, 3.0), 1.0, 3, quick))
+    assert sum(len(t) for t, _ in parts) == 3

@@ -74,3 +74,29 @@ def test_empty_layer_returns_empty() -> None:
 def test_default_gap_scales() -> None:
     assert default_gap(600.0, 6, 0.5) == 50.0
     assert default_gap(10.0, 6, 2.0) == 4.0
+
+
+def test_token_budget_keeps_option_when_characters_are_expensive() -> None:
+    def tokens(text: str) -> int:  # worst case: every character is a token (non-English text)
+        return len(text)
+
+    [query] = option_queries("why " * 100, ["zebra"], count_tokens=tokens, max_tokens=30)
+    assert query.endswith("zebra") and tokens(query) <= 30
+
+
+def test_token_budget_shortens_an_oversized_option() -> None:
+    [query] = option_queries("what", ["x" * 200], count_tokens=len, max_tokens=30)
+    assert 0 < len(query) <= 30
+
+
+def test_search_visual_uses_the_embedders_token_counter() -> None:
+    class Counting(FakeEmbedder):
+        max_tokens = 24
+
+        def count_tokens(self, text: str) -> int:
+            return len(text)
+
+    emb = Counting()
+    search_visual(_layer(SEGMENTS), emb, "long question " * 20, ("red", "green"), 2, 1.0)
+    assert all(len(t) <= 24 for t in emb.text_calls[0])
+    assert all(t.endswith(w) for t, w in zip(emb.text_calls[0], ("red", "green"), strict=True))

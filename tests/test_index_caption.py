@@ -149,3 +149,13 @@ def test_caption_model_is_shared_between_instances(monkeypatch: pytest.MonkeyPat
     MlxVlmCaptioner(settings).load()
     MlxVlmCaptioner(settings).load()
     assert opened == [settings.caption_model]
+
+
+def test_missing_model_hint_names_the_caption_download_flag(app: AppContext, tmp_path: Path,
+                                                           monkeypatch: pytest.MonkeyPatch
+                                                           ) -> None:
+    monkeypatch.setattr("video_lens.index.backends.available_captioner", lambda _s: None)
+    rec = _ingested(app, tmp_path)
+    text = ensure_layers(_with(app, None), rec.video_id, ["embed", "captions"],
+                         ProgressReporter())
+    assert "--fetch-captions" in text and "--fetch-models" not in text

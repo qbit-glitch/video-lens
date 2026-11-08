@@ -94,6 +94,10 @@ class Store:
         path.mkdir(parents=True, exist_ok=True)
         return path
 
+    def path_for(self, video_id: str) -> Path:
+        """Directory path for ``video_id`` without creating it (it may have been evicted)."""
+        return self.root / self._check(video_id)
+
     @contextmanager
     def lock(self, video_id: str, name: str = "") -> Iterator[None]:
         """Exclusive cross-thread, cross-process lock for one video id.

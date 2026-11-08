@@ -40,6 +40,7 @@ class EmbedLayer:
     interval: float
     times: np.ndarray
     vectors: np.ndarray
+    options_fp: str = ""  # the ingest this was built from; a different ingest invalidates it
 
 
 @dataclass(frozen=True)
@@ -48,3 +49,4 @@ class TextLayer:
 
     backend: str
     units: tuple[TextUnit, ...]
+    options_fp: str = ""  # the ingest this was built from; a different ingest invalidates it

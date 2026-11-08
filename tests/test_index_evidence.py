@@ -43,7 +43,15 @@ def test_render_snippets_empty() -> None:
 def test_load_units_collects_layers(tmp_path: Path) -> None:
     rec = make_record(transcript=Transcript("en", "x", "present", (Segment(1.0, 2.0, "hello"),)))
     files = IndexFiles(tmp_path / "index")
-    files.save_text("ocr", TextLayer("o", (TextUnit(3.0, 4.0, "ocr", "TEXT"),)))
+    files.save_text("ocr", TextLayer("o", (TextUnit(3.0, 4.0, "ocr", "TEXT"),), options_fp="fp"))
     units = load_units(rec, files)
     assert [u.text for u in units["speech"]] == ["hello"]
     assert [u.text for u in units["ocr"]] == ["TEXT"] and units["caption"] == []
+
+
+def test_load_units_ignores_layers_from_other_ingest_options(tmp_path: Path) -> None:
+    rec = make_record()
+    files = IndexFiles(tmp_path / "index")
+    files.save_text("ocr", TextLayer("o", (TextUnit(3.0, 4.0, "ocr", "STALE"),),
+                                      options_fp="some-older-ingest"))
+    assert load_units(rec, files)["ocr"] == []

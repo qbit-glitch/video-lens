@@ -106,9 +106,9 @@ def test_sessions_are_shared_between_instances(monkeypatch: pytest.MonkeyPatch,
 
     opened: list[str] = []
 
-    def fake_open(s: Settings) -> tuple[str, str, str]:
+    def fake_open(s: Settings) -> tuple[str, str, str, str]:
         opened.append(s.index_model)
-        return ("vision", "text", "tokenizer")
+        return ("vision", "text", "tokenizer", "counter")
 
     monkeypatch.setattr(embed_siglip, "_open_sessions", fake_open)
     monkeypatch.setattr(embed_siglip, "_LOADED", {})
@@ -116,3 +116,20 @@ def test_sessions_are_shared_between_instances(monkeypatch: pytest.MonkeyPatch,
     first.load()
     second.load()
     assert opened == [settings.index_model]
+
+
+@pytest.mark.slow
+def test_real_tokenizer_counts_tokens_and_flags_unreadable_scripts() -> None:
+    from video_lens.index.retrieve import option_queries
+
+    settings = load_settings({})
+    emb = OnnxSiglip(settings)
+    if not emb.available():
+        pytest.skip("SigLIP ONNX models are not cached; run video-lens-mcp --fetch-models")
+    russian = "Какого цвета машина в конце видео и что рядом с ней? " * 3
+    assert emb.count_tokens(russian) > emb.count_tokens("What colour is the car at the end? " * 3)
+    assert emb.understands("a red car on a road") is True
+    assert emb.understands("一只红色的汽车") is False
+    [query] = option_queries(russian, ["зебра"], count_tokens=emb.count_tokens,
+                             max_tokens=emb.max_tokens)
+    assert query.endswith("зебра") and emb.count_tokens(query) <= emb.max_tokens

@@ -43,4 +43,4 @@ def build_caption_layer(app: AppContext, rec: VideoRecord, captioner: Captioner,
             continue
         end = frames[index + 1].t if index + 1 < len(frames) else rec.info.duration
         units.append(TextUnit(frame.t, end, "caption", text))
-    return TextLayer(captioner.name, tuple(units))
+    return TextLayer(captioner.name, tuple(units), rec.options_fp)

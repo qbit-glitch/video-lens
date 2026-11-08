@@ -22,8 +22,9 @@ _MIN_WIDTH = 160
 
 
 def load_units(rec: VideoRecord, files: IndexFiles) -> dict[str, list[TextUnit]]:
-    """Every text unit available for a video, by kind (missing layers give empty lists)."""
-    ocr, captions = files.load_text("ocr"), files.load_text("captions")
+    """Every text unit available for a video, by kind (missing or stale layers give empty lists)."""
+    ocr = files.load_text("ocr", rec.options_fp)
+    captions = files.load_text("captions", rec.options_fp)
     return {"speech": speech_units(rec),
             "ocr": list(ocr.units) if ocr else [],
             "caption": list(captions.units) if captions else []}

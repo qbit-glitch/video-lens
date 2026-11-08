@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import subprocess  # noqa: S404
+import tempfile
 import threading
 from collections.abc import Callable, Iterator, Sequence
 
@@ -50,9 +51,11 @@ def iter_batches(video: object, win: tuple[float, float], interval: float, batch
     """
     argv = _command(str(video), win, interval)
     timeout = max(float(settings.tool_timeout_s), (win[1] - win[0]) / _SCAN_SPEED)
+    # stderr goes to a file: a corrupt video makes ffmpeg write far more than a pipe buffer
+    # holds, and an unread full pipe would stall ffmpeg and this reader until the timeout.
+    err_file = tempfile.TemporaryFile()  # noqa: SIM115 - closed in the finally block below
     proc = subprocess.Popen(  # noqa: S603
-        argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
-        shell=False)
+        argv, stdout=subprocess.PIPE, stderr=err_file, stdin=subprocess.DEVNULL, shell=False)
     timed_out = threading.Event()
 
     def _kill() -> None:
@@ -83,10 +86,12 @@ def iter_batches(video: object, win: tuple[float, float], interval: float, batch
         if proc.poll() is None:
             proc.kill()
         proc.wait()
-        stderr = proc.stderr.read().decode(errors="replace") if proc.stderr else ""
-        for stream in (proc.stdout, proc.stderr):
-            if stream is not None:
-                stream.close()
+        err_file.seek(0, 2)
+        err_file.seek(max(0, err_file.tell() - _STDERR_TAIL))
+        stderr = err_file.read().decode(errors="replace")
+        err_file.close()
+        if proc.stdout is not None:
+            proc.stdout.close()
     if timed_out.is_set():
         raise ToolTimeout(f"ffmpeg timed out after {timeout:.0f}s while sampling frames",
                           hint="Raise VIDEO_LENS_TOOL_TIMEOUT_S or index a shorter window.")

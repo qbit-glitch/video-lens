@@ -317,3 +317,125 @@ async def test_find_after_source_deleted_is_a_clean_error(client: LazyClient,
     result = await call(client, "video_find", video_id=vid, query="red")
     assert result.is_error and "no longer available" in texts(result)
     assert "video_ingest" in texts(result)
+
+
+class _Gardening(_Speech):
+    def transcribe(self, audio: Path, language: str | None,
+                   model: str) -> tuple[list[Segment], str | None]:
+        return [Segment(0.5, 1.5, "plant the tomatoes at the edge of the bed"),
+                Segment(3.0, 4.0, "water the roses in the morning")], "en"
+
+
+@pytest.mark.asyncio
+async def test_evidence_ignores_unrelated_transcript(client: LazyClient, make_video: MakeVideo,
+                                                     monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(select_module, "available_backends", lambda: [_Gardening()])
+    vid = await _watch(client, make_video("talking_head_speech"))
+    result = await call(client, "video_evidence", video_id=vid,
+                        question="What colour is the car at the end of the video?")
+    assert not result.is_error, texts(result)
+    assert not re.search(r"\((?:[a-z]+\+)*speech(?:\+[a-z]+)*\)", texts(result)), texts(result)
+
+
+@pytest.mark.asyncio
+async def test_evidence_degrades_when_layer_exists_but_model_is_gone(
+        settings: Settings, make_video: MakeVideo, monkeypatch: pytest.MonkeyPatch) -> None:
+    video = make_video("talking_head_speech")
+    first = LazyClient(build_server(settings, IndexBackends(embedder=FakeEmbedder())))
+    vid = await _watch(first, video)
+    await call(first, "video_index", video_id=vid)
+    gone = _no_embedder_client(settings, monkeypatch)
+    result = await call(gone, "video_evidence", video_id=vid,
+                        question="What does the speaker say about the second sentence?")
+    assert not result.is_error, texts(result)
+    assert "visual search is unavailable" in texts(result) and images(result) == []
+
+
+@pytest.mark.asyncio
+async def test_windowed_ingest_spreads_results_over_the_ingested_span(
+        client: LazyClient, tmp_path: Path) -> None:
+    video = build_color_video(tmp_path / "long.mp4",
+                              ["red", "green", "blue", "yellow", "white", "black"], 10.0)
+    result = await ingest_and_wait(client, str(video), window_start=10.0, window_end=20.0)
+    vid = re.search(r"video_id: ([0-9a-f]{12})", texts(result))[1]  # type: ignore[index]
+    found = await call(client, "video_find", video_id=vid, query="green", max_results=6)
+    assert not found.is_error, texts(found)
+    assert len(_times(texts(found))) >= 5  # not capped by the 60 s source duration
+
+
+@pytest.mark.asyncio
+async def test_find_and_evidence_share_one_index_job(settings: Settings, rgb: Path) -> None:
+    client = LazyClient(build_server(settings, IndexBackends(embedder=_Slow())))
+    vid = await _watch(client, rgb)
+    a = texts(await call(client, "video_find", video_id=vid, query="red", wait_seconds=0))
+    b = texts(await call(client, "video_evidence", video_id=vid, question="find red",
+                         wait_seconds=0))
+    ids = [re.search(r"job_id: (\w+)", t) for t in (a, b)]
+    assert all(ids) and ids[0][1] == ids[1][1]  # type: ignore[index]
+
+
+class _SlowOcr(FakeOcr):
+    def read(self, image: Path) -> str:
+        time.sleep(0.4)
+        return "slow words here"
+
+
+@pytest.mark.asyncio
+async def test_evidence_does_not_wait_for_ocr(settings: Settings, rgb: Path) -> None:
+    client = LazyClient(build_server(settings, IndexBackends(embedder=FakeEmbedder(),
+                                                              ocr=_SlowOcr())))
+    vid = await _watch(client, rgb)
+    started = time.monotonic()
+    result = await call(client, "video_evidence", video_id=vid, question="find red")
+    assert not result.is_error and images(result)
+    assert "being indexed in the background" in texts(result)
+    assert time.monotonic() - started < 5.0
+
+
+@pytest.mark.asyncio
+async def test_evidence_builds_ocr_even_when_the_embedder_is_missing(
+        settings: Settings, rgb: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    class Words(FakeOcr):
+        def read(self, image: Path) -> str:
+            return "Quarterly revenue chart"
+
+    def boom(_s: Settings) -> FakeEmbedder:
+        raise IndexUnavailable("no model", hint="Run: video-lens-mcp --fetch-models")
+
+    monkeypatch.setattr("video_lens.index.backends.get_embedder", boom)
+    client = LazyClient(build_server(settings, IndexBackends(ocr=Words())))
+    vid = await _watch(client, rgb)
+    await call(client, "video_evidence", video_id=vid, question="revenue chart")  # starts OCR
+    hits = ""
+    for _ in range(40):
+        hits = texts(await call(client, "video_search", video_id=vid, query="revenue",
+                                scope="screen"))
+        if "Quarterly revenue chart" in hits:
+            break
+        time.sleep(0.25)
+    assert "Quarterly revenue chart" in hits
+    again = texts(await call(client, "video_evidence", video_id=vid, question="revenue chart"))
+    assert "Quarterly revenue chart" in again
+
+
+class _Blind(FakeEmbedder):
+    def understands(self, text: str) -> bool:
+        return False
+
+
+@pytest.mark.asyncio
+async def test_find_rejects_text_the_model_cannot_read(settings: Settings, rgb: Path) -> None:
+    client = LazyClient(build_server(settings, IndexBackends(embedder=_Blind())))
+    vid = await _watch(client, rgb)
+    result = await call(client, "video_find", video_id=vid, query="一只红色的汽车")
+    assert result.is_error and "invalid_argument" in texts(result) and "English" in texts(result)
+
+
+@pytest.mark.asyncio
+async def test_evidence_skips_the_visual_leg_for_text_the_model_cannot_read(
+        settings: Settings, make_video: MakeVideo) -> None:
+    client = LazyClient(build_server(settings, IndexBackends(embedder=_Blind())))
+    vid = await _watch(client, make_video("talking_head_speech"))
+    result = await call(client, "video_evidence", video_id=vid, question="second sentence")
+    assert not result.is_error, texts(result)
+    assert "cannot read this text" in texts(result) and images(result) == []

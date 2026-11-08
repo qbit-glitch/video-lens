@@ -96,3 +96,27 @@ def test_truncated_npz_loads_as_none(tmp_path: Path) -> None:
     path.write_bytes(path.read_bytes()[:200])  # a crash mid-copy leaves a cut zip
     assert files.load_embed() is None
     assert not path.exists()
+
+
+def test_options_fp_roundtrip_and_mismatch_reads_as_missing(tmp_path: Path) -> None:
+    files = IndexFiles(tmp_path / "index")
+    files.save_embed(EmbedLayer("fake", 2.0, np.zeros(1, np.float32), np.zeros((1, 8), np.float16),
+                                options_fp="abc"))
+    files.save_text("ocr", TextLayer("o", (), options_fp="abc"))
+    assert files.load_embed("abc") is not None and files.load_text("ocr", "abc") is not None
+    assert files.load_embed("other") is None and files.load_text("ocr", "other") is None
+    assert files.load_embed() is not None  # no expectation: any layer is returned
+    assert files.status("other") == {"embed": None, "ocr": None, "captions": None}
+
+
+def test_save_into_removed_video_dir_raises_not_found(tmp_path: Path) -> None:
+    import pytest
+
+    from video_lens.errors import NotFound
+
+    files = IndexFiles(tmp_path / "gone-video" / "index")
+    with pytest.raises(NotFound):
+        files.save_embed(_embed())
+    with pytest.raises(NotFound):
+        files.save_text("ocr", TextLayer("o", ()))
+    assert not (tmp_path / "gone-video").exists()

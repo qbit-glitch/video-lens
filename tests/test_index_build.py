@@ -176,3 +176,42 @@ def test_submit_index_job_returns_status_text(app: AppContext, rgb_record: Video
     done = app.jobs.wait(job.id, 30)
     assert done.state == "done" and isinstance(done.result, str)
     assert "embed ✓" in done.result
+
+
+def test_reingest_with_new_options_rebuilds_index(app: AppContext, embedder: FakeEmbedder,
+                                                  tmp_path: Path) -> None:
+    video = build_color_video(tmp_path / "re.mp4", ["red", "green", "blue"], 4.0)
+    windowed = _ingest(app, video, window=Window(4.0, 10.0))
+    ensure_layers(app, windowed.video_id, ["embed"], ProgressReporter())
+    first = IndexFiles(index_dir(app, windowed.video_id)).load_embed()
+    assert first is not None and first.times.min() >= 4.0
+    full = _ingest(app, video)  # same video id, different options: frames and window change
+    assert full.video_id == windowed.video_id and full.options_fp != windowed.options_fp
+    seen = embedder.images_seen
+    ensure_layers(app, full.video_id, ["embed"], ProgressReporter())
+    rebuilt = IndexFiles(index_dir(app, full.video_id)).load_embed(full.options_fp)
+    assert rebuilt is not None and rebuilt.times.min() < 1.0
+    assert embedder.images_seen > seen
+
+
+def test_delete_during_build_does_not_resurrect_directory(app: AppContext,
+                                                          rgb_record: VideoRecord) -> None:
+    class Deleting(FakeEmbedder):
+        def embed_images(self, frames: np.ndarray) -> np.ndarray:
+            app.store.delete(rgb_record.video_id)
+            return super().embed_images(frames)
+
+    ctx = AppContext(app.settings, app.store, app.jobs, index=IndexBackends(embedder=Deleting()))
+    with pytest.raises(NotFound):
+        build_embed_layer(ctx, rgb_record, ProgressReporter())
+    assert not (app.store.root / rgb_record.video_id).exists()
+
+
+def test_build_touches_video_so_it_is_not_the_lru_victim(app: AppContext,
+                                                         rgb_record: VideoRecord) -> None:
+    import os
+
+    marker = app.store.root / rgb_record.video_id / ".last_used"
+    os.utime(marker, (1.0, 1.0))
+    build_embed_layer(app, rgb_record, ProgressReporter())
+    assert marker.stat().st_mtime > 1_000_000

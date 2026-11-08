@@ -55,18 +55,19 @@ def tokenize(tokenizer: Any, texts: Sequence[str]) -> np.ndarray:
     return np.array([e.ids for e in encoded], dtype=np.int64)
 
 
-_LOADED: dict[str, tuple[Any, Any, Any]] = {}  # model id -> (vision, text, tokenizer)
+_LOADED: dict[str, tuple[Any, Any, Any, Any]] = {}  # id -> (vision, text, tokenizer, counter)
 _LOAD_LOCK = threading.Lock()
 
 
-def _open_sessions(settings: Settings) -> tuple[Any, Any, Any]:
+def _open_sessions(settings: Settings) -> tuple[Any, Any, Any, Any]:
     import onnxruntime as ort
     from tokenizers import Tokenizer
 
     vision, text, tok = fetch_models(settings)
     providers = ["CPUExecutionProvider"]
     return (ort.InferenceSession(vision, providers=providers),
-            ort.InferenceSession(text, providers=providers), Tokenizer.from_file(tok))
+            ort.InferenceSession(text, providers=providers), Tokenizer.from_file(tok),
+            Tokenizer.from_file(tok))  # the last one never pads or truncates: for counting
 
 
 def _unit(rows: np.ndarray) -> np.ndarray:
@@ -80,6 +81,7 @@ class OnnxSiglip:
     """SigLIP base (224 px) with vision and text towers as separate ONNX sessions."""
 
     dim = 768
+    max_tokens = _TEXT_LEN
 
     def __init__(self, settings: Settings) -> None:
         self.name = f"onnx-siglip:{settings.index_model}"  # vectors are only comparable per model
@@ -87,6 +89,7 @@ class OnnxSiglip:
         self._vision: Any = None
         self._text: Any = None
         self._tokenizer: Any = None
+        self._counter: Any = None
 
     def available(self) -> bool:
         """True when the model files are cached, or can be downloaded now."""
@@ -104,7 +107,22 @@ class OnnxSiglip:
         with _LOAD_LOCK:
             if self._settings.index_model not in _LOADED:
                 _LOADED[self._settings.index_model] = _open_sessions(self._settings)
-            self._vision, self._text, self._tokenizer = _LOADED[self._settings.index_model]
+            (self._vision, self._text, self._tokenizer,
+             self._counter) = _LOADED[self._settings.index_model]
+
+    def count_tokens(self, text: str) -> int:
+        """How many tokens ``text`` takes in the text tower (including its end marker)."""
+        self.load()
+        return len(self._counter.encode(text.lower()).ids)
+
+    def understands(self, text: str) -> bool:
+        """False when most of the text is outside the tokenizer's vocabulary (e.g. Chinese)."""
+        self.load()
+        encoding = self._counter.encode(text.lower())
+        unknown = self._counter.token_to_id("<unk>")
+        words = [i for i, special in zip(encoding.ids, encoding.special_tokens_mask, strict=True)
+                 if not special]
+        return unknown is None or not words or words.count(unknown) * 2 < len(words)
 
     def embed_images(self, frames: np.ndarray) -> np.ndarray:
         """Unit-norm image vectors for ``(n, 224, 224, 3)`` uint8 frames."""

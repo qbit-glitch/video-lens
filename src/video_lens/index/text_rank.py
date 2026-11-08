@@ -14,6 +14,28 @@ __all__ = ["rank_units", "speech_units"]
 _K1 = 1.5
 _B = 0.75
 _MIN_PREFIX = 3  # a query word also matches longer words it starts, from this length
+_CUTOFF = 0.25  # hits scoring below this share of the best hit are noise
+_MAX_QUERY_TOKENS = 32
+# Function words say nothing about where a moment is; without dropping them every question
+# matches every transcript line that contains "the" or "at".
+_STOPWORDS = frozenset(
+    "a about above after again against all am an and any are as at be because been before being "
+    "below between both but by can could did do does doing down during each few for from further "
+    "had has have having he her here hers him his how i if in into is it its just me more most "
+    "my no nor not now of off on once only or other our out over own same she should so some "
+    "such than that the their them then there these they this those through to too under until "
+    "up very was we were what when where which while who whom why will with would you your".split())
+
+
+def _query_tokens(query: str) -> list[str]:
+    """Content words of ``query``: no function words or single letters, no repeats."""
+    seen: dict[str, None] = {}
+    for token in normalize_text(query).split():
+        if UNSPACED.search(token):
+            seen[token] = None
+        elif len(token) > 1 and token not in _STOPWORDS:
+            seen[token] = None
+    return list(seen)[:_MAX_QUERY_TOKENS]
 
 
 def speech_units(rec: VideoRecord) -> list[TextUnit]:
@@ -38,7 +60,7 @@ def rank_units(units: Sequence[TextUnit], query: str,
     Words match whole words or, from three letters, the start of longer words; text in
     scripts written without spaces (Chinese, Japanese, Thai...) matches by substring.
     """
-    tokens = normalize_text(query).split()
+    tokens = _query_tokens(query)
     if not tokens or not units or k <= 0:
         return []
     texts = [normalize_text(u.text) for u in units]
@@ -56,6 +78,7 @@ def rank_units(units: Sequence[TextUnit], query: str,
             if tf:
                 norm = tf + _K1 * (1.0 - _B + _B * lengths[i] / avg)
                 scores[i] += idf * tf * (_K1 + 1.0) / norm
-    ranked = sorted((i for i, sc in enumerate(scores) if sc > 0),
+    floor = _CUTOFF * max(scores)
+    ranked = sorted((i for i, sc in enumerate(scores) if sc > 0 and sc >= floor),
                     key=lambda i: (-scores[i], units[i].t))
     return [(units[i], scores[i]) for i in ranked[:k]]

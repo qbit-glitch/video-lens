@@ -18,8 +18,8 @@ from video_lens.index.sampler import iter_batches, load_frame_files, plan_interv
 from video_lens.jobs import Job, ProgressReporter
 from video_lens.models import VideoRecord
 
-__all__ = ["LAYERS", "build_embed_layer", "ensure_layers", "index_dir", "status_text",
-           "submit_index"]
+__all__ = ["LAYERS", "build_embed_layer", "ensure_layers", "index_dir", "missing_layers",
+           "status_text", "submit_index"]
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ _BATCH = 32
 
 def index_dir(app: AppContext, video_id: str) -> Path:
     """Where a video's index files live."""
-    return app.store.video_dir(video_id) / "index"
+    return app.store.path_for(video_id) / "index"  # never recreates an evicted video
 
 
 def build_embed_layer(app: AppContext, rec: VideoRecord, progress: ProgressReporter) -> EmbedLayer:
@@ -48,6 +48,7 @@ def build_embed_layer(app: AppContext, rec: VideoRecord, progress: ProgressRepor
     win = (max(0.0, stored[0]), min(duration, stored[1]))
     interval = plan_interval(win[1] - win[0], app.settings.index_max_frames)
     progress.stage("indexing", 0.05)
+    app.store.touch(rec.video_id)
     times: list[np.ndarray] = []
     vectors: list[np.ndarray] = []
     span = max(1e-6, win[1] - win[0])
@@ -55,6 +56,7 @@ def build_embed_layer(app: AppContext, rec: VideoRecord, progress: ProgressRepor
                                             progress.cancelled):
         times.append(batch_times)
         vectors.append(embedder.embed_images(frames))
+        app.store.touch(rec.video_id)  # a long build must not make this video the LRU victim
         progress.stage("indexing", 0.05 + 0.8 * min(1.0, (float(batch_times[-1]) - win[0]) / span))
     kept_times, kept_frames = load_frame_files(rec.frames)
     if len(kept_times):
@@ -66,21 +68,37 @@ def build_embed_layer(app: AppContext, rec: VideoRecord, progress: ProgressRepor
     all_times = np.concatenate(times).astype(np.float32)
     order = np.argsort(all_times, kind="stable")
     layer = EmbedLayer(embedder.name, interval, all_times[order],
-                       np.concatenate(vectors)[order].astype(np.float16))
+                       np.concatenate(vectors)[order].astype(np.float16), rec.options_fp)
     progress.stage("saving", 0.95)
     IndexFiles(index_dir(app, rec.video_id)).save_embed(layer)
     return layer
 
 
-def status_text(files: IndexFiles) -> str:
+def status_text(files: IndexFiles, expect: str | None = None) -> str:
     """One paragraph: which layers exist (``✓``) and which do not (``✗``)."""
-    embed = files.load_embed()
-    ocr, captions = files.load_text("ocr"), files.load_text("captions")
+    embed = files.load_embed(expect)
+    ocr, captions = files.load_text("ocr", expect), files.load_text("captions", expect)
     parts = [f"embed ✓ ({len(embed.times)} frames, about every {embed.interval:.1f} s)"
              if embed else "embed ✗",
              f"ocr ✓ ({len(ocr.units)} text snippets)" if ocr else "ocr ✗",
              f"captions ✓ ({len(captions.units)})" if captions else "captions ✗"]
     return "index: " + " · ".join(parts)
+
+
+def missing_layers(app: AppContext, rec: VideoRecord, files: IndexFiles,
+                   layers: Sequence[str]) -> list[str]:
+    """The requested layers that are absent, built from another ingest, or (for ``embed``)
+    built by a different embedder. Raises ``IndexUnavailable`` if ``embed`` is asked for and
+    no embedder can run."""
+    missing: list[str] = []
+    if "embed" in layers:
+        current = files.load_embed(rec.options_fp)
+        if current is None or current.embedder != app.index.resolve_embedder(app.settings).name:
+            missing.append("embed")
+    for kind in ("ocr", "captions"):
+        if kind in layers and files.load_text(kind, rec.options_fp) is None:
+            missing.append(kind)
+    return missing
 
 
 def ensure_layers(app: AppContext, video_id: str, layers: Sequence[str],
@@ -99,20 +117,19 @@ def ensure_layers(app: AppContext, video_id: str, layers: Sequence[str],
     with app.store.lock(video_id, "index"):
         rec = load_video(app, video_id)
         files = IndexFiles(index_dir(app, video_id))
-        if "embed" in layers:
-            current = files.load_embed()
-            wanted = app.index.resolve_embedder(app.settings).name
-            if current is None or current.embedder != wanted:
-                build_embed_layer(app, rec, progress)
-        if "ocr" in layers and files.load_text("ocr") is None:
+        missing = missing_layers(app, rec, files, layers)
+        if "embed" in missing:
+            build_embed_layer(app, rec, progress)
+        if "ocr" in missing:
             _build_ocr(app, rec, files, progress, warnings)
         explicit = "captions" in layers
-        if (explicit or app.settings.captions_auto) and files.load_text("captions") is None:
+        wants_captions = explicit or app.settings.captions_auto
+        if wants_captions and files.load_text("captions", rec.options_fp) is None:
             _build_captions(app, rec, files, progress, warnings, explicit)
         progress.stage("done", 1.0)
         logger.info("index layers %s ready for %s in %.1fs", list(layers), video_id,
                     time.monotonic() - started)
-        return "\n".join([status_text(files), *warnings])
+        return "\n".join([status_text(files, rec.options_fp), *warnings])
 
 
 def _build_ocr(app: AppContext, rec: VideoRecord, files: IndexFiles, progress: ProgressReporter,
@@ -140,7 +157,8 @@ def _build_captions(app: AppContext, rec: VideoRecord, files: IndexFiles,
     if captioner is None:
         if explicit:
             warnings.append("note: no captioning model is available, so captions were not built "
-                            "(macOS: uv sync --extra captions, then video-lens-mcp --fetch-models)")
+                            "(macOS: uv sync --extra captions, then "
+                            "video-lens-mcp --fetch-captions)")
     elif not rec.frames:
         if explicit:
             warnings.append("note: this video has no frames to caption")

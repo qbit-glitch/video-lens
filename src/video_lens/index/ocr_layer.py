@@ -46,4 +46,4 @@ def build_ocr_layer(app: AppContext, rec: VideoRecord, engine: OcrEngine,
             units[-1] = replace(units[-1], end=end)
         else:
             units.append(TextUnit(frame.t, end, "ocr", cleaned))
-    return TextLayer(engine.name, tuple(units))
+    return TextLayer(engine.name, tuple(units), rec.options_fp)

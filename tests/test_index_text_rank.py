@@ -65,3 +65,20 @@ def test_existing_timeline_search_unchanged() -> None:
     hits = search(rec, "world", 5)
     assert len(hits) == 1 and hits[0].start == 0.0
     assert normalize_text("Hello Wörld!") == "hello world"
+
+
+def test_stopword_only_question_matches_nothing() -> None:
+    units = [_u(1, "the cat is at the door"), _u(2, "what is the plan")]
+    assert rank_units(units, "What is the?", 5) == []
+
+
+def test_question_without_content_overlap_returns_nothing() -> None:
+    garden = [_u(1, "plant the tomatoes at the edge", "speech"),
+              _u(2, "water the roses of the garden", "speech")]
+    assert rank_units(garden, "What colour is the car at the end of the video?", 5) == []
+
+
+def test_relative_cutoff_drops_weak_hits() -> None:
+    units = [_u(1, "zebra zebra crossing"), _u(2, "zebra"), _u(3, "a long note " * 20 + "zebra")]
+    kept = [u.t for u, _ in rank_units(units, "zebra crossing", 5)]
+    assert kept[0] == 1.0 and 3.0 not in kept
