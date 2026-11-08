@@ -98,3 +98,23 @@ def test_score_accepts_the_fifth_letter_when_there_are_five_options() -> None:
 
 def test_score_rejects_a_letter_beyond_the_options() -> None:
     assert score(question("C"), "E") == Outcome(None, False, False)
+
+
+@pytest.mark.parametrize("text", [
+    "The lamp's field ionizes the gas. Option D matches this.\n\nD",
+    "Reasoning about the beam.\n\nD \n",
+    "Some analysis with B and C mentioned.\n\n(D)",
+    "Analysis.\n\n**D**",
+])
+def test_a_reply_that_ends_with_a_lone_letter_line_chooses_that_letter(text: str) -> None:
+    assert extract_letter(text) == "D"
+
+
+@pytest.mark.parametrize("text", [
+    "Analysis.\n\nD or B",
+    "Analysis ending in prose, maybe D",
+    "Analysis.\n\nE",
+    "A\n\nD",
+])
+def test_a_lone_last_line_does_not_rescue_unclear_replies(text: str) -> None:
+    assert extract_letter(text) in (None, "A") and extract_letter(text) != "D"

@@ -93,6 +93,9 @@ def extract_letter(text: str, letters: str = "ABCD") -> str | None:
     first_line = cleaned.splitlines()[0].strip()
     if (m := whole.fullmatch(first_line)) is not None:
         return m.group(1).upper()
+    last_line = cleaned.splitlines()[-1].strip()
+    if (m := whole.fullmatch(last_line)) is not None:
+        return m.group(1).upper()  # reasoning first, then the answer alone on the last line
     if len({g.upper() for g in marker.findall(cleaned)}) >= 2:
         return None  # several options listed
     if (m := echo.match(first_line)) is not None and not re.search(r"\b(?:or|not)\b", first_line):
