@@ -24,7 +24,8 @@ from video_lens.errors import ExtractionFailed, InvalidArgument
 from video_lens.models import Profile, SamplingParams, VideoInfo
 from video_lens.proc import find_tool, run_cmd
 
-__all__ = ["PROFILES", "Signals", "choose_profile", "measure_signals", "signals_from_frames"]
+__all__ = ["PROFILES", "SILENT_RATIO", "Signals", "choose_profile", "measure_signals",
+           "signals_from_frames"]
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +52,7 @@ _LOCAL_NONE = 0.1
 _LOCAL_MOTION_MIN = 0.3
 _SCREEN_LOCAL_MIN = 0.2  # screens change in bursts, so they need less motion to qualify
 _EDGE_TEXT = 0.025  # calibrated on the synthetic corpus; re-tune on real footage
-_SILENT_RATIO = 0.95
+SILENT_RATIO = 0.95
 _MAX_FPS = 2.0  # never plan more than this many frames per second of window
 _EFFORT = {"low": 0.4, "medium": 1.0, "high": 2.0}
 
@@ -252,7 +253,7 @@ def choose_profile(info: VideoInfo, signals: Signals, requested: str, effort: st
     if not info.has_video:
         return Profile("audio_only", PROFILES["audio_only"], "no video stream: audio only")
     silent = not info.has_audio or (
-        signals.silence_ratio is not None and signals.silence_ratio >= _SILENT_RATIO
+        signals.silence_ratio is not None and signals.silence_ratio >= SILENT_RATIO
     )
     if requested != "auto":
         name, reason = requested, f"requested by the caller: {requested}"
