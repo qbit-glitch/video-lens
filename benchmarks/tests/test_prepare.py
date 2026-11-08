@@ -74,6 +74,14 @@ def test_transcript_lines_have_timestamps_when_speech_is_present(
     assert p.transcript_path.read_text().strip() == "[01:01:01] hello there"
 
 
+def test_each_arm_input_folder_holds_only_its_own_files(tiny_clip: Path, tmp_path: Path,
+                                                        settings: Settings) -> None:
+    p = prepare_video(meta(), tiny_clip, tmp_path / "w", settings)
+    assert {f.suffix for f in p.frames_dir.iterdir()} == {".jpg"}
+    assert [f.name for f in p.transcript_path.parent.iterdir()] == ["transcript.txt"]
+    assert p.cache_dir not in p.frames_dir.parents and p.cache_dir not in p.transcript_path.parents
+
+
 def test_ingest_seconds_is_recorded(tiny_clip: Path, tmp_path: Path, settings: Settings) -> None:
     assert prepare_video(meta(), tiny_clip, tmp_path / "w", settings).ingest_seconds > 0
 

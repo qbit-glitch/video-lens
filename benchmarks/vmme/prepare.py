@@ -107,7 +107,11 @@ def prepare_video(meta: VideoMeta, video_path: Path, work_dir: Path,
         out = frames_dir / f"u{i:02d}_{t:08.2f}s.jpg"
         extract_frame(video_path, t, out, FRAME_WIDTH, local)
         paths.append(out)
-    transcript = work_dir / "transcript.txt"
+    # Its own folder, so a frame-only arm can never be pointed at (or list) the transcript, and
+    # neither arm's folder contains video-lens's cache or the source video.
+    speech_dir = work_dir / "speech"
+    speech_dir.mkdir(exist_ok=True)
+    transcript = speech_dir / "transcript.txt"
     transcript.write_text(_transcript_text(record.transcript.speech, record.transcript.segments),
                           encoding="utf-8")
     prepared = Prepared(
