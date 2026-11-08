@@ -9,6 +9,7 @@ __all__ = [
     "BlockedSource",
     "DownloadFailed",
     "ExtractionFailed",
+    "IndexUnavailable",
     "InvalidArgument",
     "InvalidSource",
     "NoVideoStream",
@@ -36,6 +37,10 @@ class VideoLensError(Exception):
     def __str__(self) -> str:
         text = f"[{self.code}] {self.message}"
         return f"{text} ({self.hint})" if self.hint else text
+
+
+class IndexUnavailable(VideoLensError):
+    default_code = "index_unavailable"
 
 
 class InvalidArgument(VideoLensError):

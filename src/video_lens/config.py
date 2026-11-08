@@ -24,6 +24,11 @@ class Settings:
     workers: int
     allowed_roots: tuple[Path, ...]
     allow_private_hosts: bool
+    index_model: str = "Xenova/siglip-base-patch16-224"
+    index_max_frames: int = 1800
+    caption_model: str = "mlx-community/Qwen2.5-VL-3B-Instruct-4bit"
+    captions_auto: bool = False
+    caption_max_frames: int = 96
 
 
 def _positive_int(env: Mapping[str, str], name: str, default: int) -> int:
@@ -52,6 +57,13 @@ def _positive_float(env: Mapping[str, str], name: str, default: float) -> float:
     return value
 
 
+def _captions_auto(env: Mapping[str, str]) -> bool:
+    raw = (env.get("VIDEO_LENS_CAPTIONS") or "off").strip().lower()
+    if raw not in {"auto", "off"}:
+        raise InvalidArgument(f"VIDEO_LENS_CAPTIONS must be 'auto' or 'off', got {raw!r}")
+    return raw == "auto"
+
+
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     """Build :class:`Settings` from ``env`` (defaults to ``os.environ``)."""
     source = os.environ if env is None else env
@@ -70,4 +82,10 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         allow_private_hosts=(
             source.get("VIDEO_LENS_ALLOW_PRIVATE_HOSTS", "0") in {"1", "true", "yes"}
         ),
+        index_model=source.get("VIDEO_LENS_INDEX_MODEL") or "Xenova/siglip-base-patch16-224",
+        index_max_frames=_positive_int(source, "VIDEO_LENS_INDEX_MAX_FRAMES", 1800),
+        caption_model=(source.get("VIDEO_LENS_CAPTION_MODEL")
+                       or "mlx-community/Qwen2.5-VL-3B-Instruct-4bit"),
+        captions_auto=_captions_auto(source),
+        caption_max_frames=_positive_int(source, "VIDEO_LENS_CAPTION_MAX_FRAMES", 96),
     )
