@@ -6,39 +6,9 @@ from dataclasses import replace
 
 import pytest
 
+from factories import make_record
 from video_lens.errors import InvalidArgument
-from video_lens.models import (
-    SCHEMA_VERSION,
-    Frame,
-    IngestOptions,
-    Profile,
-    SamplingParams,
-    Segment,
-    Transcript,
-    VideoInfo,
-    VideoRecord,
-    Window,
-)
-
-
-def make_record() -> VideoRecord:
-    info = VideoInfo(
-        path="/tmp/v.mp4", duration=12.5, width=640, height=360, fps=30.0, rotation=90,
-        has_video=True, has_audio=True, is_vfr=False, is_audio_only=False,
-        video_codec="h264", audio_codec="aac", title="T", uploader=None,
-        embedded_subtitle_langs=("en", "fr"),
-    )
-    params = SamplingParams(0.3, 10.0, 120, 1024, 0.05, False, True)
-    return VideoRecord(
-        video_id="abc123abc123", source="https://example.com/v", options_fp="fp",
-        info=info, profile=Profile("general", params, "default"),
-        frames=(
-            Frame(0, 0.0, "/tmp/f0.jpg", "first", 1.0),
-            Frame(1, 5.0, "/tmp/f1.jpg", "scene", 0.4),
-        ),
-        transcript=Transcript("en", "faster-whisper", "present", (Segment(0.0, 2.0, "hello"),)),
-        warnings=("w1",), created_at=1.0, schema=SCHEMA_VERSION,
-    )
+from video_lens.models import IngestOptions, Segment, VideoRecord, Window
 
 
 def test_record_round_trips_through_dict() -> None:
