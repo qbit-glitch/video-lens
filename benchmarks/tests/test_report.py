@@ -1,6 +1,7 @@
 """Tests for the generated report."""
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +51,8 @@ def prepared() -> dict[str, Prepared]:
 def published() -> list[PublishedResult]:
     return [PublishedResult("ExampleVLM", "An Example Paper", "ICLR", 2025, "medium",
                             "no_subtitles", 55.0, "https://arxiv.org/abs/2400.0",
-                            "ExampleVLM gets 55.0 on medium", "2026-11-08")]
+                            "ExampleVLM gets 55.0 on medium", "2026-11-08",
+                            locator="Table 2, medium, w/o subs")]
 
 
 def report(**kw: Any) -> str:
@@ -134,3 +136,52 @@ def test_headline_names_the_best_arm_so_a_loss_cannot_hide() -> None:
     headline = text.split("## Protocol")[0]
     assert "best arm" in headline.lower() and "uniform" in headline
     assert "worse" in headline
+
+
+def test_arms_are_compared_over_the_same_questions_and_failures_are_shown() -> None:
+    rows = results(winner="video_lens")
+    rows += [replace(r, question_id="999-1") for r in rows if r.question_id == "000-1"
+             and r.arm in ("blind", "video_lens")]  # an extra question two arms answered
+    text = report(results=rows)
+    assert "every arm answered" in text and "left out" in text
+    table = [line for line in text.splitlines() if line.startswith("| ") and "blind" in line][0]
+    assert table.split("|")[2].strip() == "36"  # n over the common set, not 37
+
+
+def test_timeouts_show_up_as_method_failures_and_cannot_win_the_headline() -> None:
+    rows = []
+    for r in results(winner="uniform"):
+        if r.arm == "video_lens" and int(r.question_id[:3]) % 2 == 0:
+            r = replace(r, valid=False, correct=False, letter=None, text="[timed out]",
+                        error_kind="method_failure")
+        rows.append(r)
+    text = report(results=rows)
+    assert "method failures" in text.lower()
+    head = text.split("## Protocol")[0]
+    assert "Best arm by accuracy: **uniform**" in head
+
+
+def test_run_history_lists_every_invocation() -> None:
+    history = [{"started": "2026-11-09T01:00:00+00:00", "stopped_reason": "interrupted",
+                "done": 40, "failed": 1, "method_failures": 2, "paused_seconds": 30.0,
+                "elapsed_s": 1800.0},
+               {"started": "2026-11-09T03:00:00+00:00", "stopped_reason": "finished",
+                "done": 104, "failed": 0, "method_failures": 3, "paused_seconds": 0.0,
+                "elapsed_s": 5400.0}]
+    text = report(history=history)
+    assert "interrupted" in text and "2026-11-09T01:00:00" in text and "5400" in text
+
+
+def test_report_shows_the_frame_count_offered_to_the_frame_arms() -> None:
+    text = report()
+    assert "frames offered" in text.lower() and "8" in text
+
+
+def test_report_prints_the_quote_and_locator_of_every_published_number() -> None:
+    text = report()
+    assert "ExampleVLM gets 55.0 on medium" in text and "Table 2, medium, w/o subs" in text
+
+
+def test_caveat_states_which_way_the_sample_is_probably_biased() -> None:
+    text = report().lower()
+    assert "shorter end" in text and "easier" in text

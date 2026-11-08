@@ -22,6 +22,7 @@ from video_lens.frames import extract_frame
 from video_lens.jobs import ProgressReporter
 from video_lens.models import IngestOptions
 from video_lens.pipeline import ingest
+from video_lens.proc import find_tool, run_cmd
 from video_lens.store import Store
 
 __all__ = ["MIN_FRAMES", "Prepared", "prepare_all", "prepare_video"]
@@ -87,10 +88,35 @@ def _transcript_text(speech: str, segments: Any) -> str:
     return "(no speech detected in this video)\n"
 
 
+def _neutral_copy(source: Path, work_dir: Path, settings: Settings) -> Path:
+    """A copy named ``video.mp4`` in its own folder with all container metadata removed.
+
+    The original file name carries the YouTube id and its tags can carry the title, which
+    would let the video-lens arm look the video up. Streams are copied, not re-encoded.
+    """
+    folder = work_dir / "video"
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "video.mp4"
+    part = folder / "video.part.mp4"
+    try:
+        run_cmd([find_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", "-i",
+                 str(source), "-map", "0:v:0", "-map", "0:a?", "-c", "copy", "-map_metadata", "-1",
+                 "-map_chapters", "-1", str(part)], timeout=settings.tool_timeout_s)
+        part.replace(target)
+    except VideoLensError:
+        part.unlink(missing_ok=True)
+        run_cmd([find_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", "-i",
+                 str(source), "-map", "0:v:0", "-map", "0:a?", "-c:v", "libx264", "-c:a", "aac",
+                 "-map_metadata", "-1", "-map_chapters", "-1", str(target)],
+                timeout=max(settings.tool_timeout_s, 1800))
+    return target
+
+
 def prepare_video(meta: VideoMeta, video_path: Path, work_dir: Path,
                   settings: Settings) -> Prepared:
     """Ingest with ``video-lens``, then build the uniform frames and transcript file."""
     work_dir.mkdir(parents=True, exist_ok=True)
+    video_path = _neutral_copy(video_path, work_dir, settings)
     cache = work_dir / "cache"
     local = replace(settings, cache_dir=cache)
     began = time.monotonic()

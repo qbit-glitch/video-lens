@@ -144,3 +144,20 @@ def test_cluster_interval_is_wider_than_wilson_when_videos_are_all_or_nothing() 
             results.append(res(f"{v:03d}-{j}", "blind", correct=v % 2 == 0))
     acc = accuracy(results, "blind", seed=2)
     assert (acc.c_hi - acc.c_lo) > 1.3 * (acc.hi - acc.lo)
+
+
+def test_common_questions_are_those_every_arm_answered() -> None:
+    from benchmarks.vmme.runner import ARMS
+    from benchmarks.vmme.stats import common_questions
+    results = [res("001-1", a) for a in ARMS] + [res("001-2", a) for a in ARMS[:3]]
+    results.append(res("001-2", "video_lens", error="claude exited with 1"))  # infra: no data
+    assert common_questions(results, ARMS) == {"001-1"}
+    assert common_questions([], ARMS) == set()
+
+
+def test_method_failures_count_as_wrong_answers_in_accuracy() -> None:
+    ok = [res(f"{i:03d}-1", "video_lens") for i in range(3)]
+    failed = [res(f"{i:03d}-1", "video_lens", valid=False, correct=False,
+                  error_kind="method_failure") for i in range(3, 6)]
+    acc = accuracy(ok + failed, "video_lens")
+    assert (acc.k, acc.n, acc.invalid) == (3, 6, 3)

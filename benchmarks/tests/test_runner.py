@@ -18,12 +18,14 @@ from benchmarks.vmme.runner import (
     RunResult,
     RunSpec,
     arm_prompt,
+    audit_tool_use,
     build_command,
     check_isolation,
     child_env,
     detect_limit,
     parse_stream,
     run_one,
+    terminate_children,
     write_mcp_config,
 )
 from benchmarks.vmme.scoring import build_prompt
@@ -58,7 +60,8 @@ def prepared(tmp_path: Path) -> Prepared:
 def cfg(tmp_path: Path) -> RunConfig:
     return RunConfig(claude_bin=str(FAKE), model="claude-sonnet-5-5", effort=None, timeout_s=20,
                      system_prompt="Answer with only the option letter.",
-                     video_lens_project=tmp_path / "vl", work_root=tmp_path / "bench")
+                     video_lens_project=tmp_path / "vl", work_root=tmp_path / "bench",
+                     pass_env_prefixes=("FAKE_CLAUDE_",))
 
 
 def spec(arm: str, prepared: Prepared | None, q: Question | None = None) -> RunSpec:
@@ -110,7 +113,9 @@ def test_command_for_each_arm_has_exactly_its_tools_and_flags(
     blind = flags(build_command(spec("blind", None), cfg, None))
     assert blind["--tools"] is None or blind["--tools"] == ""
     uni = flags(build_command(spec("uniform", prepared), cfg, None))
-    assert uni["--tools"] == "Read" and uni["--allowedTools"] == "Read"
+    # No blanket allow rule: it would let Read reach files outside --add-dir (verified on the
+    # real CLI: without the rule an outside read is denied, add-dir reads still work).
+    assert uni["--tools"] == "Read" and "--allowedTools" not in uni
     assert uni["--add-dir"] == str(prepared.frames_dir)
     sp_cmd = build_command(spec("uniform_speech", prepared), cfg, None)
     dirs = [sp_cmd[i + 1] for i, t in enumerate(sp_cmd) if t == "--add-dir"]
@@ -139,19 +144,30 @@ def test_mcp_config_points_the_server_at_this_videos_cache_and_folder(
     path = write_mcp_config(prepared, cfg, tmp_path / "m.json")
     server = json.loads(path.read_text())["mcpServers"]["video-lens"]
     assert server["command"] == "uv"
-    assert server["args"] == ["run", "--project", str(cfg.video_lens_project), "video-lens-mcp"]
+    assert server["args"] == ["run", "--frozen", "--project", str(cfg.video_lens_project),
+                              "video-lens-mcp"]
+    for proxy in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):  # no web access for the MCP server
+        assert server["env"][proxy].startswith("http://127.0.0.1:")
     assert server["env"]["VIDEO_LENS_CACHE"] == str(prepared.cache_dir)
     assert server["env"]["VIDEO_LENS_ALLOWED_ROOTS"] == str(prepared.video_path.parent)
 
 
-def test_child_environment_has_no_api_key_variables(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL"):
-        monkeypatch.setenv(name, "secret")
-    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "subscription-token")  # noqa: S105
-    env = child_env()
-    assert not [k for k in env if k.startswith("ANTHROPIC_")]
+def test_child_environment_is_an_allowlist(monkeypatch: pytest.MonkeyPatch) -> None:
+    parent = {"PATH": "/bin", "HOME": "/h", "LANG": "en_US.UTF-8", "LC_ALL": "C",
+              "CLAUDE_CODE_OAUTH_TOKEN": "subscription-token",  # noqa: S105
+              "ANTHROPIC_API_KEY": "secret", "ANTHROPIC_BASE_URL": "x", "CLAUDECODE": "1",
+              "CLAUDE_EFFORT": "max", "MCP_TOOL_TIMEOUT": "9", "CLAUDE_CODE_SESSION_ID": "s",
+              "AWS_SECRET_ACCESS_KEY": "aws", "FAKE_CLAUDE_SCENARIO": "limit"}
+    env = child_env(parent)
     assert env["CLAUDE_CODE_OAUTH_TOKEN"] == "subscription-token"  # noqa: S105  (login stays)
-    assert "PATH" in env
+    assert {"PATH", "HOME", "LANG", "LC_ALL"} <= set(env)
+    for dropped in ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_EFFORT",
+                    "MCP_TOOL_TIMEOUT", "CLAUDE_CODE_SESSION_ID", "AWS_SECRET_ACCESS_KEY",
+                    "FAKE_CLAUDE_SCENARIO"):
+        assert dropped not in env
+    assert env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1"
+    assert env["CLAUDE_CODE_DISABLE_CLAUDE_MDS"] == "1"
+    assert child_env(parent, ("FAKE_CLAUDE_",))["FAKE_CLAUDE_SCENARIO"] == "limit"
 
 
 def test_run_one_never_passes_api_keys_to_the_child(
@@ -331,3 +347,105 @@ def test_run_result_round_trips_through_json(cfg: RunConfig) -> None:
     result = run_one(spec("blind", None), cfg)
     again = RunResult.from_dict(json.loads(json.dumps(result.to_dict())))
     assert again == result and isinstance(again.isolation_problems, tuple)
+
+
+def test_frame_arm_without_the_read_tool_is_an_isolation_problem() -> None:
+    assert any("Read" in x for x in check_isolation(init_event([]), "uniform"))
+    assert any("Read" in x for x in check_isolation(init_event([]), "uniform_speech"))
+
+
+def test_a_read_outside_the_arms_folders_is_flagged(prepared: Prepared, cfg: RunConfig,
+                                                    monkeypatch: pytest.MonkeyPatch,
+                                                    tmp_path: Path) -> None:
+    secret = tmp_path / "bench" / "results" / "selection.json"
+    monkeypatch.setenv("FAKE_CLAUDE_READ", str(secret))
+    result = run_one(spec("uniform", prepared), cfg)
+    assert any("outside" in x and "selection.json" in x for x in result.isolation_problems)
+    assert (result.letter, result.valid, result.correct) == (None, False, False)
+    # the transcript is allowed for uniform_speech but not for uniform
+    monkeypatch.setenv("FAKE_CLAUDE_READ", str(prepared.transcript_path))
+    assert any("outside" in x for x in run_one(spec("uniform", prepared), cfg).isolation_problems)
+    assert not run_one(spec("uniform_speech", prepared), cfg).isolation_problems
+
+
+def test_reads_inside_the_frames_folder_are_clean(prepared: Prepared, cfg: RunConfig) -> None:
+    assert run_one(spec("uniform", prepared), cfg).isolation_problems == ()
+
+
+def test_video_lens_calls_must_stay_on_this_video_and_off_the_web(
+    prepared: Prepared, cfg: RunConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clean = run_one(spec("video_lens", prepared), cfg)
+    assert clean.isolation_problems == () and clean.tool_calls == 1
+    monkeypatch.setenv("FAKE_CLAUDE_SOURCE", "https://www.youtube.com/watch?v=yt1")
+    web = run_one(spec("video_lens", prepared), cfg)
+    assert any("://" in x or "url" in x.lower() for x in web.isolation_problems)
+    monkeypatch.setenv("FAKE_CLAUDE_SOURCE", "/etc/passwd")
+    other = run_one(spec("video_lens", prepared), cfg)
+    assert any("different file" in x for x in other.isolation_problems)
+
+
+def test_blind_arm_must_not_use_any_tool(cfg: RunConfig) -> None:
+    from benchmarks.vmme.runner import ParsedRun
+    run = ParsedRun({}, "A", 1, {}, False, None, 2, 0, None, None, (), ())
+    assert audit_tool_use(spec("blind", None), run)
+
+
+def test_the_run_directory_is_outside_the_repository_and_work_tree(
+    cfg: RunConfig, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tempfile
+    log = tmp_path / "log.jsonl"
+    monkeypatch.setenv("FAKE_CLAUDE_LOG", str(log))
+    run_one(spec("blind", None), cfg)
+    cwd = Path(json.loads(log.read_text().splitlines()[0])["cwd"]).resolve()
+    assert str(cwd).startswith(str(Path(tempfile.gettempdir()).resolve()))
+    assert cfg.work_root.resolve() not in cwd.parents
+
+
+def test_warning_statuses_are_not_usage_limits(cfg: RunConfig,
+                                               monkeypatch: pytest.MonkeyPatch) -> None:
+    """A weekly window past its warning threshold must not discard answered runs."""
+    monkeypatch.setenv("FAKE_CLAUDE_SCENARIO", "warning")
+    result = run_one(spec("blind", None), cfg)
+    assert result.error is None and result.limit_reset is None and result.valid
+    warning = json.dumps({"type": "rate_limit_event", "rate_limit_info": {
+        "status": "allowed_warning", "resetsAt": 5,
+        "unifiedWindows": {"seven_day": {"status": "rejected", "resetsAt": 999}}}})
+    assert detect_limit(warning, "") is None
+
+
+def test_only_the_top_level_rejection_gives_the_reset_time() -> None:
+    rejected = json.dumps({"type": "rate_limit_event", "rate_limit_info": {
+        "status": "rejected", "resetsAt": 1000,
+        "unifiedWindows": {"five_hour": {"status": "rejected", "resetsAt": 1000},
+                           "seven_day": {"status": "rejected", "resetsAt": 999999}}}})
+    assert detect_limit(rejected, "") == 1000.0
+
+
+def test_error_kinds_separate_method_failures_from_infrastructure(
+    cfg: RunConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kinds = {}
+    for scenario in ("timeout", "exit1", "limit", "run_error", "no_result", "ok"):
+        monkeypatch.setenv("FAKE_CLAUDE_SCENARIO", scenario)
+        kinds[scenario] = run_one(spec("blind", None), replace(
+            cfg, timeout_s=1 if scenario == "timeout" else 20)).error_kind
+    assert kinds == {"timeout": "timeout", "exit1": "infra", "limit": "limit",
+                     "run_error": "run_error", "no_result": "infra", "ok": ""}
+
+
+def test_terminate_children_stops_a_running_job(cfg: RunConfig,
+                                                monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+    import time
+    monkeypatch.setenv("FAKE_CLAUDE_SCENARIO", "timeout")  # the fake sleeps 60 s
+    out: list[RunResult] = []
+    worker = threading.Thread(target=lambda: out.append(run_one(spec("blind", None), cfg)))
+    began = time.monotonic()
+    worker.start()
+    time.sleep(1.0)
+    assert terminate_children() >= 1
+    worker.join(15)
+    assert not worker.is_alive() and time.monotonic() - began < 30
+    assert out and out[0].error

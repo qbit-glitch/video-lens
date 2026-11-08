@@ -3,7 +3,8 @@
 
 Behavior is chosen with environment variables:
   FAKE_CLAUDE_SCENARIO  ok | extra_tool | extra_mcp | hook | skill | api_key | plugin | timeout
-                        | exit1 | limit | noise | no_result
+                        | exit1 | limit | warning | run_error | noise | no_result
+  FAKE_CLAUDE_READ / FAKE_CLAUDE_SOURCE   what the fake 'reads' or passes to video-lens
   FAKE_CLAUDE_ANSWER    the reply text (default "C")
   FAKE_CLAUDE_LOG       a file receiving one JSON line per call: argv, cwd, listing, env keys
 """
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 
@@ -77,16 +79,32 @@ def main() -> int:
         window = {"status": "rejected", "resetsAt": 1794140000, "utilization": 1.0}
         info = {"status": "rejected", "resetsAt": 1794140000, "rateLimitType": "five_hour",
                 "unifiedWindows": {"five_hour": window}}
-    out.append(json.dumps({"type": "assistant", "message": {"content": [
-        {"type": "tool_use", "name": "Read", "input": {}}] if tools else [
+    add_dir = flag(args, "--add-dir") or ""
+    prompt = flag(args, "-p") or ""
+    where = re.search(r"video at (.+?) \(it is", prompt)
+    if mcp:
+        use = {"type": "tool_use", "name": "mcp__video-lens__video_probe", "input": {
+            "source": os.environ.get("FAKE_CLAUDE_SOURCE") or (where.group(1) if where else "")}}
+    else:
+        use = {"type": "tool_use", "name": "Read", "input": {
+            "file_path": os.environ.get("FAKE_CLAUDE_READ") or f"{add_dir}/u00_0000.00s.jpg"}}
+    out.append(json.dumps({"type": "assistant", "message": {"content": [use] if tools else [
         {"type": "text", "text": answer}]}}))
+    if scenario == "warning":
+        info = {"status": "allowed_warning", "resetsAt": 1794132000, "rateLimitType": "five_hour",
+                "unifiedWindows": {
+                    "five_hour": {"status": "allowed_warning", "resetsAt": 1794132000,
+                                  "utilization": 0.9},
+                    "seven_day": {"status": "rejected", "resetsAt": 1794900000,
+                                  "utilization": 1.0}}}
     out.append(json.dumps({"type": "rate_limit_event", "rate_limit_info": info}))
     if scenario != "no_result":
         usage = {"input_tokens": 12, "output_tokens": 34, "cache_read_input_tokens": 5600,
                  "cache_creation_input_tokens": 780}
         out.append(json.dumps({
             "type": "result", "subtype": "error_during_execution" if scenario == "limit" else
-            "success", "is_error": scenario == "limit", "result": answer, "num_turns": 3,
+            "success", "is_error": scenario in ("limit", "run_error"), "result": answer,
+            "num_turns": 3,
             "duration_ms": 1234, "total_cost_usd": 0.0123, "usage": usage,
             "permission_denials": [{"tool_name": "Read"}] if scenario == "denied" else [],
             "terminal_reason": "completed"}))

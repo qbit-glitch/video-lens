@@ -15,8 +15,9 @@ import shutil
 import signal
 import subprocess  # noqa: S404
 import tempfile
+import threading
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -26,8 +27,9 @@ from benchmarks.vmme.prepare import Prepared
 from benchmarks.vmme.scoring import build_prompt, score
 
 __all__ = ["ARMS", "Arm", "ParsedRun", "RunConfig", "RunResult", "RunSpec", "arm_prompt",
-           "build_command", "check_isolation", "child_env", "detect_limit", "parse_stream",
-           "run_one", "write_mcp_config"]
+           "audit_tool_use", "build_command", "check_isolation", "child_env", "detect_limit",
+           "parse_stream",
+           "run_one", "terminate_children", "write_mcp_config"]
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +38,7 @@ ARMS: tuple[Arm, ...] = ("blind", "uniform", "uniform_speech", "video_lens")
 _MCP_PREFIX = "mcp__video-lens__"
 _STDERR_TAIL = 400
 _LEGACY_LIMIT = re.compile(r"limit reached\|(\d{9,11})")
+_DEAD_PROXY = "http://127.0.0.1:9"
 
 
 @dataclass(frozen=True)
@@ -49,6 +52,7 @@ class RunConfig:
     system_prompt: str
     video_lens_project: Path
     work_root: Path
+    pass_env_prefixes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -85,9 +89,13 @@ def write_mcp_config(prepared: Prepared, cfg: RunConfig, path: Path) -> Path:
     """MCP config starting ``video-lens`` against this video's cache, limited to its folder."""
     config = {"mcpServers": {"video-lens": {
         "command": "uv",
-        "args": ["run", "--project", str(cfg.video_lens_project), "video-lens-mcp"],
+        "args": ["run", "--frozen", "--project", str(cfg.video_lens_project), "video-lens-mcp"],
         "env": {"VIDEO_LENS_CACHE": str(prepared.cache_dir),
-                "VIDEO_LENS_ALLOWED_ROOTS": str(prepared.video_path.parent)},
+                "VIDEO_LENS_ALLOWED_ROOTS": str(prepared.video_path.parent),
+                # A dead proxy: the server cannot fetch URLs, so it cannot look the video up.
+                **{name: _DEAD_PROXY for name in
+                   ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy",
+                    "all_proxy")}},
     }}}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(config, indent=1), encoding="utf-8")
@@ -111,20 +119,34 @@ def build_command(spec: RunSpec, cfg: RunConfig, mcp_config: Path | None) -> lis
         cmd += ["--tools", "", "--mcp-config", str(mcp_config), "--allowedTools",
                 f"{_MCP_PREFIX}*"]
     else:
-        cmd += ["--tools", "Read", "--allowedTools", "Read", "--add-dir", str(p.frames_dir)]
+        # No --allowedTools: a blanket Read rule would also allow files outside --add-dir.
+        cmd += ["--tools", "Read", "--add-dir", str(p.frames_dir)]
         if spec.arm == "uniform_speech":
             cmd += ["--add-dir", str(p.transcript_path.parent)]
     return cmd
 
 
-def child_env(parent: Mapping[str, str] | None = None) -> dict[str, str]:
-    """The parent environment without any ``ANTHROPIC_*`` variable.
+_KEEP_EXACT = frozenset({"PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "TERM", "TMPDIR",
+                         "TZ", "CLAUDE_CODE_OAUTH_TOKEN", "SSL_CERT_FILE", "SSL_CERT_DIR",
+                         "REQUESTS_CA_BUNDLE", "NODE_EXTRA_CA_CERTS"})
+_KEEP_PREFIX = ("LC_", "XDG_", "UV_")
 
-    The subscription login (for example ``CLAUDE_CODE_OAUTH_TOKEN`` or the stored credentials)
-    is untouched; an API key can never be used by accident.
+
+def child_env(parent: Mapping[str, str] | None = None,
+              extra_prefixes: Sequence[str] = ()) -> dict[str, str]:
+    """A minimal environment for the child, built from an allowlist.
+
+    Nothing from the launching session leaks in (``CLAUDECODE``, effort or timeout settings,
+    ``ANTHROPIC_*`` keys); the subscription login (``CLAUDE_CODE_OAUTH_TOKEN`` or the stored
+    credentials under ``HOME``) is kept. Memory and CLAUDE.md loading are switched off, and the
+    auto-updater, so the CLI cannot change mid-run.
     """
     source = os.environ if parent is None else parent
-    return {k: v for k, v in source.items() if not k.startswith("ANTHROPIC_")}
+    prefixes = (*_KEEP_PREFIX, *extra_prefixes)
+    env = {k: v for k, v in source.items() if k in _KEEP_EXACT or k.startswith(prefixes)}
+    env.update({"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+                "DISABLE_AUTOUPDATER": "1"})
+    return env
 
 
 def check_isolation(init: Mapping[str, Any], arm: Arm) -> list[str]:
@@ -139,6 +161,8 @@ def check_isolation(init: Mapping[str, Any], arm: Arm) -> list[str]:
             problems.append("no video-lens tools were loaded")
     else:
         extra = [t for t in tools if t != "Read"]
+        if "Read" not in tools:
+            problems.append("the Read tool is not available to a frame arm")
     if extra:
         problems.append(f"unexpected tools: {', '.join(extra)}")
     servers = init.get("mcp_servers", []) or []
@@ -179,6 +203,38 @@ class ParsedRun:
     denials: int
     five_hour_utilization: float | None
     five_hour_resets_at: float | None
+    reads: tuple[str, ...] = ()
+    mcp_calls: tuple[dict[str, Any], ...] = ()
+
+
+def audit_tool_use(spec: RunSpec, run: ParsedRun) -> list[str]:
+    """Problems with what the run actually did, judged from its tool calls (empty = clean).
+
+    Reads must stay inside the arm's own folders; video-lens calls must stay on this video and
+    carry no URL; the blind arm must not call any tool.
+    """
+    problems: list[str] = []
+    p = spec.prepared
+    if spec.arm == "blind" and run.tool_calls:
+        problems.append(f"the blind arm made {run.tool_calls} tool call(s)")
+    if spec.arm in ("uniform", "uniform_speech") and p is not None:
+        allowed = [p.frames_dir.resolve()]
+        if spec.arm == "uniform_speech":
+            allowed.append(p.transcript_path.parent.resolve())
+        for raw in run.reads:
+            path = Path(raw).resolve()
+            if not any(path == a or a in path.parents for a in allowed):
+                problems.append(f"read outside the arm's folders: {raw}")
+    if spec.arm == "video_lens" and p is not None:
+        for call in run.mcp_calls:
+            for value in call.values():
+                if isinstance(value, str) and "://" in value:
+                    problems.append(f"video-lens was given a URL: {value[:80]}")
+            source = call.get("source")
+            if isinstance(source, str) and "://" not in source \
+                    and Path(source).resolve() != p.video_path.resolve():
+                problems.append(f"video-lens was pointed at a different file: {source[:80]}")
+    return problems
 
 
 def _events(stdout: str) -> list[dict[str, Any]]:
@@ -197,9 +253,14 @@ def parse_stream(stdout: str) -> ParsedRun:
     events = _events(stdout)
     init = next((e for e in events if e.get("type") == "system" and e.get("subtype") == "init"), {})
     result = next((e for e in reversed(events) if e.get("type") == "result"), None)
-    calls = sum(1 for e in events if e.get("type") == "assistant"
-                for block in e.get("message", {}).get("content", []) or []
-                if isinstance(block, dict) and block.get("type") == "tool_use")
+    uses = [block for e in events if e.get("type") == "assistant"
+            for block in e.get("message", {}).get("content", []) or []
+            if isinstance(block, dict) and block.get("type") == "tool_use"]
+    calls = len(uses)
+    reads = tuple(str(b.get("input", {}).get("file_path", "")) for b in uses
+                  if b.get("name") == "Read")
+    mcp_calls = tuple(dict(b.get("input", {})) for b in uses
+                      if str(b.get("name", "")).startswith(_MCP_PREFIX))
     util = resets = None
     for e in events:
         if e.get("type") == "rate_limit_event":
@@ -216,26 +277,26 @@ def parse_stream(stdout: str) -> ParsedRun:
         tool_calls=calls, denials=len(result.get("permission_denials") or []) if result else 0,
         five_hour_utilization=float(util) if util is not None else None,
         five_hour_resets_at=float(resets) if resets is not None else None,
+        reads=reads, mcp_calls=mcp_calls,
     )
 
 
 def detect_limit(stdout: str, stderr: str) -> float | None:
     """Epoch seconds when a subscription usage limit resets, or ``None`` if none was hit.
 
-    Reads the CLI's ``rate_limit_event`` (any window with a status other than ``allowed``) and,
-    as a fallback, the older ``... limit reached|<epoch>`` text.
+    Only the event's top-level status counts: the CLI documents that a window can be
+    ``rejected`` or in ``allowed_warning`` without requests being refused, and the top-level
+    status says whether they are. The older ``... limit reached|<epoch>`` text is a fallback.
     """
     for event in _events(stdout):
         if event.get("type") != "rate_limit_event":
             continue
         info = event.get("rate_limit_info", {})
-        windows = [w for w in (info.get("unifiedWindows") or {}).values()
-                   if w.get("status") not in (None, "allowed")]
-        if info.get("status") not in (None, "allowed") or windows:
-            times = [w["resetsAt"] for w in windows if "resetsAt" in w]
-            if "resetsAt" in info and info.get("status") not in (None, "allowed"):
-                times.append(info["resetsAt"])
-            return float(max(times)) if times else time.time() + 600
+        if info.get("status") == "rejected":
+            windows = [w.get("resetsAt") for w in (info.get("unifiedWindows") or {}).values()
+                       if w.get("status") == "rejected" and w.get("resetsAt")]
+            reset = info.get("resetsAt") or (min(windows) if windows else None)
+            return float(reset) if reset else time.time() + 600
     match = _LEGACY_LIMIT.search(stdout) or _LEGACY_LIMIT.search(stderr)
     return float(match.group(1)) if match else None
 
@@ -266,6 +327,7 @@ class RunResult:
     denials: int = 0
     five_hour_utilization: float | None = None
     five_hour_resets_at: float | None = None
+    error_kind: str = ""  # '' | infra | timeout | run_error | limit
 
     def to_dict(self) -> dict[str, Any]:
         data = dict(self.__dict__)
@@ -279,27 +341,49 @@ class RunResult:
         return cls(**values)
 
 
-def _execute(cmd: list[str], cwd: Path, timeout_s: int) -> tuple[int | None, str, str]:
+_CHILDREN: set[subprocess.Popen[str]] = set()
+_CHILDREN_LOCK = threading.Lock()
+
+
+def terminate_children() -> int:
+    """Kill every running ``claude`` process group (and the MCP servers under it)."""
+    with _CHILDREN_LOCK:
+        running = list(_CHILDREN)
+    for proc in running:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            continue
+    return len(running)
+
+
+def _execute(cmd: list[str], cwd: Path, timeout_s: int,
+             env_prefixes: Sequence[str] = ()) -> tuple[int | None, str, str]:
     """Run in its own process group so a timeout also stops any MCP server it started."""
     proc = subprocess.Popen(  # noqa: S603
-        cmd, cwd=cwd, env=child_env(), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE, text=True, errors="replace", start_new_session=True)
+        cmd, cwd=cwd, env=child_env(extra_prefixes=env_prefixes), stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+        start_new_session=True)
+    with _CHILDREN_LOCK:
+        _CHILDREN.add(proc)
     try:
         out, err = proc.communicate(timeout=timeout_s)
     except subprocess.TimeoutExpired:
         os.killpg(proc.pid, signal.SIGKILL)
         out, err = proc.communicate()
         return None, out or "", err or ""
+    finally:
+        with _CHILDREN_LOCK:
+            _CHILDREN.discard(proc)
     return proc.returncode, out or "", err or ""
 
 
 def run_one(spec: RunSpec, cfg: RunConfig, attempt: int = 1) -> RunResult:
     """Run the question under its arm; never raises for infrastructure problems."""
     began = time.monotonic()
-    runs_dir = cfg.work_root / "runs"
-    runs_dir.mkdir(parents=True, exist_ok=True)
-    cwd = Path(tempfile.mkdtemp(prefix="run_", dir=runs_dir)).resolve()
+    cwd = Path(tempfile.mkdtemp(prefix="vmme_run_")).resolve()  # system temp: outside the repo
     error: str | None = None
+    kind = ""
     parsed: ParsedRun | None = None
     limit: float | None = None
     try:
@@ -309,24 +393,29 @@ def run_one(spec: RunSpec, cfg: RunConfig, attempt: int = 1) -> RunResult:
                                    cfg.work_root / "mcp" / f"{spec.question.question_id}.json")
         cmd = build_command(spec, cfg, mcp)
         try:
-            code, out, err = _execute(cmd, cwd, cfg.timeout_s)
+            code, out, err = _execute(cmd, cwd, cfg.timeout_s, cfg.pass_env_prefixes)
         except OSError as exc:
             code, out, err = -1, "", str(exc)
         limit = detect_limit(out, err)
-        if code is None:
-            error = f"timed out after {cfg.timeout_s}s"
-        elif code != 0:
-            error = f"claude exited with {code}: {err.strip()[-_STDERR_TAIL:]}"
         parsed = parse_stream(out) if code is not None else None
-        if parsed is not None and error is None and parsed.is_error:
-            error = ("usage limit reached" if limit else "the run ended in an error")
-        if limit and error is None:
-            error = "usage limit reached"
+        if code is None:
+            error, kind = f"timed out after {cfg.timeout_s}s", "timeout"
+        elif code != 0:
+            error, kind = f"claude exited with {code}: {err.strip()[-_STDERR_TAIL:]}", "infra"
+        elif parsed is not None and not any(e.get("type") == "result" for e in _events(out)):
+            error, kind = "the run produced no result", "infra"
+        elif parsed is not None and parsed.is_error:
+            error, kind = ("usage limit reached", "limit") if limit else (
+                "the run ended in an error", "run_error")
+        if error is None:
+            limit = None  # a run that answered is never discarded for a rate-limit notice
+        elif kind != "limit":
+            limit = None
     finally:
         shutil.rmtree(cwd, ignore_errors=True)
     problems: list[str] = []
     if parsed is not None:
-        problems = check_isolation(parsed.init, spec.arm)
+        problems = check_isolation(parsed.init, spec.arm) + audit_tool_use(spec, parsed)
         model = str(parsed.init.get("model", ""))
         if model and not model.startswith(cfg.model):
             problems.append(f"model {model!r} differs from {cfg.model!r}")
@@ -351,4 +440,5 @@ def run_one(spec: RunSpec, cfg: RunConfig, attempt: int = 1) -> RunResult:
         denials=parsed.denials if parsed else 0,
         five_hour_utilization=parsed.five_hour_utilization if parsed else None,
         five_hour_resets_at=parsed.five_hour_resets_at if parsed else None,
+        error_kind=kind,
     )

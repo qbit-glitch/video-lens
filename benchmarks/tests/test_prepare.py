@@ -111,3 +111,24 @@ def test_prepare_all_skips_a_failing_video_and_keeps_the_rest(
     bad.write_bytes(b"not a video")
     got = prepare_all([(meta("001"), tiny_clip), (meta("002"), bad)], tmp_path / "r", settings)
     assert set(got) == {"001"}
+
+
+def test_the_video_is_given_a_neutral_name_in_its_own_folder_with_tags_stripped(
+    tmp_path: Path, settings: Settings
+) -> None:
+    import subprocess
+    tagged = tmp_path / "ytSECRETID.mp4"
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                    "testsrc2=s=160x90:r=10:d=2", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-metadata", "title=Leaky Title About Dogs", "-metadata",
+                    "comment=youtube.com/watch?v=ytSECRETID", str(tagged)],
+                   check=True, timeout=60)  # noqa: S603, S607
+    p = prepare_video(meta("007"), tagged, tmp_path / "w", settings)
+    assert p.video_path.name == "video.mp4" and "SECRETID" not in str(p.video_path)
+    assert [f.name for f in p.video_path.parent.iterdir()] == ["video.mp4"]
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags", "-of",
+                            "json", str(p.video_path)], capture_output=True, text=True,
+                           check=True, timeout=60)  # noqa: S603, S607
+    assert "Leaky" not in probe.stdout and "SECRETID" not in probe.stdout
+    # the neutral copy is what video-lens ingested, so the arm needs no new ingest later
+    assert p.video_lens_video_id

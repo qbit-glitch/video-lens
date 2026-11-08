@@ -16,8 +16,8 @@ import numpy as np
 from benchmarks.vmme.data import Question
 from benchmarks.vmme.runner import Arm, RunResult
 
-__all__ = ["Accuracy", "BreakdownRow", "Paired", "accuracy", "breakdown", "mcnemar_exact",
-           "paired", "usable_by_question", "wilson"]
+__all__ = ["Accuracy", "BreakdownRow", "Paired", "accuracy", "breakdown", "common_questions",
+           "mcnemar_exact", "paired", "usable_by_question", "wilson"]
 
 _RESAMPLES = 10_000
 
@@ -60,6 +60,12 @@ def usable_by_question(results: Sequence[RunResult], arm: Arm) -> dict[str, RunR
         if r.question_id not in best or r.finished_at >= best[r.question_id].finished_at:
             best[r.question_id] = r
     return best
+
+
+def common_questions(results: Sequence[RunResult], arms: Sequence[Arm]) -> set[str]:
+    """Questions on which every arm has a usable result (method failures count as usable)."""
+    per_arm = [set(usable_by_question(results, arm)) for arm in arms]
+    return set.intersection(*per_arm) if per_arm else set()
 
 
 def _cluster_interval(values: Mapping[str, float], groups: Mapping[str, str], seed: int,

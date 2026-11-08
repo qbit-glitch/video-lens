@@ -13,13 +13,13 @@ import os
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import groupby
 from pathlib import Path
 
 from benchmarks.vmme.data import Question
 from benchmarks.vmme.prepare import Prepared
-from benchmarks.vmme.runner import Arm, RunConfig, RunResult, RunSpec, run_one
+from benchmarks.vmme.runner import Arm, RunConfig, RunResult, RunSpec, run_one, terminate_children
 from benchmarks.vmme.store import ResultStore
 
 __all__ = ["RunSummary", "run_all"]
@@ -40,6 +40,8 @@ class RunSummary:
     failed: int
     paused_seconds: float
     stopped_reason: str  # finished | wall_clock | interrupted
+    elapsed_s: float = 0.0
+    method_failures: int = 0  # pairs scored wrong after the method timed out or errored
 
 
 class _State:
@@ -51,6 +53,7 @@ class _State:
         self.done = 0
         self.skipped = 0
         self.failed = 0
+        self.method_failures = 0
         self.paused_seconds = 0.0
         self.pause_until = 0.0  # epoch seconds
         self.stop = threading.Event()
@@ -83,6 +86,7 @@ def run_all(  # noqa: PLR0913  (the clock and sleep hooks make this testable wit
     progress_path: Path | None = None, run_fn: Callable[..., RunResult] = run_one,
     sleep: Callable[[float], None] = time.sleep, clock: Callable[[], float] = time.monotonic,
     now: Callable[[], float] = time.time, poll: Callable[[float], None] = time.sleep,
+    method_attempts: int = 2, terminate_fn: Callable[[], int] = terminate_children,
 ) -> RunSummary:
     """Run every pending pair of ``schedule``; see the module docstring for the guarantees."""
     completed = store.completed()
@@ -116,19 +120,42 @@ def run_all(  # noqa: PLR0913  (the clock and sleep hooks make this testable wit
                 "updated_at": now()}
         _atomic_write(progress_path, payload)
 
-    def wait_out_pause() -> None:
+    def wait_out_pause() -> bool:
+        """Sleep until any pause ends; ``False`` if the run must stop instead."""
         while not state.stop.is_set():
             remaining = state.pause_until - now()
             if remaining <= 0:
-                return
+                return True  # nothing to wait for: a started question is allowed to finish
+            if clock() >= deadline:  # only a run that must WAIT is stopped by the wall clock
+                state.reason = "wall_clock" if state.reason == "finished" else state.reason
+                state.stop.set()
+                return False
             sleep(min(remaining, _SLICE_S))
+        return False
+
+    def crashed(spec: RunSpec, attempt: int, exc: Exception) -> RunResult:
+        logger.exception("run_fn crashed for %s/%s", spec.question.question_id, spec.arm)
+        return RunResult(
+            question_id=spec.question.question_id, arm=spec.arm, text="", letter=None,
+            valid=False, correct=False, turns=0, seconds=0.0, input_tokens=0, output_tokens=0,
+            cache_read_tokens=0, cache_write_tokens=0, cost_list_usd=None, isolation_problems=(),
+            error=f"harness exception: {exc!r}"[:300], limit_reset=None, attempt=attempt,
+            finished_at=now(), error_kind="infra")
 
     def run_pair(question: Question, arm: Arm) -> None:
         failures = 0
-        while not state.stop.is_set() or clock() < deadline + grace_s:
-            wait_out_pause()
+        while not state.stop.is_set():
+            if clock() >= deadline + grace_s:
+                state.reason = "wall_clock" if state.reason == "finished" else state.reason
+                return
+            if not wait_out_pause():
+                return
             spec = RunSpec(question, arm, prepared.get(question.video_key))
-            result = run_fn(spec, cfg, attempt=store.attempts(question.question_id, arm) + 1)
+            attempt = store.attempts(question.question_id, arm) + 1
+            try:
+                result = run_fn(spec, cfg, attempt=attempt)
+            except Exception as exc:  # a crash must cost one attempt, never the worker
+                result = crashed(spec, attempt, exc)
             store.append(result)
             with state.lock:
                 if result.five_hour_utilization is not None:
@@ -148,7 +175,18 @@ def run_all(  # noqa: PLR0913  (the clock and sleep hooks make this testable wit
                 write_progress()
                 return
             failures += 1
-            if failures >= max_attempts:
+            method = result.error_kind in ("timeout", "run_error") and not result.isolation_problems
+            if method and failures >= method_attempts:
+                # The method did not answer within budget: that is a wrong answer, not missing data.
+                store.append(replace(result, error=None, error_kind="method_failure", valid=False,
+                                     correct=False, letter=None, attempt=attempt + 1,
+                                     text=result.text or f"[{result.error}]"))
+                with state.lock:
+                    state.done += 1
+                    state.method_failures += 1
+                write_progress()
+                return
+            if not method and failures >= max_attempts:
                 logger.warning("giving up on %s/%s: %s", question.question_id, arm,
                                result.error or result.isolation_problems)
                 with state.lock:
@@ -156,7 +194,6 @@ def run_all(  # noqa: PLR0913  (the clock and sleep hooks make this testable wit
                 write_progress()
                 return
             sleep(_BACKOFF_S * failures)
-        return
 
     def worker() -> None:
         while True:
@@ -169,8 +206,9 @@ def run_all(  # noqa: PLR0913  (the clock and sleep hooks make this testable wit
                     return
                 group = queue.pop()
             for question, arm in group:
-                if clock() >= deadline + grace_s:
-                    state.reason = "wall_clock"
+                if state.stop.is_set() or clock() >= deadline + grace_s:
+                    if not state.stop.is_set():
+                        state.reason = "wall_clock"
                     return
                 run_pair(question, arm)
 
@@ -184,9 +222,11 @@ def run_all(  # noqa: PLR0913  (the clock and sleep hooks make this testable wit
     except KeyboardInterrupt:
         state.stop.set()
         state.reason = "interrupted"
+        terminate_fn()  # claude runs live in their own process groups and would outlive us
         for thread in threads:
             thread.join(timeout=5)
     if state.reason == "finished" and queue and clock() >= deadline:
         state.reason = "wall_clock"
     write_progress()
-    return RunSummary(state.done, state.skipped, state.failed, state.paused_seconds, state.reason)
+    return RunSummary(state.done, state.skipped, state.failed, state.paused_seconds, state.reason,
+                      clock() - started, state.method_failures)

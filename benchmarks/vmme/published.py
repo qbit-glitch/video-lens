@@ -24,17 +24,18 @@ class UnsourcedResult(ValueError):
 
 
 def _number_forms(value: float) -> list[str]:
-    forms = {f"{value}", f"{value:.1f}", f"{value:.2f}", f"{value:g}"}
+    """How the number may appear as written: its exact form, never a rounding of it."""
+    forms = {repr(value)}
+    if round(value, 1) == value:
+        forms.add(f"{value:.1f}")
     if value == int(value):
         forms.add(str(int(value)))
     return sorted(forms, key=len, reverse=True)
 
 
 def _quote_has_number(quote: str, value: float) -> bool:
-    for form in _number_forms(value):
-        if re.search(rf"(?<![\d.]){re.escape(form)}(?![\d]|\.\d)", quote):
-            return True
-    return False
+    return any(re.search(rf"(?<![\d.]){re.escape(form)}(?![\d]|\.\d)", quote)
+               for form in _number_forms(value))
 
 
 @dataclass(frozen=True)
@@ -52,6 +53,7 @@ class PublishedResult:
     quote: str
     retrieved_on: str
     notes: str = ""
+    locator: str = ""  # where in the source: table, row, column ('Table 3, medium, w/o subs')
 
     def __post_init__(self) -> None:
         who = f"{self.model} / {self.paper}"
@@ -61,6 +63,8 @@ class PublishedResult:
             raise UnsourcedResult(f"{who}: source_url must start with https://")
         if not self.quote.strip():
             raise UnsourcedResult(f"{who}: a verbatim quote is required")
+        if not self.locator.strip():
+            raise UnsourcedResult(f"{who}: a locator (table, row, column) is required")
         if self.split not in SPLITS or self.setting not in SETTINGS:
             raise UnsourcedResult(f"{who}: split must be one of {SPLITS} and setting one of "
                                   f"{SETTINGS}")

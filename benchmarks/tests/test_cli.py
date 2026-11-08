@@ -48,7 +48,7 @@ def paths(repo: Path) -> Paths:
 
 def common(paths: Paths, repo: Path) -> list[str]:
     return ["--results-dir", str(paths.results), "--work-dir", str(paths.work), "--repo", str(repo),
-            "--published", str(paths.published)]
+            "--published", str(paths.published), "--pass-env-prefix", "FAKE_CLAUDE_"]
 
 
 def meta(key: str, duration_class: str = "medium") -> VideoMeta:
@@ -127,6 +127,10 @@ def test_freeze_records_commit_split_prompt_and_model(paths: Paths, repo: Path,
     assert freeze["split_checksum"] == json.loads(paths.split.read_text())["checksum"]
     assert len(freeze["prompt_hash"]) == 64 and freeze["model"] == MODEL
     assert freeze["claude_version"].startswith("9.9.9") and "schedule_seed" in freeze
+    assert freeze["max_hours"] == 5.0
+    for key in ("selection_sha256", "published_sha256", "prepared_sha256", "whisper_model",
+                "timeout_s", "effort"):
+        assert key in freeze
     assert main(["freeze", *common(paths, repo), "--claude", FAKE, "--model", MODEL]) == 2
 
 
@@ -240,3 +244,48 @@ def test_report_without_any_results_says_so(paths: Paths, repo: Path, tiny_clip:
 def test_unknown_command_is_an_error() -> None:
     with pytest.raises(SystemExit):
         main(["bogus"])
+
+
+@pytest.mark.parametrize("tamper", ["selection", "prepared", "whisper", "timeout", "effort"])
+def test_run_refuses_when_a_pinned_input_changes_after_the_freeze(
+    paths: Paths, repo: Path, tiny_clip: Path, tamper: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    frozen(paths, repo, tiny_clip)
+    extra: list[str] = []
+    if tamper == "selection":
+        data = json.loads(paths.selection.read_text())
+        data["videos"][0]["questions"][0]["answer"] = "B"  # change an answer after the freeze
+        paths.selection.write_text(json.dumps(data))
+    elif tamper == "prepared":
+        marker = next((paths.work / "prepared").glob("*/prepared.json"))
+        record = json.loads(marker.read_text())
+        record["k"] += 1
+        marker.write_text(json.dumps(record))
+    elif tamper == "whisper":
+        extra = ["--whisper-model", "tiny"]
+    elif tamper == "timeout":
+        extra = ["--timeout", "60"]
+    else:
+        extra = ["--effort", "high"]
+    code = main(["run", *common(paths, repo), "--claude", FAKE, "--model", MODEL, *extra])
+    assert code == 2 and not paths.results_jsonl.exists()
+    assert "differs from the freeze" in capsys.readouterr().err
+
+
+def test_every_run_invocation_is_logged_and_the_budget_is_cumulative(
+    paths: Paths, repo: Path, tiny_clip: Path, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("FAKE_CLAUDE_ANSWER", "A")
+    seed_state(paths, repo, tiny_clip)
+    commit_all(repo)
+    assert main(["freeze", *common(paths, repo), "--claude", FAKE, "--model", MODEL,
+                 "--hours", "0.0001"]) == 0  # a 0.36 s budget
+    commit_all(repo)
+    assert main(["run", *common(paths, repo), "--claude", FAKE, "--model", MODEL]) == 0
+    first = [json.loads(line) for line in paths.history.read_text().splitlines()]
+    assert len(first) == 1 and first[0]["stopped_reason"] in {"wall_clock", "finished"}
+    assert main(["run", *common(paths, repo), "--claude", FAKE, "--model", MODEL]) in {0, 2}
+    if first[0]["elapsed_s"] >= 0.36:  # the budget is gone: the next invocation must refuse
+        assert main(["run", *common(paths, repo), "--claude", FAKE, "--model", MODEL]) == 2
+        assert "budget" in capsys.readouterr().err

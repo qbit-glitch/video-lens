@@ -17,20 +17,23 @@ from benchmarks.vmme.state import (
     split_checksum,
 )
 
+INPUTS = {"selection_sha256": "s1", "published_sha256": "p1", "prepared_sha256": "d1",
+          "effort": "", "timeout_s": "900", "whisper_model": "small", "claude_version": "1.0"}
+
 
 @pytest.fixture
 def paths(tmp_path: Path) -> Paths:
     p = Paths(tmp_path / "res", tmp_path / "work", tmp_path / "pub.json")
     p.results.mkdir()
     p.split.write_text(json.dumps({"checksum": "abc"}))
-    freeze = make_freeze(head="deadbeef", split_sum="abc", model="m1", claude_version="1.0",
-                         schedule_seed=5)
+    freeze = make_freeze(head="deadbeef", split_sum="abc", model="m1", schedule_seed=5,
+                         max_hours=5.0, inputs=INPUTS)
     p.freeze.write_text(json.dumps(freeze))
     return p
 
 
 def test_a_matching_world_passes_and_returns_the_record(paths: Paths) -> None:
-    record = check_freeze(paths, "m1", dirty=[], code_changes=[])
+    record = check_freeze(paths, "m1", dirty=[], code_changes=[], inputs=INPUTS)
     assert record["git_commit"] == "deadbeef" and record["schedule_seed"] == 5
     assert record["system_prompt_sha256"] == hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()
 
@@ -43,38 +46,92 @@ def test_uncommitted_or_changed_code_is_refused(paths: Paths, kwargs: dict[str, 
                                                 needle: str) -> None:
     base: dict[str, list[str]] = {"dirty": [], "code_changes": []}
     with pytest.raises(FreezeError, match=needle):
-        check_freeze(paths, "m1", **{**base, **kwargs})
+        check_freeze(paths, "m1", inputs=INPUTS, **{**base, **kwargs})
 
 
 def test_a_different_split_is_refused(paths: Paths) -> None:
     paths.split.write_text(json.dumps({"checksum": "different"}))
     with pytest.raises(FreezeError, match="split"):
-        check_freeze(paths, "m1", dirty=[], code_changes=[])
+        check_freeze(paths, "m1", dirty=[], code_changes=[], inputs=INPUTS)
 
 
 def test_a_changed_prompt_is_refused(paths: Paths, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(scoring, "PROMPT_INSTRUCTION", scoring.PROMPT_INSTRUCTION + " Quickly.")
     with pytest.raises(FreezeError, match="prompt"):
-        check_freeze(paths, "m1", dirty=[], code_changes=[])
+        check_freeze(paths, "m1", dirty=[], code_changes=[], inputs=INPUTS)
 
 
 def test_a_changed_system_prompt_is_refused(paths: Paths, monkeypatch: pytest.MonkeyPatch) -> None:
     import benchmarks.vmme.state as state
     monkeypatch.setattr(state, "SYSTEM_PROMPT", SYSTEM_PROMPT + " Be fast.")
     with pytest.raises(FreezeError, match="system prompt"):
-        check_freeze(paths, "m1", dirty=[], code_changes=[])
+        check_freeze(paths, "m1", dirty=[], code_changes=[], inputs=INPUTS)
 
 
 def test_a_different_model_is_refused(paths: Paths) -> None:
     with pytest.raises(FreezeError, match="model"):
-        check_freeze(paths, "m2", dirty=[], code_changes=[])
+        check_freeze(paths, "m2", dirty=[], code_changes=[], inputs=INPUTS)
 
 
 def test_no_freeze_record_is_refused(paths: Paths) -> None:
     paths.freeze.unlink()
     with pytest.raises(FreezeError, match="freeze"):
-        check_freeze(paths, "m1", dirty=[], code_changes=[])
+        check_freeze(paths, "m1", dirty=[], code_changes=[], inputs=INPUTS)
 
 
 def test_split_checksum_reads_the_stored_value(paths: Paths) -> None:
     assert split_checksum(paths.split) == "abc"
+
+
+@pytest.mark.parametrize(("key", "value", "needle"), [
+    ("selection_sha256", "tampered", "selection"),
+    ("published_sha256", "tampered", "published"),
+    ("prepared_sha256", "tampered", "prepared"),
+    ("effort", "high", "effort"),
+    ("timeout_s", "60", "timeout"),
+    ("whisper_model", "tiny", "whisper"),
+    ("claude_version", "2.0", "claude"),
+])
+def test_every_pinned_input_is_checked(paths: Paths, key: str, value: str, needle: str) -> None:
+    with pytest.raises(FreezeError, match=needle):
+        check_freeze(paths, "m1", dirty=[], code_changes=[], inputs={**INPUTS, key: value})
+
+
+def test_current_inputs_hash_the_files_and_the_prepared_manifest(tmp_path: Path) -> None:
+    from benchmarks.vmme.prepare import Prepared
+    from benchmarks.vmme.state import current_inputs
+    paths = Paths(tmp_path / "res", tmp_path / "work", tmp_path / "pub.json")
+    paths.results.mkdir()
+    paths.selection.write_text("{}")
+    paths.published.write_text("[]")
+    prepared = {"a": Prepared("a", Path("/v"), Path("/c"), 8, 6, Path("/f"), (), (), Path("/t"),
+                              3.0, "none", 300.0, "vid1")}
+    one = current_inputs(paths, prepared, effort="", timeout_s=900, whisper_model="small",
+                         claude_version="1.0")
+    assert one["selection_sha256"] != one["published_sha256"]
+    paths.selection.write_text('{"edited": true}')
+    two = current_inputs(paths, prepared, effort="", timeout_s=900, whisper_model="small",
+                         claude_version="1.0")
+    assert two["selection_sha256"] != one["selection_sha256"]
+    changed = {"a": Prepared("a", Path("/v"), Path("/c"), 9, 6, Path("/f"), (), (), Path("/t"),
+                             3.0, "none", 300.0, "vid1")}  # K changed after a re-prepare
+    three = current_inputs(paths, changed, effort="", timeout_s=900, whisper_model="small",
+                           claude_version="1.0")
+    assert three["prepared_sha256"] != two["prepared_sha256"]
+    # timings are not part of the manifest: they legitimately differ between machines
+    timed = {"a": Prepared("a", Path("/v"), Path("/c"), 8, 6, Path("/f"), (), (), Path("/t"),
+                           99.0, "none", 300.0, "vid1")}
+    assert current_inputs(paths, timed, effort="", timeout_s=900, whisper_model="small",
+                          claude_version="1.0")["prepared_sha256"] == two["prepared_sha256"]
+
+
+def test_history_budget_is_the_frozen_hours_minus_time_already_used(tmp_path: Path) -> None:
+    from benchmarks.vmme.state import append_history, load_history, remaining_seconds
+    path = tmp_path / "run_history.jsonl"
+    assert load_history(path) == [] and remaining_seconds(5.0, []) == 5 * 3600
+    append_history(path, {"elapsed_s": 3600.0, "stopped_reason": "interrupted"})
+    append_history(path, {"elapsed_s": 1800.0, "stopped_reason": "wall_clock"})
+    history = load_history(path)
+    assert len(history) == 2 and all("started" in h for h in history)
+    assert remaining_seconds(5.0, history) == 5 * 3600 - 5400
+    assert remaining_seconds(1.0, history) == 0.0

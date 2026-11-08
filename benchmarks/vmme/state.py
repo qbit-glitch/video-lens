@@ -19,8 +19,9 @@ from benchmarks.vmme.data import Question, VideoMeta
 from benchmarks.vmme.prepare import Prepared
 from benchmarks.vmme.scoring import prompt_hash
 
-__all__ = ["DEFAULT_SEED", "SYSTEM_PROMPT", "FreezeError", "Paths", "changed_since", "check_freeze",
-           "dirty_files", "git_head", "load_prepared", "load_selection", "make_freeze",
+__all__ = ["DEFAULT_SEED", "SYSTEM_PROMPT", "FreezeError", "Paths", "append_history",
+           "changed_since", "check_freeze", "current_inputs", "dirty_files", "git_head",
+           "load_history", "load_prepared", "load_selection", "make_freeze", "remaining_seconds",
            "save_selection", "split_checksum"]
 
 SYSTEM_PROMPT = ("You answer multiple-choice questions about a video. Your final reply must be "
@@ -59,6 +60,10 @@ class Paths:
     @property
     def summary(self) -> Path:
         return self.results / "run_summary.json"
+
+    @property
+    def history(self) -> Path:
+        return self.results / "run_history.jsonl"
 
     @property
     def progress(self) -> Path:
@@ -161,21 +166,50 @@ def changed_since(repo: Path, commit: str, exclude: Path | None = None) -> list[
     return [f for f in out.splitlines() if not (prefix and f.startswith(prefix))]
 
 
-def make_freeze(*, head: str, split_sum: str, model: str, claude_version: str,
-                schedule_seed: int) -> dict[str, Any]:
+_INPUT_LABELS = {
+    "selection_sha256": "the selection file (questions, answers, exclusions)",
+    "published_sha256": "the published-results registry",
+    "prepared_sha256": "the prepared video data (re-run `prepare` after tuning, then freeze)",
+    "effort": "the effort level", "timeout_s": "the per-run timeout",
+    "whisper_model": "the Whisper model", "claude_version": "the claude CLI version",
+}
+
+
+def _sha256_file(path: Path) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else "missing"
+
+
+def current_inputs(paths: Paths, prepared: Mapping[str, Prepared], *, effort: str,
+                   timeout_s: int, whisper_model: str, claude_version: str) -> dict[str, str]:
+    """Everything beyond code, split, prompt and model that the freeze pins."""
+    import hashlib
+    manifest = sorted((p.video_key, p.k, p.video_lens_frames, p.video_lens_video_id, p.speech,
+                       round(p.duration, 2)) for p in prepared.values())
+    return {
+        "selection_sha256": _sha256_file(paths.selection),
+        "published_sha256": _sha256_file(paths.published),
+        "prepared_sha256": hashlib.sha256(json.dumps(manifest).encode()).hexdigest(),
+        "effort": effort, "timeout_s": str(timeout_s), "whisper_model": whisper_model,
+        "claude_version": claude_version,
+    }
+
+
+def make_freeze(*, head: str, split_sum: str, model: str, schedule_seed: int, max_hours: float,
+                inputs: Mapping[str, str]) -> dict[str, Any]:
     """The record written by ``freeze``."""
     import hashlib
     return {
         "git_commit": head, "split_checksum": split_sum, "prompt_hash": prompt_hash(),
         "system_prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
-        "model": model, "claude_version": claude_version, "schedule_seed": schedule_seed,
+        "model": model, "schedule_seed": schedule_seed, "max_hours": max_hours, **inputs,
         "python": sys.version.split()[0], "platform": platform.platform(),
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
 
 
 def check_freeze(paths: Paths, model: str, *, dirty: Sequence[str],
-                 code_changes: Sequence[str]) -> dict[str, Any]:
+                 code_changes: Sequence[str], inputs: Mapping[str, str]) -> dict[str, Any]:
     """Return the freeze record, or raise :class:`FreezeError` saying what no longer matches."""
     import hashlib
     if not paths.freeze.exists():
@@ -193,4 +227,36 @@ def check_freeze(paths: Paths, model: str, *, dirty: Sequence[str],
         raise FreezeError("the system prompt changed since the freeze")
     if model != freeze["model"]:
         raise FreezeError(f"model {model!r} differs from the frozen model {freeze['model']!r}")
+    for key, label in _INPUT_LABELS.items():
+        if str(inputs.get(key)) != str(freeze.get(key)):
+            raise FreezeError(f"{label} differs from the freeze ({key})")
     return freeze
+
+
+def load_history(path: Path) -> list[dict[str, Any]]:
+    """Every ``run`` invocation so far, oldest first."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return []
+    entries: list[dict[str, Any]] = []
+    for line in lines:
+        try:
+            entries.append(json.loads(line))
+        except ValueError:
+            continue
+    return entries
+
+
+def append_history(path: Path, entry: Mapping[str, Any]) -> None:
+    """Append one invocation (with a start/finish stamp); the file is never rewritten."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record = {"started": datetime.now(UTC).isoformat(timespec="seconds"), **entry}
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record) + "\n")
+
+
+def remaining_seconds(max_hours: float, history: Sequence[Mapping[str, Any]]) -> float:
+    """The frozen time budget minus time already used by earlier invocations."""
+    used = sum(float(h.get("elapsed_s", 0.0)) for h in history)
+    return max(0.0, max_hours * 3600 - used)

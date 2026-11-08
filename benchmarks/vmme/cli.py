@@ -58,7 +58,15 @@ def _settings(args: argparse.Namespace, paths: state.Paths) -> Settings:
 def _config(args: argparse.Namespace, paths: state.Paths, work: str) -> RunConfig:
     return RunConfig(claude_bin=args.claude, model=args.model, effort=args.effort or None,
                      timeout_s=args.timeout, system_prompt=state.SYSTEM_PROMPT,
-                     video_lens_project=Path(args.repo).resolve(), work_root=paths.work / work)
+                     video_lens_project=Path(args.repo).resolve(), work_root=paths.work / work,
+                     pass_env_prefixes=tuple(args.pass_env_prefix))
+
+
+def _inputs(args: argparse.Namespace, paths: state.Paths) -> dict[str, str]:
+    """The pinned inputs as they are right now (see :func:`state.current_inputs`)."""
+    return state.current_inputs(paths, state.load_prepared(paths.work), effort=args.effort,
+                                timeout_s=args.timeout, whisper_model=args.whisper_model,
+                                claude_version=_claude_version(args.claude))
 
 
 def _claude_version(claude: str) -> str:
@@ -152,8 +160,8 @@ def cmd_pilot(args: argparse.Namespace, deps: dict[str, Any]) -> int:
         rows = [r for r in results if r.arm == arm and r.error is None]
         if rows:
             seconds = sum(r.seconds for r in rows) / len(rows)
-            tokens = sum(r.input_tokens + r.cache_read_tokens + r.output_tokens
-                         for r in rows) // len(rows)
+            tokens = sum(r.input_tokens + r.cache_read_tokens + r.cache_write_tokens
+                         + r.output_tokens for r in rows) // len(rows)
             tools = sum(r.tool_calls for r in rows) / len(rows)
             _out(f"{arm:15s} runs={len(rows):3d} mean {seconds:5.0f} s  tokens {tokens:>8,}  "
                  f"tools {tools:.1f}")
@@ -176,7 +184,7 @@ def cmd_freeze(args: argparse.Namespace, deps: dict[str, Any]) -> int:
     load_split(paths.split)  # raises SplitTampered if the file was edited
     record = state.make_freeze(
         head=state.git_head(repo), split_sum=state.split_checksum(paths.split), model=args.model,
-        claude_version=_claude_version(args.claude), schedule_seed=args.seed)
+        schedule_seed=args.seed, max_hours=args.hours, inputs=_inputs(args, paths))
     paths.freeze.write_text(json.dumps(record, indent=1), encoding="utf-8")
     _out(f"frozen at {record['git_commit'][:10]} with model {record['model']}; commit "
          f"{paths.freeze.name} before running")
@@ -187,16 +195,25 @@ def cmd_run(args: argparse.Namespace, deps: dict[str, Any]) -> int:
     paths, repo = _paths(args), Path(args.repo)
     freeze = state.check_freeze(
         paths, args.model, dirty=state.dirty_files(repo, paths.results),
-        code_changes=state.changed_since(repo, _frozen_commit(paths), paths.results))
+        code_changes=state.changed_since(repo, _frozen_commit(paths), paths.results),
+        inputs=_inputs(args, paths))
+    history = state.load_history(paths.history)
+    budget = state.remaining_seconds(float(freeze["max_hours"]), history)
+    if budget <= 0:
+        raise state.FreezeError(f"the frozen {freeze['max_hours']} h budget is used up "
+                                f"({sum(float(h.get('elapsed_s', 0)) for h in history):.0f} s)")
+    wall = min(budget, args.hours * 3600) if args.hours is not None else budget
     videos, _d, _x, _r = state.load_selection(paths.selection)
     split = load_split(paths.split)
     questions = _questions(videos, split.test, list(state.load_prepared(paths.work)))
     store = ResultStore(paths.results_jsonl)
-    summary = _run_schedule(args, paths, questions, store, int(freeze["schedule_seed"]),
-                            args.hours * 3600, paths.progress, deps, "runs")
+    summary = _run_schedule(args, paths, questions, store, int(freeze["schedule_seed"]), wall,
+                            paths.progress, deps, "runs")
     paths.summary.write_text(json.dumps(summary.__dict__, indent=1), encoding="utf-8")
+    state.append_history(paths.history, {**summary.__dict__, "budget_s": wall})
     _out(f"run {summary.stopped_reason}: done={summary.done} skipped={summary.skipped} "
-         f"failed={summary.failed} paused={summary.paused_seconds:.0f}s")
+         f"failed={summary.failed} method_failures={summary.method_failures} "
+         f"paused={summary.paused_seconds:.0f}s")
     return 0
 
 
@@ -227,6 +244,7 @@ def cmd_report(args: argparse.Namespace, deps: dict[str, Any]) -> int:
     results = ResultStore(paths.results_jsonl).load()
     test_questions = {q.question_id: q for v in videos if v.video_key in split.test
                       for q in v.questions}
+    history = state.load_history(paths.history)
     summary = (RunSummary(**json.loads(paths.summary.read_text(encoding="utf-8")))
                if paths.summary.exists() else None)
     expected = len(test_questions) * len(ARMS)
@@ -240,7 +258,7 @@ def cmd_report(args: argparse.Namespace, deps: dict[str, Any]) -> int:
         selection=Selection(tuple(videos), excluded), summary=summary,
         prepared=state.load_prepared(paths.work),
         published=load_published(paths.published) if paths.published.exists() else [],
-        protocol=protocol, partial=partial)
+        protocol=protocol, partial=partial, history=history)
     paths.report.write_text(text, encoding="utf-8")
     _write_csv(paths.csv, results)
     _out(f"wrote {paths.report} ({'PARTIAL' if partial else 'complete'}) and {paths.csv.name}")
@@ -267,6 +285,8 @@ def _parser() -> argparse.ArgumentParser:
         p.add_argument("--workers", type=int, default=2)
         p.add_argument("--seed", type=int, default=state.DEFAULT_SEED)
         p.add_argument("--whisper-model", default="small")
+        p.add_argument("--pass-env-prefix", action="append", default=[],
+                       help="also pass environment variables with this prefix to claude (tests)")
         return p
 
     s = add("select", cmd_select, "choose ~5-minute videos and freeze the dev/test split")
@@ -280,9 +300,12 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--questions", type=int, default=10)
     p.add_argument("--split", default="dev")
     p.add_argument("--hours", type=float, default=1.0)
-    add("freeze", cmd_freeze, "record commit, split, prompt and model before the test run")
+    fz = add("freeze", cmd_freeze, "record commit, split, prompt and model before the test run")
+    fz.add_argument("--hours", type=float, default=5.0,
+                    help="the total time budget of the test run, across all invocations")
     r = add("run", cmd_run, "the test run (refuses unless everything matches the freeze record)")
-    r.add_argument("--hours", type=float, default=5.0)
+    r.add_argument("--hours", type=float, default=None,
+                   help="optional cap for this invocation (never above the remaining budget)")
     add("report", cmd_report, "write report.md and results.csv from the stored results")
     return parser
 

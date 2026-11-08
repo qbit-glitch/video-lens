@@ -19,8 +19,12 @@ from benchmarks.vmme.stats import Accuracy, Paired
 
 __all__ = ["Claim", "Verdict", "compare_arms", "compare_published", "evaluate_claims"]
 
-Verdict = Literal["clearly better", "better", "not distinguishable", "worse"]
+Verdict = Literal["clearly better", "better", "not distinguishable", "worse", "clearly worse"]
 _COMPARED_SPLIT = "medium"
+_ALPHA = 0.05
+# Which published setting each arm is comparable with: video_lens (and the speech arm) get the
+# video's speech, matching the "with subtitles" rows; the frames-only arm matches "without".
+_MATCHES: tuple[tuple[Arm, str], ...] = (("video_lens", "subtitles"), ("uniform", "no_subtitles"))
 
 
 @dataclass(frozen=True)
@@ -32,9 +36,11 @@ class Claim:
 
 
 def _arm_claim(arm: Arm, p: Paired) -> Claim:
-    if p.diff_lo > 0:
+    """Needs BOTH the video-resampled interval to exclude zero AND an exact McNemar p < 0.05."""
+    significant = p.p_mcnemar < _ALPHA
+    if p.diff_lo > 0 and significant:
         verdict: Verdict = "better"
-    elif p.diff_hi < 0:
+    elif p.diff_hi < 0 and significant:
         verdict = "worse"
     else:
         verdict = "not distinguishable"
@@ -44,19 +50,22 @@ def _arm_claim(arm: Arm, p: Paired) -> Claim:
     return Claim(text, verdict)
 
 
-def _published_claim(ours: Accuracy, row: PublishedResult) -> Claim:
+def _published_claim(arm: Arm, ours: Accuracy, row: PublishedResult) -> Claim:
+    """Symmetric: above/below by the point estimate, 'clearly' when the whole interval is."""
     lo, hi = min(ours.lo, ours.c_lo) * 100, max(ours.hi, ours.c_hi) * 100
     point = ours.p * 100
     if lo > row.accuracy:
         verdict: Verdict = "clearly better"
+    elif hi < row.accuracy:
+        verdict = "clearly worse"
     elif point > row.accuracy:
         verdict = "better"
-    elif hi < row.accuracy:
+    elif point < row.accuracy:
         verdict = "worse"
     else:
         verdict = "not distinguishable"
     setting = "with subtitles" if row.setting == "subtitles" else "without subtitles"
-    text = (f"video_lens {point:.1f}% (95% CI {lo:.1f} to {hi:.1f}) vs {row.model} "
+    text = (f"{arm} {point:.1f}% (95% CI {lo:.1f} to {hi:.1f}) vs {row.model} "
             f"({row.paper}, {row.venue} {row.year}) {row.accuracy:.1f}% on the medium split "
             f"{setting}, in a different setup (see the caveat)")
     return Claim(text, verdict)
@@ -69,14 +78,18 @@ def compare_arms(paired_vs: Mapping[Arm, Paired]) -> list[Claim]:
 
 def compare_published(acc: Mapping[Arm, Accuracy],
                       published: Sequence[PublishedResult]) -> list[Claim]:
-    """One claim per published medium-split result (none if video_lens has no accuracy)."""
-    ours = acc.get("video_lens")
-    if ours is None:
-        return []
-    return [_published_claim(ours, row) for row in published if row.split == _COMPARED_SPLIT]
+    """Each arm against the published medium-split rows of the setting it matches."""
+    claims: list[Claim] = []
+    for arm, setting in _MATCHES:
+        ours = acc.get(arm)
+        if ours is None or not ours.n:
+            continue
+        claims += [_published_claim(arm, ours, row) for row in published
+                   if row.split == _COMPARED_SPLIT and row.setting == setting]
+    return claims
 
 
 def evaluate_claims(acc: Mapping[Arm, Accuracy], paired_vs: Mapping[Arm, Paired],
                     published: Sequence[PublishedResult]) -> list[Claim]:
-    """Verdicts against each other arm and each published medium-split result."""
+    """Verdicts against each other arm and each matching published medium-split result."""
     return compare_arms(paired_vs) + compare_published(acc, published)

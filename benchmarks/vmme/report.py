@@ -21,6 +21,7 @@ from benchmarks.vmme.stats import (
     Paired,
     accuracy,
     breakdown,
+    common_questions,
     paired,
     usable_by_question,
 )
@@ -32,7 +33,11 @@ CAVEAT = (
     "videos of 4 to 15 minutes), with each paper's own prompt, frame budget and model. This "
     "run used a sample of videos of about 5 minutes, one prompt, and a Claude model driven "
     "through Claude Code. It is a different setup, so a difference of a few points in either "
-    "direction cannot be taken as evidence."
+    "direction cannot be taken as evidence. Videos of about 5 minutes sit at the shorter end of "
+    "the medium class and are probably easier than the class average, so a score here is weaker "
+    "evidence than the same score on the full split. Each arm is compared only with the setting "
+    "it matches: video_lens, which is given the speech, with the 'with subtitles' rows, and the "
+    "frames-only arm with the 'without subtitles' rows."
 )
 LIMITATIONS = (
     "- The sample is small, so only large differences are detectable; the intervals say how large.",
@@ -42,9 +47,13 @@ LIMITATIONS = (
     "Other models would behave differently.",
     "- Video-MME is public and may appear in a model's training data; the blind arm shows how "
     "much can be answered without the video.",
-    "- Frame-sampling arms are given as many frames as video-lens kept for the same video, so "
-    "this isolates frame choice and tool use, not frame count.",
-    "- A usage-limit pause or an isolation failure is retried, never counted as a wrong answer.",
+    "- The frame arms are offered as many frames as video-lens kept for the same video; how "
+    "many they actually viewed is shown as tool calls per question.",
+    "- A usage-limit pause, a crash or an isolation failure is retried and never counted as a "
+    "wrong answer; a timeout or error by the method itself is scored as a wrong answer after "
+    "one retry and is shown as a method failure.",
+    "- The video-lens arm works on a metadata-free copy of the video, without web access, so it "
+    "cannot look the video up.",
 )
 
 
@@ -61,20 +70,22 @@ def _mean(values: Sequence[float]) -> float:
     return sum(values) / len(values) if values else 0.0
 
 
-def _arm_rows(results: Sequence[RunResult], accs: Mapping[Arm, Accuracy]) -> list[list[str]]:
+def _arm_rows(results: Sequence[RunResult], accs: Mapping[Arm, Accuracy],
+              common: set[str]) -> list[list[str]]:
     rows = []
     for arm in ARMS:
         a = accs[arm]
-        used = list(usable_by_question(results, arm).values())
+        used = [r for q, r in usable_by_question(results, arm).items() if q in common]
         if not used:
-            rows.append([arm, "0", "-", "-", "no usable results", "-", "-", "-", "-"])
+            rows.append([arm, "0", "-", "-", "no usable results", "-", "-", "-", "-", "-"])
             continue
         tokens = [r.input_tokens + r.cache_read_tokens + r.cache_write_tokens + r.output_tokens
                   for r in used]
+        failures = sum(r.error_kind == "method_failure" for r in used)
         rows.append([
             arm, str(a.n), str(a.k), _pct(a.p),
             f"{_pct(a.c_lo)} to {_pct(a.c_hi)} (Wilson {_pct(a.lo)} to {_pct(a.hi)})",
-            f"{a.invalid} ({_pct(a.invalid / a.n)}%)",
+            f"{a.invalid} ({_pct(a.invalid / a.n)}%)", str(failures),
             f"{_mean([r.tool_calls for r in used]):.1f}",
             f"{_mean([r.seconds for r in used]):.0f}", f"{_mean(tokens):,.0f}",
         ])
@@ -103,11 +114,13 @@ def build_report(*, results: Sequence[RunResult], questions: Mapping[str, Questi
                  domains: Mapping[str, str], split: Split, selection: Selection,
                  summary: RunSummary | None, prepared: Mapping[str, Prepared],
                  published: Sequence[PublishedResult], protocol: Mapping[str, str],
-                 partial: bool) -> str:
+                 partial: bool, history: Sequence[Mapping[str, object]] = ()) -> str:
     """The full report as markdown."""
     if not all(isinstance(p, PublishedResult) for p in published):
         raise UnsourcedResult("published results must be validated PublishedResult objects")
-    accs: dict[Arm, Accuracy] = {arm: accuracy(results, arm) for arm in ARMS}
+    common = common_questions(results, ARMS)
+    seen = {r.question_id for r in results}
+    accs: dict[Arm, Accuracy] = {arm: accuracy(results, arm, question_ids=common) for arm in ARMS}
     others: list[Arm] = [arm for arm in ARMS if arm != "video_lens"]
     pairs: dict[Arm, Paired] = {arm: paired(results, "video_lens", arm) for arm in others
                                 if accs["video_lens"].n and accs[arm].n}
@@ -117,8 +130,9 @@ def build_report(*, results: Sequence[RunResult], questions: Mapping[str, Questi
 
     out: list[str] = ["# video-lens on Video-MME: stage 1 (videos of about 5 minutes)", ""]
     if partial:
-        out += ["> **PARTIAL RESULTS.** The run did not finish; numbers cover only the questions "
-                "answered so far.", ""]
+        out += ["> **PARTIAL RESULTS.** Not every selected question was answered by every arm "
+                "(the run did not finish, or some selected videos were not prepared); numbers "
+                "cover only what was answered.", ""]
     out += ["## Headline", ""]
     if lens.n:
         out.append(f"video_lens answered {lens.k} of {lens.n} questions correctly: "
@@ -148,8 +162,12 @@ def build_report(*, results: Sequence[RunResult], questions: Mapping[str, Questi
             + (", ".join(fetched_missing) or "none"), ""]
     out += ["## Results by arm", "",
             *_table(["arm", "n", "correct", "accuracy %", "95% interval (videos resampled)",
-                     "invalid answers", "tool calls", "seconds", "tokens"],
-                    _arm_rows(results, accs)), ""]
+                     "invalid answers", "method failures", "tool calls", "seconds", "tokens"],
+                    _arm_rows(results, accs, common)), "",
+            f"Accuracy is computed over the {len(common)} questions that every arm answered. "
+            "A timeout or error by the method counts as a wrong answer (a method failure); "
+            f"{len(seen - common)} question(s) were left out because an arm had an "
+            "infrastructure failure or has not been run yet.", ""]
     if not any(a.n for a in accs.values()):
         out += ["There are no usable results.", ""]
     out += ["## Paired comparisons", ""]
@@ -164,11 +182,25 @@ def build_report(*, results: Sequence[RunResult], questions: Mapping[str, Questi
             f"- video-lens ingest: mean {sum(ingest) / len(ingest):.0f} s per video over "
             f"{len(ingest)} videos (paid once, before questions)." if ingest
             else "- No ingest timings recorded.",
+            *([f"- Frames offered to the frame arms (K) per video: min {min(ks)}, median "
+               f"{sorted(ks)[len(ks) // 2]}, max {max(ks)}; the tool-call column shows how many "
+               "files each arm actually opened."] if (ks := [p.k for p in prepared.values()])
+              else []),
             "- Token counts above are per question. Runs use the subscription, so nothing is "
             "billed per token; the list-price equivalent is recorded in the raw results.", ""]
     out += ["## Run history", ""]
-    if summary is None:
+    if history:
+        out += _table(["started", "stopped because", "completed", "gave up", "method failures",
+                       "paused s", "elapsed s"],
+                      [[str(h.get("started", "")), str(h.get("stopped_reason", "")),
+                        str(h.get("done", "")), str(h.get("failed", "")),
+                        str(h.get("method_failures", "")),
+                        f"{float(str(h.get('paused_seconds', 0))):.0f}",
+                        f"{float(str(h.get('elapsed_s', 0))):.0f}"] for h in history]) + [""]
+    if summary is None and not history:
         out += ["No run summary recorded.", ""]
+    elif summary is None:
+        pass
     else:
         out += [f"- Stopped because: **{summary.stopped_reason}**",
                 f"- Completed {summary.done}, skipped (already done) {summary.skipped}, "
@@ -177,9 +209,12 @@ def build_report(*, results: Sequence[RunResult], questions: Mapping[str, Questi
     out += ["## Comparison with published results", "", CAVEAT, ""]
     if published:
         out += _table(["model", "paper", "venue", "year", "split", "setting", "accuracy %",
-                       "source", "retrieved"],
+                       "locator", "source", "retrieved"],
                       [[p.model, p.paper, p.venue, str(p.year), p.split, p.setting,
-                        f"{p.accuracy:.1f}", p.source_url, p.retrieved_on] for p in published])
+                        f"{p.accuracy:.1f}", p.locator, p.source_url, p.retrieved_on]
+                       for p in published])
+        out += ["", "Verbatim quotes:", ""]
+        out += [f"- {p.model} ({p.locator}): \"{p.quote}\"" for p in published]
     else:
         out.append("No published results have been added to the registry yet, so no comparison "
                    "with the literature is made.")
