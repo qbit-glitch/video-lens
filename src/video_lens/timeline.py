@@ -17,8 +17,8 @@ from video_lens.errors import InvalidArgument
 from video_lens.models import Frame, Segment, Transcript, VideoRecord
 from video_lens.security import untrusted_block
 
-__all__ = ["Chapter", "SearchHit", "Span", "build_spans", "fmt_time", "outline", "render_timeline",
-           "search"]
+__all__ = ["UNSPACED", "Chapter", "SearchHit", "Span", "build_spans", "fmt_time", "normalize_text",
+           "outline", "render_timeline", "search"]
 
 _CHAPTER_SECONDS = 120.0  # roughly one chapter per this much video, up to the caller's cap
 _MIN_SPEECH_GAP = 1.0  # pauses shorter than this are not chapter boundaries
@@ -29,7 +29,7 @@ _SPANS_PER_RENDER = 150
 _FUZZY = 0.8
 _HINT_RESERVE = 140
 # Scripts written without spaces between words: match inside the text, not at word starts.
-_UNSPACED = re.compile("[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
+UNSPACED = re.compile("[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
                        "\uf900-\ufaff]")
 
 
@@ -193,7 +193,8 @@ def render_timeline(rec: VideoRecord, start: float, end: float, max_chars: int) 
     return out
 
 
-def _norm(text: str) -> str:
+def normalize_text(text: str) -> str:
+    """Lowercase, strip accents and punctuation, collapse spaces (the form text is matched in)."""
     decomposed = unicodedata.normalize("NFKD", text)
     stripped = "".join(c for c in decomposed if not unicodedata.combining(c))
     letters = "".join(c if unicodedata.category(c)[0] in "LNM" else " "
@@ -214,15 +215,15 @@ def search(rec: VideoRecord, query: str, max_results: int) -> list[SearchHit]:
     Case- and accent-insensitive; every query word must start a word in the segment. If
     nothing matches exactly, near-matches (typos) are tried instead.
     """
-    tokens = _norm(query).split()
+    tokens = normalize_text(query).split()
     segs = sorted(rec.transcript.segments, key=lambda s: s.start)
     if not tokens or not segs:
         return []
-    texts = [_norm(s.text) for s in segs]
-    patterns = [re.compile(re.escape(tok) if _UNSPACED.search(tok) else rf"\b{re.escape(tok)}")
+    texts = [normalize_text(s.text) for s in segs]
+    patterns = [re.compile(re.escape(tok) if UNSPACED.search(tok) else rf"\b{re.escape(tok)}")
                 for tok in tokens]
     matches = [i for i, t in enumerate(texts) if all(p.search(t) for p in patterns)]
-    if not matches and not any(_UNSPACED.search(tok) for tok in tokens):
+    if not matches and not any(UNSPACED.search(tok) for tok in tokens):
         matches = [i for i, t in enumerate(texts) if _fuzzy_hit(tokens, t)]
     hits: list[SearchHit] = []
     for i in matches[: max(0, max_results)]:
