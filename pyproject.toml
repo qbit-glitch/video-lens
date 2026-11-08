@@ -21,6 +21,7 @@ video-lens-mcp = "video_lens.__main__:main"
 
 [dependency-groups]
 dev = ["pytest", "pytest-asyncio", "ruff", "mypy"]
+bench = ["pandas", "pyarrow", "remotezip"]
 
 [build-system]
 requires = ["hatchling"]
@@ -30,9 +31,9 @@ build-backend = "hatchling.build"
 packages = ["src/video_lens"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "benchmarks/tests"]
 asyncio_default_fixture_loop_scope = "function"
-pythonpath = ["src", "tests"]
+pythonpath = [".", "src", "tests"]
 markers = [
     "slow: long-running tests (real models, 20-minute video)",
     "network: tests that need the internet",
@@ -40,22 +41,23 @@ markers = [
 
 [tool.ruff]
 line-length = 100
-src = ["src", "tests"]
+src = ["src", "tests", "benchmarks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "T20"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["video_lens", "corpus", "factories"]
+known-first-party = ["video_lens", "benchmarks", "corpus", "factories"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S603", "S607", "S108", "S311"]
+"benchmarks/tests/*" = ["S101", "S603", "S607", "S108", "S311"]
 
 [tool.mypy]
 strict = true
-files = ["src"]
+files = ["src", "benchmarks"]
 python_version = "3.12"
 
 [[tool.mypy.overrides]]
-module = ["faster_whisper.*", "mlx_whisper.*", "yt_dlp.*"]
+module = ["faster_whisper.*", "mlx_whisper.*", "yt_dlp.*", "pandas.*", "pyarrow.*", "remotezip.*"]
 ignore_missing_imports = true
