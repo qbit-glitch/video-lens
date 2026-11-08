@@ -140,7 +140,9 @@ def load_mvbench(fetch_json: Callable[[str], Any] = _json,
             if isinstance(item, str):
                 excluded[key] = item
                 continue
-            matches = members.get(str(row["video"]), [])
+            wanted = str(row["video"])
+            matches = [m for m in members.get(PurePosixPath(wanted).name, [])
+                       if m.name == wanted or m.name.endswith("/" + wanted)]
             if len(matches) != 1:
                 excluded[key] = ("video not found in the official zips" if not matches
                                  else "video name is ambiguous across zips")

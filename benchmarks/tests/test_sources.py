@@ -76,6 +76,9 @@ def mvbench_json(url: str) -> list[dict[str, Any]]:
             {"video": "missing.webm", "question": "Q?", "candidates": ["a", "b"], "answer": "a"},
             {"video": "166583.webm", "question": "Q?", "candidates": ["a", "a"], "answer": "a"},
         ]
+    if task == "fine_grained_action":
+        return [{"video": "validation/bathing/g_1.mp4", "question": "What?",
+                 "candidates": ["bathing", "boiling"], "answer": "bathing"}]
     if task == "action_count":
         return [{"video": "dup.mp4", "question": "How many?", "candidates": ["1", "2"],
                  "answer": "2"}]
@@ -85,6 +88,9 @@ def mvbench_json(url: str) -> list[dict[str, Any]]:
 def mvbench_opener(url: str) -> FakeZip:
     if url.endswith("ssv2_video.zip"):
         return FakeZip(["ssv2_video/", "ssv2_video/166583.webm"])
+    if url.endswith("Moments_in_Time_Raw.zip"):
+        return FakeZip(["Moments_in_Time_Raw/validation/bathing/g_1.mp4",
+                        "Moments_in_Time_Raw/validation/boiling/g_1.mp4"])
     if url.endswith("perception.zip"):
         return FakeZip(["videos/dup.mp4"])
     if url.endswith("star.zip"):
@@ -94,7 +100,10 @@ def mvbench_opener(url: str) -> FakeZip:
 
 def test_mvbench_matches_questions_to_zip_members_and_names_every_exclusion() -> None:
     loaded = load_mvbench(mvbench_json, mvbench_opener)
-    assert [v.video_key for v in loaded.videos] == ["mvb_action_antonym_000"]
+    assert [v.video_key for v in loaded.videos] == [
+        "mvb_action_antonym_000", "mvb_fine_grained_action_000"]
+    sub = loaded.index["mvb_fine_grained_action_000"]
+    assert sub.name == "Moments_in_Time_Raw/validation/bathing/g_1.mp4"
     assert loaded.excluded["mvb_action_antonym_001"] == "video not found in the official zips"
     assert loaded.excluded["mvb_action_antonym_002"] == \
         "no multiple-choice question with a unique correct option"
