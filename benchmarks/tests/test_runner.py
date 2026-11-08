@@ -449,3 +449,20 @@ def test_terminate_children_stops_a_running_job(cfg: RunConfig,
     worker.join(15)
     assert not worker.is_alive() and time.monotonic() - began < 30
     assert out and out[0].error
+
+
+def test_every_video_arm_is_told_to_examine_the_video_before_answering(prepared: Prepared) -> None:
+    """Without this the model answers from the question alone and the arms are all 'blind'."""
+    from benchmarks.vmme.scoring import EXAMINE_FIRST
+    for arm in ("uniform", "uniform_speech", "video_lens"):
+        assert EXAMINE_FIRST in arm_prompt(spec(arm, prepared))
+    assert EXAMINE_FIRST not in arm_prompt(spec("blind", None))
+
+
+def test_arm_wording_is_part_of_the_prompt_hash(monkeypatch: pytest.MonkeyPatch) -> None:
+    import benchmarks.vmme.scoring as scoring
+    before = scoring.prompt_hash()
+    for name in ("EXAMINE_FIRST", "FRAME_PREAMBLE", "SPEECH_PREAMBLE", "VIDEO_LENS_PREAMBLE"):
+        with monkeypatch.context() as m:
+            m.setattr(scoring, name, getattr(scoring, name) + " changed")
+            assert scoring.prompt_hash() != before, name

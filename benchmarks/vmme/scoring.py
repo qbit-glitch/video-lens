@@ -17,13 +17,26 @@ from dataclasses import dataclass
 
 from benchmarks.vmme.data import Question
 
-__all__ = ["PROMPT_INSTRUCTION", "PROMPT_SUFFIX", "Outcome", "build_prompt", "extract_letter",
+__all__ = ["EXAMINE_FIRST", "FRAME_PREAMBLE", "PROMPT_INSTRUCTION", "PROMPT_SUFFIX",
+           "SPEECH_PREAMBLE", "VIDEO_LENS_PREAMBLE", "Outcome", "build_prompt", "extract_letter",
            "prompt_hash", "score"]
 
 PROMPT_INSTRUCTION = ("Select the best answer to the following multiple-choice question based on "
                       "the video. Respond with only the letter (A, B, C, or D) of the correct "
                       "option.")
 PROMPT_SUFFIX = "The best answer is:"
+
+# Arm-specific wording. It is part of the prompt hash, so editing it after the freeze is refused.
+EXAMINE_FIRST = ("Do not answer from the question alone: examine the video material first, "
+                 "then answer.")
+FRAME_PREAMBLE = ("A video of {duration:.0f} seconds has been sampled into {k} evenly spaced "
+                  "frames, in time order (the number in each file name is the time in seconds). "
+                  "View them with the Read tool:\n{files}")
+SPEECH_PREAMBLE = "\nThe video's speech transcript is in {transcript}; read it too."
+VIDEO_LENS_PREAMBLE = ("Use the video-lens tools to watch the video at {video} (it is "
+                       "{duration:.0f} seconds long). Start with video_probe and video_ingest, "
+                       "then video_overview, and look closer with video_segment or video_frames "
+                       "when the question needs detail.")
 
 
 def build_prompt(q: Question) -> str:
@@ -33,7 +46,8 @@ def build_prompt(q: Question) -> str:
 
 def prompt_hash() -> str:
     """sha256 of the instruction and the prompt layout (recorded in the freeze record)."""
-    layout = "\n".join([PROMPT_INSTRUCTION, "{question}", "{options}", PROMPT_SUFFIX])
+    layout = "\n".join([PROMPT_INSTRUCTION, "{question}", "{options}", PROMPT_SUFFIX,
+                        EXAMINE_FIRST, FRAME_PREAMBLE, SPEECH_PREAMBLE, VIDEO_LENS_PREAMBLE])
     return hashlib.sha256(layout.encode()).hexdigest()
 
 

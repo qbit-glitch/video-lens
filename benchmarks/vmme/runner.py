@@ -24,7 +24,14 @@ from typing import Any, Literal
 
 from benchmarks.vmme.data import Question
 from benchmarks.vmme.prepare import Prepared
-from benchmarks.vmme.scoring import build_prompt, score
+from benchmarks.vmme.scoring import (
+    EXAMINE_FIRST,
+    FRAME_PREAMBLE,
+    SPEECH_PREAMBLE,
+    VIDEO_LENS_PREAMBLE,
+    build_prompt,
+    score,
+)
 
 __all__ = ["ARMS", "Arm", "ParsedRun", "RunConfig", "RunResult", "RunSpec", "arm_prompt",
            "audit_tool_use", "build_command", "check_isolation", "child_env", "detect_limit",
@@ -65,24 +72,23 @@ class RunSpec:
 
 
 def arm_prompt(spec: RunSpec) -> str:
-    """The prompt: a short, arm-specific preamble plus the identical question text."""
+    """The prompt: an arm-specific preamble plus the identical question text.
+
+    Every arm that has the video is told to examine it before answering (the same sentence), so
+    no arm can quietly answer from the question alone.
+    """
     base = build_prompt(spec.question)
     p = spec.prepared
     if spec.arm == "blind" or p is None:
         return base
     if spec.arm == "video_lens":
-        pre = (f"Use the video-lens tools to watch the video at {p.video_path} (it is "
-               f"{p.duration:.0f} seconds long). Start with video_probe and video_ingest, then "
-               "video_overview, and look closer with video_segment or video_frames when the "
-               "question needs detail.")
+        pre = VIDEO_LENS_PREAMBLE.format(video=p.video_path, duration=p.duration)
     else:
-        files = "\n".join(str(f) for f in p.uniform_frames)
-        pre = (f"A video of {p.duration:.0f} seconds has been sampled into {p.k} evenly spaced "
-               "frames, in time order (the number in each file name is the time in seconds). "
-               f"View them with the Read tool:\n{files}")
+        pre = FRAME_PREAMBLE.format(duration=p.duration, k=p.k,
+                                    files="\n".join(str(f) for f in p.uniform_frames))
         if spec.arm == "uniform_speech":
-            pre += (f"\nThe video's speech transcript is in {p.transcript_path}; read it too.")
-    return f"{pre}\n\n{base}"
+            pre += SPEECH_PREAMBLE.format(transcript=p.transcript_path)
+    return f"{pre}\n{EXAMINE_FIRST}\n\n{base}"
 
 
 def write_mcp_config(prepared: Prepared, cfg: RunConfig, path: Path) -> Path:
