@@ -74,7 +74,7 @@ def _paths(args: argparse.Namespace) -> state.Paths:
     work = args.work_dir or str(_REPO / "benchmarks/work" / ("" if legacy else args.dataset))
     published = args.published or str(_REPO / "benchmarks/data" / (
         "published_videomme.json" if legacy else f"published_{args.dataset}.json"))
-    return state.Paths(Path(results), Path(work), Path(published))
+    return state.Paths(Path(results).resolve(), Path(work).resolve(), Path(published).resolve())
 
 
 def _settings(args: argparse.Namespace, paths: state.Paths) -> Settings:

@@ -435,3 +435,15 @@ def test_the_isolation_check_is_recorded_in_the_run_history(
     entry = json.loads(paths.history.read_text().splitlines()[-1])
     assert entry["isolation_check"]["ok"] is True
     assert entry["isolation_check"]["arms"] == ["uniform_speech", "video_lens"]
+
+
+def test_relative_folders_become_absolute_paths(monkeypatch: pytest.MonkeyPatch,
+                                                tmp_path: Path) -> None:
+    """A relative --work-dir must not be resolved against each run's temporary directory."""
+    from benchmarks.vmme.cli import _parser, _paths
+    monkeypatch.chdir(tmp_path)
+    got = _paths(_parser().parse_args(["pilot", "--results-dir", "res/x", "--work-dir", "wk/y",
+                                       "--published", "pub.json"]))
+    assert got.results == tmp_path / "res" / "x" and got.work == tmp_path / "wk" / "y"
+    assert got.published == tmp_path / "pub.json"
+    assert got.results.is_absolute() and got.work.is_absolute()
