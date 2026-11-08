@@ -67,3 +67,34 @@ def test_prompt_hash_changes_when_the_instruction_changes(monkeypatch: pytest.Mo
     assert len(before) == 64 and prompt_hash() == before
     monkeypatch.setattr(scoring, "PROMPT_INSTRUCTION", scoring.PROMPT_INSTRUCTION + " Be brief.")
     assert prompt_hash() != before
+
+
+def five_option_question(answer: str = "E") -> Question:
+    return Question("m-1", "m", "yt", "Chemistry", "Which?",
+                    ("A. one", "B. two", "C. three", "D. four", "E. five"), answer)
+
+
+def test_four_option_prompt_is_unchanged() -> None:
+    expected = ("Select the best answer to the following multiple-choice question based on the "
+                "video. Respond with only the letter (A, B, C, or D) of the correct option.\n"
+                "Which is largest?\nA. Apples.\nB. Candles.\nC. Berries.\nD. All equal.\n"
+                "The best answer is:")
+    assert build_prompt(question()) == expected
+
+
+def test_prompt_lists_every_letter_for_five_options() -> None:
+    assert "(A, B, C, D, or E)" in build_prompt(five_option_question())
+
+
+def test_prompt_lists_two_letters_for_two_options() -> None:
+    q = Question("m-2", "m", "yt", "t", "Q?", ("A. yes", "B. no"), "A")
+    assert "(A or B)" in build_prompt(q)
+
+
+def test_score_accepts_the_fifth_letter_when_there_are_five_options() -> None:
+    assert score(five_option_question("E"), "The answer is E.") == Outcome("E", True, True)
+    assert score(five_option_question("A"), "E") == Outcome("E", True, False)
+
+
+def test_score_rejects_a_letter_beyond_the_options() -> None:
+    assert score(question("C"), "E") == Outcome(None, False, False)

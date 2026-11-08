@@ -19,7 +19,7 @@ from benchmarks.vmme.data import Question
 
 __all__ = ["EXAMINE_FIRST", "FRAME_PREAMBLE", "PROMPT_INSTRUCTION", "PROMPT_SUFFIX",
            "SPEECH_PREAMBLE", "VIDEO_LENS_PREAMBLE", "Outcome", "build_prompt", "extract_letter",
-           "prompt_hash", "score"]
+           "option_letters", "prompt_hash", "score"]
 
 PROMPT_INSTRUCTION = ("Select the best answer to the following multiple-choice question based on "
                       "the video. Respond with only the letter (A, B, C, or D) of the correct "
@@ -39,9 +39,23 @@ VIDEO_LENS_PREAMBLE = ("Use the video-lens tools to watch the video at {video} (
                        "when the question needs detail.")
 
 
+def option_letters(count: int) -> str:
+    """The option letters for ``count`` options: ``"ABCD"`` for 4, ``"ABCDE"`` for 5."""
+    if not 2 <= count <= 10:
+        raise ValueError(f"a question needs 2 to 10 options, not {count}")
+    return "ABCDEFGHIJ"[:count]
+
+
+def _instruction(count: int) -> str:
+    """The instruction naming this question's letters; byte-identical to the original for 4."""
+    letters = option_letters(count)
+    spoken = " or ".join(letters) if count == 2 else ", ".join(letters[:-1]) + f", or {letters[-1]}"
+    return PROMPT_INSTRUCTION.replace("(A, B, C, or D)", f"({spoken})")
+
+
 def build_prompt(q: Question) -> str:
     """The standard prompt: instruction, question, options, answer cue."""
-    return "\n".join([PROMPT_INSTRUCTION, q.question, *q.options, PROMPT_SUFFIX])
+    return "\n".join([_instruction(len(q.options)), q.question, *q.options, PROMPT_SUFFIX])
 
 
 def prompt_hash() -> str:
@@ -104,5 +118,5 @@ class Outcome:
 
 def score(q: Question, text: str) -> Outcome:
     """Score a reply against the question's answer. Unclear replies are invalid and wrong."""
-    letter = extract_letter(text)
+    letter = extract_letter(text, option_letters(len(q.options)))
     return Outcome(letter, letter is not None, letter is not None and letter == q.answer)
