@@ -1,0 +1,12 @@
+{
+ "total": 108,
+ "done": 27,
+ "skipped": 0,
+ "failed": 0,
+ "paused_seconds": 7191.68100810051,
+ "elapsed_s": 625.9564802907407,
+ "pause_until": 1794150060.0,
+ "five_hour_utilization": 0.97,
+ "stopped_reason": "wall_clock",
+ "updated_at": 1794143438.845092
+}
