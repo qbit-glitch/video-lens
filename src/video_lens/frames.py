@@ -141,14 +141,33 @@ def cap_evenly[T](items: Sequence[T], n: int) -> list[T]:
     return [items[i] for i in picked]
 
 
-def extract_frame(video: Path, t: float, out: Path, width: int, settings: Settings) -> None:
-    """Write one JPEG of ``video`` at ``t`` s: upright, un-squeezed, at most ``width`` wide."""
+def _frame_filter(width: int) -> str:
     vf = "scale=trunc(iw*sar):ih,setsar=1"
     if width > 0:
         vf += f",scale='min({width},iw)':-2"
-    run_cmd([find_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{t:.3f}",
-             "-i", str(video), "-frames:v", "1", "-vf", vf, "-q:v", "3", str(out)],
-            timeout=settings.tool_timeout_s)
+    return vf
+
+
+def extract_frame(video: Path, t: float, out: Path, width: int, settings: Settings) -> None:
+    """Write one JPEG of ``video`` at ``t`` s: upright, un-squeezed, at most ``width`` wide.
+
+    A container's duration can exceed its last frame's timestamp, so a request in that final
+    stretch finds no frame at or after ``t``. The frame shown at that moment is the last one,
+    so it is returned instead of failing.
+    """
+    ffmpeg = find_tool("ffmpeg")
+    vf = _frame_filter(width)
+    head = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y"]
+    out.unlink(missing_ok=True)
+    try:
+        run_cmd([*head, "-ss", f"{t:.3f}", "-i", str(video), "-frames:v", "1", "-vf", vf,
+                 "-q:v", "3", str(out)], timeout=settings.tool_timeout_s)
+    except ExtractionFailed:
+        out.unlink(missing_ok=True)
+    if not out.exists() or out.stat().st_size == 0:
+        # Nothing at or after t: take the final frame (each frame overwrites the file).
+        run_cmd([*head, "-sseof", "-1", "-i", str(video), "-vf", vf, "-update", "1",
+                 "-q:v", "3", str(out)], timeout=settings.tool_timeout_s)
     if not out.exists() or out.stat().st_size == 0:
         raise ExtractionFailed(f"no frame could be decoded at {t:.2f}s")
 

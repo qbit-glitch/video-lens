@@ -247,3 +247,27 @@ def test_a_stopped_extraction_does_not_wait_for_every_queued_frame(
     with pytest.raises(Stop):
         extract_frames(video, tmp_path / "f", info, params, win, settings, progress=stop)
     assert 0 < len(calls) < planned
+
+
+@pytest.mark.parametrize("fraction", [0.97, 1.0])
+def test_a_time_after_the_last_frame_returns_the_last_frame(
+    make_video: MakeVideo, settings: Settings, tmp_path: Path, fraction: float
+) -> None:
+    """The container duration can exceed the last frame's timestamp; the end must work."""
+    from video_lens.dedup import distance, signature
+
+    video = make_video("tiny_1s")  # 10 fps, 1.0 s: the last frame starts at 0.9 s
+    info = probe_file(video, settings)
+    late, last = tmp_path / "late.jpg", tmp_path / "last.jpg"
+    frames_module.extract_frame(video, info.duration * fraction, late, 160, settings)
+    frames_module.extract_frame(video, 0.9, last, 160, settings)
+    assert late.stat().st_size > 0
+    assert distance(signature(str(late)), signature(str(last))) < 0.01
+
+
+def test_extraction_beyond_the_end_of_a_broken_request_still_fails_cleanly(
+    make_video: MakeVideo, settings: Settings, tmp_path: Path
+) -> None:
+    video = make_video("not_a_video")
+    with pytest.raises(ExtractionFailed):
+        frames_module.extract_frame(video, 0.5, tmp_path / "x.jpg", 160, settings)
