@@ -16,12 +16,13 @@ from urllib.parse import urlparse
 from video_lens.config import Settings
 from video_lens.errors import BlockedSource, InvalidSource
 
-__all__ = ["Source", "is_blocked_host", "parse_source", "untrusted_block"]
+__all__ = ["Source", "is_blocked_host", "parse_source", "safe_lang", "untrusted_block"]
 
 _SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*:")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _BLOCKED_NAMES = {"localhost", "metadata.google.internal", "metadata"}
 _BLOCKED_SUFFIXES = (".localhost", ".internal", ".local", ".localdomain")
+_LANG_OK = re.compile(r"[A-Za-z0-9_-]{1,12}")
 _FENCE = "untrusted-video-content"
 _FENCE_CLOSE = re.compile(rf"</\s*{_FENCE}", re.IGNORECASE)
 
@@ -133,6 +134,14 @@ def parse_source(raw: str, settings: Settings) -> Source:
             hint="Only http(s) URLs and local file paths are supported.",
         )
     return _parse_file(text, settings)
+
+
+def safe_lang(code: object) -> str:
+    """A language tag that is safe to show: 1-12 letters, digits, ``-`` or ``_``, else ``und``.
+
+    Language tags come from file metadata and site-chosen subtitle keys, so they can carry text.
+    """
+    return code if isinstance(code, str) and _LANG_OK.fullmatch(code) else "und"
 
 
 def untrusted_block(label: str, text: str) -> str:

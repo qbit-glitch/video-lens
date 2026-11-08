@@ -28,6 +28,8 @@ __all__ = ["register_ingest_tools"]
 
 _MAX_WAIT = 55.0  # stay under typical client tool timeouts
 _EFFORTS = ("low", "medium", "high")
+_SOURCE_HELP = ("An http(s) video URL, or the ABSOLUTE path of a local file. Relative paths are "
+                "resolved against the server's own working directory, not your project.")
 
 
 def _probe_text(info: dict[str, Any]) -> str:
@@ -79,7 +81,7 @@ def register_ingest_tools(server: MCPServer, app: AppContext) -> None:
                                              open_world_hint=True))
     @guarded
     def video_probe(
-        source: Annotated[str, Field(description="A local file path or an http(s) video URL.")],
+        source: Annotated[str, Field(description=_SOURCE_HELP)],
     ) -> str:
         """Cheap first look at a video before processing it.
 
@@ -93,7 +95,7 @@ def register_ingest_tools(server: MCPServer, app: AppContext) -> None:
                                              open_world_hint=True))
     @guarded
     def video_ingest(
-        source: Annotated[str, Field(description="A local file path or an http(s) video URL.")],
+        source: Annotated[str, Field(description=_SOURCE_HELP)],
         window_start: Annotated[float | None, Field(description="Start second (optional).")] = None,
         window_end: Annotated[float | None, Field(description="End second (optional).")] = None,
         profile: Annotated[str, Field(description="'auto', or force one of: slides, screen, "

@@ -11,10 +11,11 @@ from typing import Any
 from mcp.server.mcpserver.exceptions import ToolError
 
 from video_lens.config import Settings
+from video_lens.download_errors import REMOTE_TEXT_CODES
 from video_lens.errors import InvalidArgument, NotFound, VideoLensError
 from video_lens.jobs import Job, JobManager
 from video_lens.models import VideoRecord
-from video_lens.security import untrusted_block
+from video_lens.security import safe_lang, untrusted_block
 from video_lens.store import Store
 from video_lens.timeline import fmt_time
 
@@ -31,6 +32,13 @@ class AppContext:
     jobs: JobManager
 
 
+def _error_text(exc: VideoLensError) -> str:
+    """``[code] message (hint)``; messages that may quote a remote site are fenced as untrusted."""
+    remote = exc.code in REMOTE_TEXT_CODES
+    message = untrusted_block("error", exc.message) if remote else exc.message
+    return f"[{exc.code}] {message}" + (f" ({exc.hint})" if exc.hint else "")
+
+
 def guarded[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
     """Turn :class:`VideoLensError` into the SDK's ``ToolError`` so Claude sees the real text.
 
@@ -42,7 +50,7 @@ def guarded[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
         try:
             return fn(*args, **kwargs)
         except VideoLensError as exc:
-            raise ToolError(str(exc)) from exc
+            raise ToolError(_error_text(exc)) from exc
 
     return wrapper
 
@@ -91,7 +99,8 @@ def summary_text(rec: VideoRecord) -> str:
         tracks += " + audio"
     elif not info.has_audio:
         tracks += ", no audio"
-    speech = {"present": f"present via {tr.source}" + (f" ({tr.language})" if tr.language else ""),
+    language = f" ({safe_lang(tr.language)})" if tr.language else ""
+    speech = {"present": f"present via {tr.source}{language}",
               "none": "none detected", "unknown": "unavailable"}.get(tr.speech, tr.speech)
     lines = [
         f"video_id: {rec.video_id}",
@@ -104,7 +113,8 @@ def summary_text(rec: VideoRecord) -> str:
     if info.title or info.uploader:
         lines.append(untrusted_block("title", f"{info.title or ''}\n{info.uploader or ''}".strip()))
     if rec.warnings:
-        lines.append("warnings:\n" + "\n".join(f"- {w}" for w in rec.warnings))
+        lines.append("warnings:\n" + untrusted_block(
+            "warnings", "\n".join(f"- {w}" for w in rec.warnings)))
     lines.append(f'next: video_overview(video_id="{rec.video_id}") for an outline and contact '
                  "sheets, then video_segment or video_frames to look closer.")
     return "\n".join(lines)

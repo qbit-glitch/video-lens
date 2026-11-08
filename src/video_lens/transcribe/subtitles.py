@@ -31,6 +31,7 @@ _ASS = re.compile(r"\{[^}]*\}")
 _TTML_P = re.compile(r"<p\b([^>]*)>(.*?)</p>", re.DOTALL)
 _ATTR = r'\b{}="([^"]+)"'
 _CONTIGUOUS = 0.5  # a repeated line only counts as a rolling repeat if cues touch
+_MARKERS = re.compile(r"\[[^\]]*\]|\([^)]*\)|[♪♫♬🎵🎶]")
 
 
 def _seconds(token: str) -> float | None:
@@ -48,7 +49,7 @@ def _clean(raw: str) -> str:
     for line in raw.splitlines():
         text = html.unescape(_TAG.sub("", _ASS.sub("", line))).replace("\xa0", " ")
         text = re.sub(r"[ \t]+", " ", text).strip()
-        if text:
+        if text and re.search(r"\w", _MARKERS.sub("", text)):  # drop "[Music]", "♪♪", "(applause)"
             lines.append(text)
     return "\n".join(lines)
 

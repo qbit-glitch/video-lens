@@ -191,7 +191,8 @@ def extract_frames(video: Path, outdir: Path, info: VideoInfo, params: SamplingP
     workers = min(_POOL_CAP, max(2, settings.workers * 2))
     found: list[Frame] = []
     try:
-        with ThreadPoolExecutor(max_workers=workers) as pool:
+        pool = ThreadPoolExecutor(max_workers=workers)
+        try:
             futures = [pool.submit(_extract_one, video, item, i, cand_dir, params.frame_width,
                                    settings) for i, item in enumerate(planned)]
             for done, future in enumerate(as_completed(futures), start=1):
@@ -200,6 +201,10 @@ def extract_frames(video: Path, outdir: Path, info: VideoInfo, params: SamplingP
                     found.append(frame)
                 if progress is not None:
                     progress(done / len(futures))
+        except BaseException:
+            pool.shutdown(wait=False, cancel_futures=True)  # cancelled/failed: drop queued frames
+            raise
+        pool.shutdown(wait=True)
         if not found:
             raise ExtractionFailed("could not extract any frame from the video",
                                    hint="The video may be corrupt or use an unsupported codec.")

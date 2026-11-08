@@ -152,3 +152,19 @@ def test_search_no_match_or_blank_query_returns_empty() -> None:
     assert search(rec, "zebra", 5) == []
     assert search(rec, "   ", 5) == []
     assert search(make([], []), "hello", 5) == []
+
+
+def test_search_finds_words_inside_unspaced_scripts() -> None:
+    segs = [Segment(1, 3, "今天我们讨论机器学习的基础知识"), Segment(5, 7, "今日は天気が良い"),
+            Segment(9, 11, "เราชอบการเรียนรู้ภาษา"), Segment(13, 15, "something unrelated")]
+    rec = make([], segs)
+    assert [h.start for h in search(rec, "机器学习", 5)] == [1]
+    assert [h.start for h in search(rec, "学习", 5)] == [1]
+    assert [h.start for h in search(rec, "天気", 5)] == [5]
+    assert [h.start for h in search(rec, "การเรียนรู้", 5)] == [9]
+    assert search(rec, "世界", 5) == []
+
+
+def test_latin_search_still_matches_word_starts_only() -> None:
+    rec = make([], [Segment(1, 2, "pineapple pie"), Segment(3, 4, "apple pie")])
+    assert [h.start for h in search(rec, "apple", 5)] == [3]

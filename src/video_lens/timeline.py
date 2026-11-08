@@ -28,6 +28,9 @@ _MIN_SPAN = 30.0
 _SPANS_PER_RENDER = 150
 _FUZZY = 0.8
 _HINT_RESERVE = 140
+# Scripts written without spaces between words: match inside the text, not at word starts.
+_UNSPACED = re.compile("[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
+                       "\uf900-\ufaff]")
 
 
 def fmt_time(t: float) -> str:
@@ -193,7 +196,9 @@ def render_timeline(rec: VideoRecord, start: float, end: float, max_chars: int) 
 def _norm(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", text)
     stripped = "".join(c for c in decomposed if not unicodedata.combining(c))
-    return re.sub(r"[\W_]+", " ", stripped.casefold()).strip()
+    letters = "".join(c if unicodedata.category(c)[0] in "LNM" else " "
+                      for c in stripped.casefold())
+    return re.sub(r"\s+", " ", letters).strip()
 
 
 def _fuzzy_hit(tokens: list[str], text: str) -> bool:
@@ -214,9 +219,10 @@ def search(rec: VideoRecord, query: str, max_results: int) -> list[SearchHit]:
     if not tokens or not segs:
         return []
     texts = [_norm(s.text) for s in segs]
-    patterns = [re.compile(rf"\b{re.escape(tok)}") for tok in tokens]
+    patterns = [re.compile(re.escape(tok) if _UNSPACED.search(tok) else rf"\b{re.escape(tok)}")
+                for tok in tokens]
     matches = [i for i, t in enumerate(texts) if all(p.search(t) for p in patterns)]
-    if not matches:
+    if not matches and not any(_UNSPACED.search(tok) for tok in tokens):
         matches = [i for i, t in enumerate(texts) if _fuzzy_hit(tokens, t)]
     hits: list[SearchHit] = []
     for i in matches[: max(0, max_results)]:

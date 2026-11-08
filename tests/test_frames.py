@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 from PIL import Image
@@ -214,3 +215,35 @@ def test_every_video_category_yields_decodable_frames(name: str, make_video: Mak
         with Image.open(f.path) as img:
             assert img.size[0] <= 640
             img.verify()
+
+
+def test_a_stopped_extraction_does_not_wait_for_every_queued_frame(
+    make_video: MakeVideo, settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import time
+
+    class Stop(Exception):
+        pass
+
+    real = frames_module.extract_frame
+    calls: list[int] = []
+
+    def slow(*args: Any, **kwargs: Any) -> None:
+        calls.append(1)
+        time.sleep(0.15)
+        real(*args, **kwargs)
+
+    monkeypatch.setattr(frames_module, "extract_frame", slow)
+    video = make_video("fast_cut")
+    info = probe_file(video, settings)
+    win = (0.0, info.duration)
+    params = _params(dedup_threshold=0.0)
+    planned = len(plan_times(detect_scene_times(video, win, params.scene_threshold, settings),
+                             win, params))
+
+    def stop(_fraction: float) -> None:
+        raise Stop
+
+    with pytest.raises(Stop):
+        extract_frames(video, tmp_path / "f", info, params, win, settings, progress=stop)
+    assert 0 < len(calls) < planned

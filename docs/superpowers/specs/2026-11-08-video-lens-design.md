@@ -68,7 +68,7 @@ MCP tools (server.py)  ->  pipeline.py  ->  fetch -> probe -> profile -> frames 
 | `video_library(action, video_id?)` | List, delete, or clear cached videos. |
 
 Registration for every project (the user runs it; the build does not):
-`claude mcp add --scope user video-lens -- uv run --directory <abs path>/video-lens video-lens-mcp`
+`claude mcp add --scope user video-lens -- uv run --project <abs path>/video-lens video-lens-mcp`
 
 ## Left to the builder
 

@@ -19,7 +19,7 @@ from video_lens.config import Settings
 from video_lens.download_errors import classify_download_error, download_failed
 from video_lens.errors import DownloadFailed, ExtractionFailed, TooLong
 from video_lens.http_download import download_direct, looks_direct
-from video_lens.security import Source
+from video_lens.security import Source, safe_lang
 
 __all__ = [
     "FetchOptions",
@@ -73,6 +73,7 @@ class FetchResult:
     uploader: str | None = None
     is_remote: bool = False
     warnings: tuple[str, ...] = ()
+    max_height: int | None = None  # set when yt-dlp chose the resolution
 
 
 def _family(code: str) -> str:
@@ -168,9 +169,11 @@ def _pick_sub_langs(info: dict[str, Any], requested: tuple[str, ...]) -> list[st
         families = {"en", _family(str(info.get("language") or "en"))}
     chosen: list[str] = []
     for key in info.get("subtitles") or {}:
-        if _family(key) in families:
+        if safe_lang(key) == key and _family(key) in families:
             chosen.append(key)
     for key in info.get("automatic_captions") or {}:
+        if safe_lang(key) != key:
+            continue
         original = key.endswith("-orig")
         if not (original or _REAL_TRACK.match(key)) or key in chosen:
             continue
@@ -187,6 +190,8 @@ def _collect_subtitles(dest: Path, info: dict[str, Any]) -> dict[str, Path]:
         if path.suffix.lower() not in _SUB_EXTS:
             continue
         lang = path.name[len("source.") : -len(path.suffix)]
+        if safe_lang(lang) != lang:
+            continue
         found.setdefault(f"{'manual' if lang in manual else 'auto'}:{lang}", path)
     return found
 
@@ -219,6 +224,7 @@ def _fetch_ytdlp(source: Source, dest: Path, opts: FetchOptions, settings: Setti
         uploader=info.get("uploader"),
         is_remote=True,
         warnings=warnings,
+        max_height=opts.max_height,
     )
 
 
@@ -249,7 +255,8 @@ def probe_remote(source: Source, settings: Settings) -> RemoteInfo:
     own = _family(str(info.get("language") or ""))
     auto = tuple(
         key for key in (info.get("automatic_captions") or {})
-        if key.endswith("-orig") or (_REAL_TRACK.match(key) and _family(key) in {"en", own})
+        if safe_lang(key) == key
+        and (key.endswith("-orig") or (_REAL_TRACK.match(key) and _family(key) in {"en", own}))
     )
     duration = info.get("duration")
     return RemoteInfo(
@@ -257,6 +264,6 @@ def probe_remote(source: Source, settings: Settings) -> RemoteInfo:
         uploader=info.get("uploader"),
         duration=float(duration) if isinstance(duration, (int, float)) else None,
         is_live=bool(info.get("is_live") or info.get("live_status") in {"is_live", "is_upcoming"}),
-        subtitle_langs=tuple(info.get("subtitles") or {}),
+        subtitle_langs=tuple(k for k in (info.get("subtitles") or {}) if safe_lang(k) == k),
         auto_caption_langs=auto,
     )

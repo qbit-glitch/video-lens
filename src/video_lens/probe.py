@@ -12,6 +12,7 @@ from video_lens.config import Settings
 from video_lens.errors import ExtractionFailed, ToolTimeout
 from video_lens.models import VideoInfo
 from video_lens.proc import find_tool, run_cmd
+from video_lens.security import safe_lang
 
 __all__ = ["display_size", "parse_probe", "probe_file"]
 
@@ -132,7 +133,7 @@ def parse_probe(
         title=tags.get("title"),
         uploader=tags.get("artist") or tags.get("author"),
         embedded_subtitle_langs=tuple(
-            str((s.get("tags") or {}).get("language") or "und") for s in subs
+            safe_lang((s.get("tags") or {}).get("language") or "und") for s in subs
         ),
         sar=_sar(video.get("sample_aspect_ratio")) if video else 1.0,
         audio_tracks=len(audios),

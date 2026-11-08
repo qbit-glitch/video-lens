@@ -14,6 +14,7 @@ from itertools import groupby
 from pathlib import Path
 
 from video_lens.config import Settings
+from video_lens.jobs import JobCancelled
 from video_lens.models import Segment, Transcript, VideoInfo
 from video_lens.transcribe.audio import extract_audio, speech_activity, split_wav
 from video_lens.transcribe.base import Backend, available_backends
@@ -124,6 +125,8 @@ def transcribe_video(video: Path, info: VideoInfo, win: tuple[float, float],
         for backend in engines:
             try:
                 segments, language = _run_backend(backend, chunks, win[0], settings, progress)
+            except JobCancelled:
+                raise  # a cancelled job must stop, not fall through to the next backend
             except Exception as exc:  # engines are third-party; any failure means "try the next"
                 logger.warning("backend %s failed: %s", backend.name, exc)
                 continue

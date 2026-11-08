@@ -184,3 +184,14 @@ def test_rank_subtitles_orders_every_candidate_best_first(tmp_path: Path) -> Non
     assert rank_subtitles({}, ["en"]) == []
     first = pick_subtitle(files, ["fr"])
     assert first is not None and first[0] == rank_subtitles(files, ["fr"])[0][0]
+
+
+def test_marker_only_cues_are_dropped_but_lyrics_and_speech_stay(tmp_path: Path) -> None:
+    def cue(n: int, text: str) -> str:
+        return f"{n}\n00:00:{n:02d},000 --> 00:00:{n:02d},900\n{text}\n\n"
+
+    srt = "".join(cue(i, t) for i, t in enumerate(
+        ["[Music]", "♪♪", "(applause)", "[Applause] ", "♪ ♫ ♪", "♪ la la la ♪", "Hello world",
+         "[Music] and then he spoke"], start=1))
+    kept = [s.text for s in parse_subtitles(_write(tmp_path, "m.srt", srt))]
+    assert kept == ["♪ la la la ♪", "Hello world", "[Music] and then he spoke"]

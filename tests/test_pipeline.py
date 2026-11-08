@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import resource
+import shutil
 import subprocess
 import sys
 import threading
@@ -19,6 +20,7 @@ from corpus import CATEGORIES
 from http_helpers import Route, serve
 from video_lens.config import Settings
 from video_lens.errors import BlockedSource, ExtractionFailed, InvalidSource, VideoLensError
+from video_lens.fetch import FetchResult
 from video_lens.jobs import JobManager, ProgressReporter
 from video_lens.models import IngestOptions, Profile, SamplingParams, Segment, VideoRecord, Window
 from video_lens.pipeline import finalize_profile, ingest, ingest_key, quick_probe
@@ -324,3 +326,78 @@ def test_long_20min_ingest_completes_within_budget(make_video: MakeVideo, settin
     assert peak_mb() - before < 1024
     assert 1 <= len(rec.frames) <= 250
     assert rec.info.duration > 1100
+
+
+def test_cancelled_ingest_stops_before_the_next_backend(make_video: MakeVideo, settings: Settings,
+                                                        store: Store,
+                                                        monkeypatch: pytest.MonkeyPatch) -> None:
+    started, release = threading.Event(), threading.Event()
+
+    class Blocking(FakeBackend):
+        def transcribe(self, audio: Path, language: str | None,
+                       model: str) -> tuple[list[Segment], str | None]:
+            started.set()
+            release.wait(30)
+            return super().transcribe(audio, language, model)
+
+    first, second = Blocking(), FakeBackend()
+    second.name = "second"
+    monkeypatch.setattr(select_module, "available_backends", lambda: [first, second])
+    manager = JobManager(workers=1)
+    try:
+        source = str(make_video("talking_head_speech"))
+        job = manager.submit("k", lambda p: ingest(source, IngestOptions(), settings, store, p))
+        assert started.wait(60)
+        assert manager.cancel(job.id) is True
+        release.set()
+        assert manager.wait(job.id, 120).state == "cancelled"
+        assert second.calls == 0
+    finally:
+        manager.shutdown()
+
+
+def _fake_remote_fetch(monkeypatch: pytest.MonkeyPatch, make_video: MakeVideo,
+                       calls: list[Any]) -> None:
+    def fake(source: Any, dest: Path, options: Any, settings: Settings) -> FetchResult:
+        calls.append(options)
+        dest.mkdir(parents=True, exist_ok=True)
+        video = dest / "source.mp4"
+        shutil.copyfile(make_video("talking_head_speech"), video)
+        return FetchResult(video_path=video, title="T", is_remote=True,
+                           max_height=options.max_height)
+
+    monkeypatch.setattr(pipeline, "fetch", fake)
+
+
+URL = "https://example.com/watch?v=hq"
+
+
+def test_a_higher_effort_refetches_the_download_at_higher_resolution(
+    make_video: MakeVideo, settings: Settings, store: Store, backend: FakeBackend,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[Any] = []
+    _fake_remote_fetch(monkeypatch, make_video, calls)
+    ingest(URL, IngestOptions(effort="medium"), settings, store, ProgressReporter())
+    ingest(URL, IngestOptions(effort="high"), settings, store, ProgressReporter())
+    assert [c.max_height for c in calls] == [720, 1080]
+
+
+def test_a_lower_effort_reuses_a_sharper_download(make_video: MakeVideo, settings: Settings,
+                                                  store: Store, backend: FakeBackend,
+                                                  monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[Any] = []
+    _fake_remote_fetch(monkeypatch, make_video, calls)
+    ingest(URL, IngestOptions(effort="medium"), settings, store, ProgressReporter())
+    ingest(URL, IngestOptions(effort="low"), settings, store, ProgressReporter())
+    assert len(calls) == 1
+
+
+def test_different_subtitle_languages_refetch(make_video: MakeVideo, settings: Settings,
+                                              store: Store, backend: FakeBackend,
+                                              monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[Any] = []
+    _fake_remote_fetch(monkeypatch, make_video, calls)
+    ingest(URL, IngestOptions(langs=("en",)), settings, store, ProgressReporter())
+    ingest(URL, IngestOptions(langs=("fr",)), settings, store, ProgressReporter())
+    assert [c.langs for c in calls] == [("en",), ("fr",)]

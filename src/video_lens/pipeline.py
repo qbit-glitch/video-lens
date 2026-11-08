@@ -71,29 +71,39 @@ def finalize_profile(profile: Profile, speech: str, has_audio: bool, silence_rat
     return replace(profile, reason=reason)
 
 
-def _load_fetch_cache(dest: Path) -> FetchResult | None:
+def _load_fetch_cache(dest: Path, opts: IngestOptions) -> FetchResult | None:
+    """The earlier download, if it is still good enough for these options.
+
+    A yt-dlp download is reused only when it was at least as sharp as requested and fetched
+    subtitles for the same languages; direct downloads have no such choices.
+    """
     meta = dest / _FETCH_META
     try:
         data = json.loads(meta.read_text(encoding="utf-8"))
         video = dest / data["video"]
         if not video.is_file():
             return None
+        height = data.get("max_height")
+        if height is not None and (height < _HEIGHT[opts.effort]
+                                   or list(opts.langs) != data.get("langs", [])):
+            return None
         return FetchResult(
             video_path=video,
             subtitle_files={k: dest / v for k, v in data["subtitles"].items()
                             if (dest / v).is_file()},
             title=data.get("title"), uploader=data.get("uploader"), is_remote=True,
-            warnings=tuple(data.get("warnings", ())),
+            warnings=tuple(data.get("warnings", ())), max_height=height,
         )
     except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
-def _save_fetch_cache(dest: Path, result: FetchResult) -> None:
+def _save_fetch_cache(dest: Path, result: FetchResult, opts: IngestOptions) -> None:
     payload = {
         "video": result.video_path.name,
         "subtitles": {k: p.name for k, p in result.subtitle_files.items()},
         "title": result.title, "uploader": result.uploader, "warnings": list(result.warnings),
+        "max_height": result.max_height, "langs": list(opts.langs),
     }
     tmp = dest / f"{_FETCH_META}.tmp"
     tmp.write_text(json.dumps(payload), encoding="utf-8")
@@ -102,14 +112,14 @@ def _save_fetch_cache(dest: Path, result: FetchResult) -> None:
 
 def _fetched(source: Source, dest: Path, opts: IngestOptions, settings: Settings) -> FetchResult:
     if source.kind == "url":
-        cached = _load_fetch_cache(dest)
+        cached = _load_fetch_cache(dest, opts)
         if cached is not None:
             return cached
     options = FetchOptions(langs=opts.langs, cookies_from_browser=opts.cookies_from_browser,
                            max_height=_HEIGHT[opts.effort])
     result = fetch(source, dest, options, settings)
     if source.kind == "url":
-        _save_fetch_cache(dest, result)
+        _save_fetch_cache(dest, result, opts)
     return result
 
 
@@ -162,7 +172,8 @@ def _run_stages(source_video: Path, info: VideoInfo, profile: Profile, win: tupl
     frames: tuple[Frame, ...] = ()
     frame_failed = False
     transcript = _UNKNOWN
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    pool = ThreadPoolExecutor(max_workers=2)
+    try:
         frame_future = pool.submit(frames_task) if want_frames else None
         speech_future = pool.submit(speech_task) if opts.transcribe else None
         if frame_future is not None:
@@ -184,6 +195,10 @@ def _run_stages(source_video: Path, info: VideoInfo, profile: Profile, win: tupl
                 warnings.append(f"speech recognition failed ({exc}); showing frames only")
         else:
             warnings.append("speech transcription was disabled by the caller")
+    except BaseException:
+        pool.shutdown(wait=False, cancel_futures=True)  # do not wait for the other stage
+        raise
+    pool.shutdown(wait=True)
     if opts.transcribe and transcript.speech == "unknown" and not any(
             w.startswith("speech recognition failed") for w in warnings):
         warnings.append("speech recognition is unavailable (no working backend or model); "

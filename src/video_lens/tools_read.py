@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import logging
+import shutil
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated, Literal
@@ -16,7 +18,7 @@ from video_lens.errors import ExtractionFailed, InvalidArgument, NoVideoStream
 from video_lens.frames import cap_evenly, extract_frame
 from video_lens.models import Frame, Segment, VideoRecord, Window
 from video_lens.render import contact_sheets, encode_jpeg, frame_blocks
-from video_lens.security import untrusted_block
+from video_lens.security import safe_lang, untrusted_block
 from video_lens.timeline import fmt_time, outline, search
 
 __all__ = ["register_read_tools"]
@@ -30,6 +32,7 @@ _SHEET_BYTES = 900_000
 _SEGMENT_IMAGE_BUDGET = 4_000_000
 _FRAMES_IMAGE_BUDGET = 6_000_000
 _FRAME_BYTES = 1_200_000
+_SEGMENT_TEXT_CHARS = 20_000  # transcript text per video_segment result
 _ON_DEMAND_TARGET = 4  # a window with fewer recorded frames than this gets extra ones
 _MIN_FRAME_GAP = 0.4  # on-demand frames closer than this to a recorded frame are skipped
 _Format = Literal["text", "srt", "json"]
@@ -68,55 +71,74 @@ def _chapters_text(rec: VideoRecord) -> str:
 
 
 def _extra_frames(app: AppContext, rec: VideoRecord, win: tuple[float, float], have: list[Frame],
-                  limit: int, width: int) -> tuple[list[Frame], list[Path]]:
-    """Frames extracted on demand when a window has too few recorded ones."""
+                  limit: int, width: int) -> tuple[list[Frame], Path | None]:
+    """Frames extracted on demand when a window has too few recorded ones.
+
+    They go into a private temporary folder (returned so the caller can delete it), so
+    parallel calls for the same moment never touch each other's files.
+    """
     want = min(limit, _ON_DEMAND_TARGET)
     missing = want - len(have)
     if missing <= 0 or not rec.info.has_video:
-        return [], []
+        return [], None
     source = source_path(rec)
-    directory = app.store.video_dir(rec.video_id) / "ondemand"
-    directory.mkdir(exist_ok=True)
+    parent = app.store.video_dir(rec.video_id) / "ondemand"
+    parent.mkdir(exist_ok=True)
+    workdir = Path(tempfile.mkdtemp(prefix="seg_", dir=parent))
     taken = [f.t for f in have]
     extra: list[Frame] = []
-    files: list[Path] = []
     for i in range(missing):
         t = win[0] + (i + 0.5) * (win[1] - win[0]) / missing
         if any(abs(t - other) < _MIN_FRAME_GAP for other in taken):
             continue
-        out = directory / f"seg_{int(t * 1000)}.jpg"
+        out = workdir / f"seg_{int(t * 1000)}.jpg"
         try:
             extract_frame(source, t, out, width, app.settings)
         except ExtractionFailed:
             logger.info("no on-demand frame at %.2fs", t)
             continue
-        files.append(out)
         extra.append(Frame(-1, t, str(out), "on-demand", 0.0))
-    return extra, files
+    return extra, workdir
 
 
 def _interleave(win: tuple[float, float], frames: Sequence[Frame],
                 blocks: Sequence[tuple[str, bytes]], segments: Sequence[Segment], omitted: int,
                 rec: VideoRecord) -> list[str | Image]:
-    content: list[str | Image] = [
-        f"Segment {fmt_time(win[0])}–{fmt_time(win[1])} of {fmt_time(rec.info.duration)} "
-        f"({len(blocks)} frame(s), {len(segments)} transcript line(s))"
-    ]
-    pending = list(segments)
+    """Frames and the speech between them, in time order, with transcript text capped."""
+    ordered = sorted(segments, key=lambda s: s.start)
+    content: list[str | Image] = [""]  # the header needs the final line count
+    position = 0
+    used = 0
+    cut_at: float | None = None
 
     def flush(before: float | None) -> None:
-        nonlocal pending
-        take = [s for s in pending if before is None or s.start < before]
-        pending = [s for s in pending if s not in take]
-        if take:
-            content.append(untrusted_block("transcript", _lines(take)))
+        nonlocal position, used, cut_at
+        lines: list[str] = []
+        while cut_at is None and position < len(ordered):
+            seg = ordered[position]
+            if before is not None and seg.start >= before:
+                break
+            line = f"[{fmt_time(seg.start)}] {' '.join(seg.text.split())}"
+            if used and used + len(line) + 1 > _SEGMENT_TEXT_CHARS:
+                cut_at = seg.start
+                break
+            lines.append(line)
+            used += len(line) + 1
+            position += 1
+        if lines:
+            content.append(untrusted_block("transcript", "\n".join(lines)))
 
     for frame, (label, data) in zip(frames, blocks, strict=True):
         flush(frame.t)
         content += [label, Image(data=data, format="jpeg")]
     flush(None)
-    if not segments:
+    content[0] = (f"Segment {fmt_time(win[0])}–{fmt_time(win[1])} of {fmt_time(rec.info.duration)} "
+                  f"({len(blocks)} frame(s), {position} transcript line(s))")
+    if not ordered:
         content.append(_speech_note(rec) or "(no speech in this window)")
+    if cut_at is not None:
+        content.append(f"[transcript truncated: {len(ordered) - position} more line(s) in this "
+                       f"window; call again with start={int(cut_at)}]")
     if omitted:
         content.append(f"[{omitted} more frame(s) not shown: image budget reached or unreadable; "
                        "call again with a narrower window]")
@@ -205,15 +227,15 @@ def register_read_tools(server: MCPServer, app: AppContext) -> None:
         rec = load_video(app, video_id)
         win = _window(rec, start, end)
         recorded = sorted((f for f in rec.frames if win[0] <= f.t <= win[1]), key=lambda f: f.t)
-        extra, temp_files = _extra_frames(app, rec, win, recorded, max_frames, width)
+        extra, workdir = _extra_frames(app, rec, win, recorded, max_frames, width)
         try:
             chosen = cap_evenly(sorted([*recorded, *extra], key=lambda f: f.t), max_frames)
             packed = frame_blocks(chosen, width, _SEGMENT_IMAGE_BUDGET)
             segments = _in_window(rec.transcript.segments, win)
             return _interleave(win, packed.kept, packed.blocks, segments, packed.omitted, rec)
         finally:
-            for path in temp_files:
-                path.unlink(missing_ok=True)
+            if workdir is not None:
+                shutil.rmtree(workdir, ignore_errors=True)
 
     @server.tool(annotations=read_only, structured_output=False)
     @guarded
@@ -243,28 +265,32 @@ def register_read_tools(server: MCPServer, app: AppContext) -> None:
         for t in timestamps:
             check_range("timestamp", float(t), 0.0, rec.info.duration)
         source = source_path(rec)
-        directory = app.store.video_dir(video_id) / "ondemand"
-        directory.mkdir(exist_ok=True)
+        parent = app.store.video_dir(video_id) / "ondemand"
+        parent.mkdir(exist_ok=True)
+        workdir = Path(tempfile.mkdtemp(prefix="frames_", dir=parent))  # private to this call
         box = (crop[0], crop[1], crop[2], crop[3]) if crop is not None else None
         content: list[str | Image] = []
         used = 0
-        for index, t in enumerate(timestamps):
-            out = directory / f"f_{int(t * 1000)}.jpg"
-            label = f"@{fmt_time(t)}.{int(t % 1 * 1000):03d}"
-            try:
-                extract_frame(source, float(t), out, 0, app.settings)
-                data = encode_jpeg(out, width, 85, _FRAME_BYTES, box)
-            except ExtractionFailed:
-                content.append(f"{label}: no frame could be decoded at this time")
-                continue
-            finally:
-                out.unlink(missing_ok=True)
-            if used + len(data) > _FRAMES_IMAGE_BUDGET:
-                content.append(f"[{len(timestamps) - index} frame(s) not shown: image budget "
-                               "reached; ask for fewer timestamps or a smaller width]")
-                break
-            used += len(data)
-            content += [label, Image(data=data, format="jpeg")]
+        try:
+            for index, t in enumerate(timestamps):
+                out = workdir / f"f_{int(t * 1000)}.jpg"
+                label = f"@{fmt_time(t)}.{int(t % 1 * 1000):03d}"
+                try:
+                    extract_frame(source, float(t), out, 0, app.settings)
+                    data = encode_jpeg(out, width, 85, _FRAME_BYTES, box)
+                except ExtractionFailed:
+                    content.append(f"{label}: no frame could be decoded at this time")
+                    continue
+                finally:
+                    out.unlink(missing_ok=True)
+                if used + len(data) > _FRAMES_IMAGE_BUDGET:
+                    content.append(f"[{len(timestamps) - index} frame(s) not shown: image budget "
+                                   "reached; ask for fewer timestamps or a smaller width]")
+                    break
+                used += len(data)
+                content += [label, Image(data=data, format="jpeg")]
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
         return content
 
     @server.tool(annotations=read_only, structured_output=False)
@@ -289,7 +315,7 @@ def register_read_tools(server: MCPServer, app: AppContext) -> None:
         win = _window(rec, start, end)
         tr = rec.transcript
         head = (f"Transcript {fmt_time(win[0])}–{fmt_time(win[1])} · source {tr.source} · "
-                f"language {tr.language or 'unknown'}")
+                f"language {safe_lang(tr.language) if tr.language else 'unknown'}")
         note = _speech_note(rec)
         segments = _in_window(tr.segments, win)
         if note or not segments:

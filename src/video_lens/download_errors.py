@@ -5,7 +5,7 @@ import re
 
 from video_lens.errors import DownloadFailed
 
-__all__ = ["HINTS", "classify_download_error", "download_failed"]
+__all__ = ["HINTS", "REMOTE_TEXT_CODES", "classify_download_error", "download_failed"]
 
 HINTS: dict[str, str] = {
     "auth_required": (
@@ -43,35 +43,44 @@ HINTS: dict[str, str] = {
     ),
 }
 
-# Order matters: more specific phrases first ("Private video. Sign in ..." is private, not auth).
-_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("drm", ("drm",)),
-    ("private", ("private video", "video is private")),
-    ("auth_required", ("confirm your age", "age-restricted", "age restricted", "sign in",
-                       "log in", "login required", "members-only", "members only",
-                       "requires authentication", "not a bot")),
-    ("geo_blocked", ("in your country", "geo restrict", "geo-restrict", "geographic",
-                     "not available in your region")),
-    ("live_stream", ("live event", "is live", "live stream", "will begin", "premieres in",
-                     "this live")),
-    ("rate_limited", ("429", "too many requests", "rate limit", "rate-limit")),
-    ("too_large", ("larger than max-filesize", "file is larger", "exceeds the download limit")),
-    ("unsupported", ("unsupported url",)),
-    ("unavailable", ("video unavailable", "has been removed", "no longer available",
-                     "does not exist", "has been deleted", "terminated", "404", "410",
-                     "not found", "unavailable")),
-    ("network", ("urlopen error", "nodename nor servname", "name or service not known",
-                 "timed out", "timeout", "connection reset", "connection refused",
-                 "temporary failure", "network is unreachable", "ssl", "connection aborted")),
+# Order matters: more specific rules first ("Private video. Sign in ..." is private, not auth;
+# "503 Service Unavailable" is a server problem, not a missing video). Patterns use word
+# boundaries and run on text with URLs and "[extractor] id:" prefixes removed, so a video id
+# like "xK404dRmQ" or a host like "cdrm.example.com" cannot trigger a rule.
+_RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
+    (code, re.compile(pattern)) for code, pattern in (
+        ("drm", r"\bdrm\b"),
+        ("private", r"\bprivate video\b|\bvideo is private\b"),
+        ("auth_required", r"confirm your age|age[- ]restricted|\bsign in\b|\blog in\b|"
+                          r"login required|members[- ]only|requires authentication|not a bot"),
+        ("geo_blocked", r"in your country|geo[- ]?restrict|geographic|"
+                        r"not available in your region"),
+        ("live_stream", r"live event|\bis live\b|live stream|will begin|premieres in|this live"),
+        ("rate_limited", r"\b429\b|too many requests|rate[- ]?limit"),
+        ("too_large", r"larger than max-filesize|file is larger|exceeds the download limit"),
+        ("unsupported", r"unsupported url"),
+        ("network", r"http error 5\d\d|urlopen error|nodename nor servname|"
+                    r"name or service not known|timed out|\btimeout\b|"
+                    r"connection (?:reset|refused|aborted)|temporary failure|"
+                    r"network is unreachable|\bssl\b|bad gateway|service unavailable|"
+                    r"gateway time-?out"),
+        ("unavailable", r"video unavailable|has been removed|no longer available|"
+                        r"does not exist|has been deleted|terminated|\b404\b|\b410\b|"
+                        r"not found|\bunavailable\b"),
+    )
 )
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
+_URL = re.compile(r"https?://\S+")
+_EXTRACTOR_PREFIX = re.compile(r"\[[A-Za-z0-9:_.\-]+\]\s+\S+:")
+
+REMOTE_TEXT_CODES = frozenset(HINTS) | {"download_failed"}  # codes whose message may be remote text
 
 
 def classify_download_error(message: str) -> str:
     """Map downloader error text to one of the codes in :data:`HINTS`."""
-    text = message.lower()
-    for code, needles in _RULES:
-        if any(n in text for n in needles):
+    text = _EXTRACTOR_PREFIX.sub(" ", _URL.sub(" ", _ANSI.sub("", message))).lower()
+    for code, pattern in _RULES:
+        if pattern.search(text):
             return code
     return "unknown"
 

@@ -24,8 +24,13 @@ The `mlx` extra pulls in `torch`, so it is a large download. Without it, `faster
 Register it once for every project (user scope):
 
 ```bash
-claude mcp add --scope user video-lens -- uv run --directory /ABSOLUTE/PATH/TO/video-lens video-lens-mcp
+claude mcp add --scope user video-lens -- uv run --project /ABSOLUTE/PATH/TO/video-lens video-lens-mcp
 ```
+
+Use `--project`, not `--directory`: `--directory` changes the server's working directory into the
+video-lens folder, so a relative file path from your own project would resolve in the wrong
+place. With `--project` the server keeps the caller's working directory. Even so, give
+video-lens the **absolute** path of any local file (the tool descriptions tell Claude to).
 
 On this machine that path is
 `/Users/qbit-glitch/Desktop/coding-projects/claude-video-understanding/video-lens`.
@@ -34,7 +39,7 @@ Other MCP clients take the same command in their config, for example:
 ```json
 { "mcpServers": { "video-lens": {
   "command": "uv",
-  "args": ["run", "--directory", "/ABSOLUTE/PATH/TO/video-lens", "video-lens-mcp"] } } }
+  "args": ["run", "--project", "/ABSOLUTE/PATH/TO/video-lens", "video-lens-mcp"] } } }
 ```
 
 The first time speech recognition runs it downloads a Whisper model (default `small`, about
@@ -139,7 +144,8 @@ All optional, set as environment variables on the server process.
 - Real YouTube downloads and a live end-to-end run over stdio.
 
 Real footage can still surprise. The profile thresholds were tuned on synthetic clips plus one
-real one; a wrong profile only changes how many frames you get, never correctness. Coverage of
+real one. A wrong profile changes how many frames you get and where they fall, so it can miss
+a brief moment, but it never shows wrong content. Coverage of
 sites depends on `yt-dlp` (keep it current: `uv lock --upgrade-package yt-dlp`), and speech
 accuracy depends on the Whisper model.
 

@@ -10,6 +10,7 @@ import pytest
 
 from video_lens.config import Settings
 from video_lens.fetch import FetchOptions, fetch
+from video_lens.jobs import JobCancelled
 from video_lens.models import Segment, Transcript, VideoInfo, Window
 from video_lens.probe import probe_file
 from video_lens.proc import run_cmd
@@ -292,3 +293,49 @@ def test_unusable_subtitle_file_falls_back_to_the_next_candidate(
     assert transcript.source == "subtitles:auto"
     assert [s.text for s in transcript.segments] == ["hello everyone", "welcome to the show"]
     assert backend.calls == []
+
+
+def test_cancellation_is_not_swallowed_by_the_backend_chain(make_video: MakeVideo,
+                                                            settings: Settings) -> None:
+    """A cancelled job must stop, not fall through to the next backend and redo the work."""
+    first, second = FakeBackend("first"), FakeBackend("second")
+
+    def cancel(_fraction: float) -> None:
+        raise JobCancelled
+
+    video = make_video("talking_head_speech")
+    info = probe_file(video, settings)
+    with pytest.raises(JobCancelled):
+        transcribe_video(video, info, (0.0, info.duration), {}, (), settings, progress=cancel,
+                         backends=[first, second])
+    assert len(first.calls) == 1 and second.calls == []
+
+
+def test_marker_only_subtitles_fall_through_to_the_speech_gate(
+    make_video: MakeVideo, settings: Settings, tmp_path: Path
+) -> None:
+    """YouTube auto-captions of music are just [Music] cues; that is not speech."""
+    sub = tmp_path / "source.en.vtt"
+    sub.write_text("WEBVTT\n\n00:00:00.000 --> 00:00:03.000\n[Music]\n\n"
+                   "00:00:03.000 --> 00:00:06.000\n♪♪\n\n"
+                   "00:00:06.000 --> 00:00:08.000\n[Applause]\n")
+    backend = FakeBackend()
+    transcript = _run(make_video, settings, "music_only", [backend], subs={"auto:en": sub})
+    assert (transcript.speech, transcript.source, transcript.segments) == ("none", "none", ())
+    assert backend.calls == []
+
+
+@pytest.mark.slow
+def test_modulated_music_does_not_become_text(tmp_path: Path, settings: Settings) -> None:
+    """Rhythmic music passes the energy gate; the real backends must not invent text."""
+    from dataclasses import replace
+
+    notes = ("aevalsrc=0.3*sin(2*PI*220*t)*(0.6+0.4*sin(2*PI*3*t))"
+             "+0.25*sin(2*PI*330*t)*(0.5+0.5*sin(2*PI*5*t))"
+             "+0.1*sin(2*PI*880*t)*abs(sin(2*PI*2*t)):s=16000")
+    wav = _wav(tmp_path, "music.wav", notes, seconds=25)
+    info = probe_file(wav, settings)
+    transcript = transcribe_video(wav, info, (0.0, info.duration), {}, (),
+                                  replace(settings, whisper_model="tiny"))
+    assert transcript.segments == ()
+    assert transcript.speech in {"none", "unknown"}
