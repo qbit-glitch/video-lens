@@ -1,6 +1,7 @@
 """End to end with the real SigLIP model (skipped when it is not downloaded)."""
 from __future__ import annotations
 
+import logging
 import re
 import time
 from collections.abc import Callable
@@ -76,4 +77,4 @@ async def test_real_20min_index_time_budget(real_client: LazyClient,
     frames = int(re.search(r"\((\d+) frames", text)[1])  # type: ignore[index]
     assert 1000 <= frames <= 2200
     assert elapsed < 120, f"index took {elapsed:.0f}s"
-    print(f"\n20-minute video: {frames} frames indexed in {elapsed:.1f}s")
+    logging.getLogger(__name__).info("20-minute video: %d frames indexed in %.1fs", frames, elapsed)
