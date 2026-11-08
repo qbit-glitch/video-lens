@@ -88,8 +88,18 @@ def cmd_select(args: argparse.Namespace, deps: dict[str, Any]) -> int:
                                 extractor=deps.get("extractor"), workers=args.workers)
     low, high = choose_range(videos, durations, minimum=args.min_videos)
     selection = select_videos(videos, durations, low, high)
+    criteria: dict[str, object] = {"range": [low, high], "class": "medium",
+                                   "dataset": "lmms-eval/Video-MME"}
+    if args.max_videos and len(selection.selected) > args.max_videos:
+        keep = set(random.Random(args.seed).sample(  # noqa: S311  (reproducible, not security)
+            sorted(v.video_key for v in selection.selected), args.max_videos))
+        dropped = {v.video_key: "not sampled (max-videos)" for v in selection.selected
+                   if v.video_key not in keep}
+        selection = Selection(tuple(v for v in selection.selected if v.video_key in keep),
+                              {**selection.excluded, **dropped})
+        criteria["max_videos"] = args.max_videos
     split = make_split([v.video_key for v in selection.selected], args.seed, args.dev_fraction,
-                       {"range": [low, high], "class": "medium", "dataset": "lmms-eval/Video-MME"})
+                       criteria)
     state.save_selection(paths.selection, selection.selected, durations, selection.excluded,
                          (low, high), "medium")
     checksum = write_split(split, paths.split)
@@ -292,6 +302,8 @@ def _parser() -> argparse.ArgumentParser:
     s = add("select", cmd_select, "choose ~5-minute videos and freeze the dev/test split")
     s.add_argument("--metadata", default="")
     s.add_argument("--min-videos", type=int, default=30)
+    s.add_argument("--max-videos", type=int, default=0,
+                   help="keep only this many videos (a seeded sample, recorded); 0 = all")
     s.add_argument("--dev-fraction", type=float, default=0.25)
     f = add("fetch", cmd_fetch, "download the selected videos from the official zips")
     f.add_argument("--no-fallback", action="store_true")

@@ -289,3 +289,27 @@ def test_every_run_invocation_is_logged_and_the_budget_is_cumulative(
     if first[0]["elapsed_s"] >= 0.36:  # the budget is gone: the next invocation must refuse
         assert main(["run", *common(paths, repo), "--claude", FAKE, "--model", MODEL]) == 2
         assert "budget" in capsys.readouterr().err
+
+
+def test_select_can_cap_the_number_of_videos_with_a_recorded_seeded_sample(
+    paths: Paths, repo: Path, tmp_path: Path
+) -> None:
+    keys = [f"{i:03d}" for i in range(20)]
+    parquet = tmp_path / "meta.parquet"
+    write_parquet(parquet, keys)
+    code = main(["select", *common(paths, repo), "--metadata", str(parquet), "--min-videos", "5",
+                 "--max-videos", "6", "--seed", "3"], extractor=lambda url: 300.0)
+    assert code == 0
+    videos, _d, excluded, _r = load_selection(paths.selection)
+    assert len(videos) == 6
+    assert sum(1 for reason in excluded.values() if reason == "not sampled (max-videos)") == 14
+    split = json.loads(paths.split.read_text())
+    assert len(split["dev"]) + len(split["test"]) == 6
+    assert split["criteria"]["max_videos"] == 6
+    again = tmp_path / "again"
+    other = Paths(again / "res", again / "work", paths.published)
+    main(["select", "--results-dir", str(other.results), "--work-dir", str(other.work),
+          "--repo", str(repo), "--published", str(paths.published), "--metadata", str(parquet),
+          "--min-videos", "5", "--max-videos", "6", "--seed", "3"], extractor=lambda url: 300.0)
+    resampled = {v.video_key for v in load_selection(other.selection)[0]}
+    assert resampled == {v.video_key for v in videos}
