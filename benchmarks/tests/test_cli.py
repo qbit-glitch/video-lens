@@ -407,3 +407,31 @@ def test_fetch_mmvu_downloads_each_selected_video(repo: Path, tmp_path: Path,
     fetched = json.loads((work / "fetched.json").read_text())
     assert len(fetched) == 2 and all(v["path"] and v["error"] is None for v in fetched.values())
     assert all(Path(v["path"]).name.startswith("mmvu_") for v in fetched.values())
+
+
+def test_run_is_refused_when_the_isolation_check_finds_a_leak(
+    paths: Paths, repo: Path, tiny_clip: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    frozen(paths, repo, tiny_clip)
+
+    def leaky(cmd: list[str], cwd: Path, timeout: int,
+              env: tuple[str, ...] = ()) -> tuple[int, str, str]:
+        token = next(p.read_text() for p in paths.results.glob("ZZ_CANARY_results.txt"))
+        return 0, json.dumps({"type": "result", "is_error": False, "result": token}) + "\n", ""
+
+    assert main(["run", *common(paths, repo), "--hours", "0.05", "--claude", FAKE,
+                 "--model", MODEL], canary_execute=leaky) == 2
+    assert "isolation leak" in capsys.readouterr().err
+    assert not paths.results_jsonl.exists()
+
+
+def test_the_isolation_check_is_recorded_in_the_run_history(
+    paths: Paths, repo: Path, tiny_clip: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FAKE_CLAUDE_ANSWER", "A")
+    frozen(paths, repo, tiny_clip)
+    assert main(["run", *common(paths, repo), "--hours", "0.05", "--claude", FAKE,
+                 "--model", MODEL]) == 0
+    entry = json.loads(paths.history.read_text().splitlines()[-1])
+    assert entry["isolation_check"]["ok"] is True
+    assert entry["isolation_check"]["arms"] == ["uniform_speech", "video_lens"]

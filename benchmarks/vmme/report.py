@@ -62,6 +62,13 @@ LIMITATIONS = (
 )
 
 
+def _isolation(check: object) -> str:
+    """How a run's pre-run isolation check shows in the history table."""
+    if isinstance(check, dict) and check.get("ok"):
+        return "passed (" + ", ".join(str(a) for a in check.get("arms", [])) + ")"
+    return "not recorded"
+
+
 def _pct(x: float) -> str:
     return f"{x * 100:.1f}"
 
@@ -201,12 +208,13 @@ def build_report(*, results: Sequence[RunResult], questions: Mapping[str, Questi
     out += ["## Run history", ""]
     if history:
         out += _table(["started", "stopped because", "completed", "gave up", "method failures",
-                       "paused s", "elapsed s"],
+                       "paused s", "elapsed s", "isolation check"],
                       [[str(h.get("started", "")), str(h.get("stopped_reason", "")),
                         str(h.get("done", "")), str(h.get("failed", "")),
                         str(h.get("method_failures", "")),
                         f"{float(str(h.get('paused_seconds', 0))):.0f}",
-                        f"{float(str(h.get('elapsed_s', 0))):.0f}"] for h in history]) + [""]
+                        f"{float(str(h.get('elapsed_s', 0))):.0f}",
+                        _isolation(h.get("isolation_check"))] for h in history]) + [""]
     if summary is None and not history:
         out += ["No run summary recorded.", ""]
     elif summary is None:

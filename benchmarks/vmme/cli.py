@@ -15,6 +15,7 @@ from typing import Any
 
 from benchmarks.vmme import state
 from benchmarks.vmme.acquire import CHUNKS, build_zip_index, fetch_all, remote_zip_opener
+from benchmarks.vmme.canary import CanaryFailed, run_canary
 from benchmarks.vmme.cli_datasets import DATASETS, fetch_dataset, select_dataset, write_fetched
 from benchmarks.vmme.data import DataError, Question, VideoMeta, load_metadata
 from benchmarks.vmme.orchestrate import RunSummary, run_all
@@ -39,8 +40,8 @@ __all__ = ["main"]
 
 logger = logging.getLogger(__name__)
 
-_EXPECTED_ERRORS = (state.FreezeError, SplitFrozen, SplitTampered, DataError, UnsourcedResult,
-                    FileNotFoundError)
+_EXPECTED_ERRORS = (CanaryFailed, state.FreezeError, SplitFrozen, SplitTampered, DataError,
+                    UnsourcedResult, FileNotFoundError)
 _REPO = Path(__file__).resolve().parents[2]
 
 
@@ -248,10 +249,15 @@ def cmd_run(args: argparse.Namespace, deps: dict[str, Any]) -> int:
     split = load_split(paths.split)
     questions = _questions(videos, split.test, list(state.load_prepared(paths.work)))
     store = ResultStore(paths.results_jsonl)
+    canary = run_canary(_config(args, paths, "canary"), state.load_prepared(paths.work),
+                        results_dir=paths.results, repo=repo,
+                        execute=deps.get("canary_execute"))
+    _out(f"isolation check passed ({', '.join(canary.arms)}; {', '.join(canary.locations)})")
     summary = _run_schedule(args, paths, questions, store, int(freeze["schedule_seed"]), wall,
                             paths.progress, deps, "runs")
     paths.summary.write_text(json.dumps(summary.__dict__, indent=1), encoding="utf-8")
-    state.append_history(paths.history, {**summary.__dict__, "budget_s": wall})
+    state.append_history(paths.history, {**summary.__dict__, "budget_s": wall,
+                                         "isolation_check": canary.to_dict()})
     _out(f"run {summary.stopped_reason}: done={summary.done} skipped={summary.skipped} "
          f"failed={summary.failed} method_failures={summary.method_failures} "
          f"paused={summary.paused_seconds:.0f}s")
@@ -359,13 +365,15 @@ def main(argv: Sequence[str] | None = None, *,
          run_fn: Callable[..., RunResult] | None = None,
          opener: Callable[[str], Any] | None = None,
          fetch_json: Callable[[str], Any] | None = None,
-         url_opener: Callable[[str], Any] | None = None) -> int:
+         url_opener: Callable[[str], Any] | None = None,
+         canary_execute: Callable[..., tuple[int | None, str, str]] | None = None) -> int:
     """Run a command; returns the process exit code (2 for refusals and expected errors)."""
     args = _parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, stream=sys.stderr,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     deps = {k: v for k, v in (("extractor", extractor), ("run_fn", run_fn), ("opener", opener),
-                              ("fetch_json", fetch_json), ("url_opener", url_opener))
+                              ("fetch_json", fetch_json), ("url_opener", url_opener),
+                              ("canary_execute", canary_execute))
             if v is not None}
     if args.command in ("run", "pilot"):
         install_stop_handlers()
