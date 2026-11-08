@@ -12,6 +12,7 @@ from video_lens.app import AppContext, load_video, source_path
 from video_lens.errors import ExtractionFailed, InvalidArgument, NoVideoStream
 from video_lens.index.layers import IndexFiles
 from video_lens.index.models import EmbedLayer
+from video_lens.index.ocr_layer import build_ocr_layer
 from video_lens.index.sampler import iter_batches, load_frame_files, plan_interval
 from video_lens.jobs import Job, ProgressReporter
 from video_lens.models import VideoRecord
@@ -93,6 +94,7 @@ def ensure_layers(app: AppContext, video_id: str, layers: Sequence[str],
             raise InvalidArgument(f"unknown index layer: {layer!r}",
                                   hint="Use: " + ", ".join(LAYERS) + ".")
     started = time.monotonic()
+    warnings: list[str] = []
     with app.store.lock(video_id, "index"):
         rec = load_video(app, video_id)
         files = IndexFiles(index_dir(app, video_id))
@@ -101,10 +103,24 @@ def ensure_layers(app: AppContext, video_id: str, layers: Sequence[str],
             wanted = app.index.resolve_embedder(app.settings).name
             if current is None or current.embedder != wanted:
                 build_embed_layer(app, rec, progress)
+        if "ocr" in layers and files.load_text("ocr") is None:
+            _build_ocr(app, rec, files, progress, warnings)
         progress.stage("done", 1.0)
         logger.info("index layers %s ready for %s in %.1fs", list(layers), video_id,
                     time.monotonic() - started)
-        return status_text(files)
+        return "\n".join([status_text(files), *warnings])
+
+
+def _build_ocr(app: AppContext, rec: VideoRecord, files: IndexFiles, progress: ProgressReporter,
+               warnings: list[str]) -> None:
+    engine = app.index.resolve_ocr()
+    if engine is None:
+        warnings.append("note: no OCR engine is available, so on-screen text is not indexed "
+                        "(macOS: uv sync --extra ocr)")
+    elif not rec.frames:
+        warnings.append("note: this video has no frames, so there is no on-screen text to read")
+    else:
+        files.save_text("ocr", build_ocr_layer(app, rec, engine, progress))
 
 
 def submit_index(app: AppContext, video_id: str, layers: Sequence[str]) -> Job:

@@ -66,3 +66,24 @@ def build_color_video(path: Path, colors: Sequence[str], seg: float,
              "-filter_complex", graph, "-map", "[v]", "-pix_fmt", "yuv420p", "-c:v", "libx264",
              str(path)], timeout=120)
     return path
+
+
+class FakeOcr:
+    """OCR double: returns a preset text per file name; can fail on chosen files."""
+
+    name = "fake-ocr"
+
+    def __init__(self, by_name: dict[str, str] | None = None,
+                 fail_on: set[str] | None = None) -> None:
+        self.by_name = by_name or {}
+        self.fail_on = fail_on or set()
+        self.calls: list[str] = []
+
+    def available(self) -> bool:
+        return True
+
+    def read(self, image: Path) -> str:
+        self.calls.append(image.name)
+        if image.name in self.fail_on:
+            raise RuntimeError("ocr exploded")
+        return self.by_name.get(image.name, "")
