@@ -129,3 +129,17 @@ def test_wrap_transcript_text_fences_and_neutralizes() -> None:
     assert wrapped.startswith('<untrusted-video-content label="transcript">')
     assert wrapped.lower().count(CLOSE) == 1
     assert wrapped.rstrip().endswith(CLOSE)
+
+
+def test_frame_blocks_report_which_frames_were_kept(tmp_path: Path) -> None:
+    good = _frames(tmp_path, 2)
+    gone = Frame(7, 9.0, str(tmp_path / "missing.jpg"), "scene", 0.5)
+    result = frame_blocks([good[0], gone, good[1]], width=320, budget_bytes=1_000_000)
+    assert [f.index for f in result.kept] == [0, 1]
+    assert len(result.kept) == len(result.blocks) and result.omitted == 1
+
+
+def test_on_demand_frames_get_a_time_only_label(tmp_path: Path) -> None:
+    extra = Frame(-1, 65.5, _frame_file(tmp_path / "x.jpg", (9, 9, 9)), "on-demand", 0.0)
+    (label, _data), = frame_blocks([extra], width=320, budget_bytes=1_000_000).blocks
+    assert label == "@00:01:05 (on-demand)"

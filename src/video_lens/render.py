@@ -34,6 +34,7 @@ class FrameBlocks:
 
     blocks: tuple[tuple[str, bytes], ...]
     omitted: int
+    kept: tuple[Frame, ...] = ()
 
 
 def sheet_layout(n: int) -> tuple[int, int]:
@@ -143,6 +144,7 @@ def frame_blocks(frames: Sequence[Frame], width: int, budget_bytes: int) -> Fram
     """
     per_frame = max(_MIN_PER_FRAME, budget_bytes // max(1, len(frames)))
     blocks: list[tuple[str, bytes]] = []
+    kept: list[Frame] = []
     used = 0
     omitted = 0
     for position, frame in enumerate(frames):
@@ -156,8 +158,10 @@ def frame_blocks(frames: Sequence[Frame], width: int, budget_bytes: int) -> Fram
             omitted += len(frames) - position
             break
         used += len(data)
-        blocks.append((f"#{frame.index} @{fmt_time(frame.t)} ({frame.kind})", data))
-    return FrameBlocks(tuple(blocks), omitted)
+        number = f"#{frame.index} " if frame.index >= 0 else ""
+        blocks.append((f"{number}@{fmt_time(frame.t)} ({frame.kind})", data))
+        kept.append(frame)
+    return FrameBlocks(tuple(blocks), omitted, tuple(kept))
 
 
 def wrap_transcript_text(text: str) -> str:
