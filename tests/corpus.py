@@ -31,8 +31,8 @@ VFR_CUTS = (2.0, 4.0)
 _SRT = "1\n00:00:00,500 --> 00:00:02,500\nHello from the subtitle track.\n\n" \
        "2\n00:00:03,000 --> 00:00:05,000\nSecond line of embedded text.\n"
 _X264 = ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p"]
-_COLORS = ["0x1f4e79", "0x7f2a2a", "0x2a7f4a", "0x7f6a2a", "0x5a2a7f", "0x2a6f7f",
-           "0x9a9a2a", "0x2a2a2a", "0xc0c0c0", "0x7f2a6a", "0x2a7f2a", "0x4a4a9a"]
+_COLORS = ["0x101010", "0xf0f0f0", "0x2020e0", "0xe0e020", "0x20e020", "0xe020e0",
+           "0x008080", "0xe08020", "0x602090", "0xa0f0a0", "0x802020", "0x20a0e0"]
 
 
 class CorpusUnavailable(RuntimeError):
@@ -240,7 +240,7 @@ def _multi_audio(out_dir: Path, out: Path) -> Path:
 
 
 def _embedded_subs(_: Path, out: Path) -> Path:
-    srt = out.with_suffix(".src.srt")
+    srt = out.with_name("embedded_subs_input.txt")
     srt.write_text(_SRT)
     # No -shortest here: with a subtitle input ffmpeg waits forever. Video and tone are both 6 s.
     _ff(*_moving_box(duration=6), *_tone(6), "-i", srt, "-map", "0:v", "-map", "1:a", "-map",
