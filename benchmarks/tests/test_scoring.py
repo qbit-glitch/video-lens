@@ -1,0 +1,69 @@
+"""Tests for the prompt, strict answer extraction, and scoring."""
+from __future__ import annotations
+
+import pytest
+
+import benchmarks.vmme.scoring as scoring
+from benchmarks.vmme.data import Question
+from benchmarks.vmme.scoring import Outcome, build_prompt, extract_letter, prompt_hash, score
+
+
+def question(answer: str = "C") -> Question:
+    return Question("001-1", "001", "yt1", "Counting Problem", "Which is largest?",
+                    ("A. Apples.", "B. Candles.", "C. Berries.", "D. All equal."), answer)
+
+
+@pytest.mark.parametrize("text", [
+    "C", "C.", "(C)", "**C**", "Answer: C", "The best answer is C.", "C. Berries",
+    "The answer is **C**", "answer is (C)", "  c  ", "C\n\nBecause the berries dominate.",
+    "The correct answer is C", "Final answer: C", "C) Berries",
+])
+def test_decisive_answers_extract_c(text: str) -> None:
+    assert extract_letter(text) == "C"
+
+
+@pytest.mark.parametrize("text", [
+    "The answer is not A", "A or B", "Either A or C", "I cannot determine this", "",
+    "   ", "Looking at the frames, option B seems plausible but A is also possible",
+    "The answer is A or B", "The best answer is C, not A", "E", "The answer is E",
+    "A. Apples. B. Candles. C. Berries.", "None of the above", "Answer: none",
+    "I'd say B and C are both fine",
+])
+def test_ambiguous_or_missing_answers_are_none(text: str) -> None:
+    assert extract_letter(text) is None
+
+
+def test_lowercase_letter_counts_only_as_the_whole_answer() -> None:
+    assert extract_letter("c") == "C"
+    assert extract_letter("a quick look suggests nothing") is None
+
+
+@pytest.mark.parametrize("text", [
+    "The answer is a bit unclear", "The best answer is a tie", "The answer is a toss-up",
+    "answer: a little of both", "The correct answer is c",
+])
+def test_lowercase_letter_after_a_phrase_is_not_taken_as_an_option(text: str) -> None:
+    """'a' is an English article; only an uppercase letter is decisive after 'answer is'."""
+    assert extract_letter(text) is None
+
+
+def test_score_distinguishes_invalid_from_wrong_from_correct() -> None:
+    assert score(question("C"), "C") == Outcome("C", True, True)
+    assert score(question("C"), "B") == Outcome("B", True, False)
+    assert score(question("C"), "I cannot tell") == Outcome(None, False, False)
+    assert score(question("C"), "A or C") == Outcome(None, False, False)
+
+
+def test_prompt_contains_every_option_and_the_instruction() -> None:
+    text = build_prompt(question())
+    assert text.startswith(scoring.PROMPT_INSTRUCTION)
+    for option in question().options:
+        assert option in text
+    assert "Which is largest?" in text and text.rstrip().endswith("The best answer is:")
+
+
+def test_prompt_hash_changes_when_the_instruction_changes(monkeypatch: pytest.MonkeyPatch) -> None:
+    before = prompt_hash()
+    assert len(before) == 64 and prompt_hash() == before
+    monkeypatch.setattr(scoring, "PROMPT_INSTRUCTION", scoring.PROMPT_INSTRUCTION + " Be brief.")
+    assert prompt_hash() != before

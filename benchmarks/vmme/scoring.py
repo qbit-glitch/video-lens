@@ -1,0 +1,94 @@
+"""The Video-MME multiple-choice prompt and strict answer extraction.
+
+The wording follows the official evaluation in lmms-eval's Video-MME task
+(https://github.com/EvolvingLMMs-Lab/lmms-eval/blob/main/lmms_eval/tasks/videomme/utils.py,
+retrieved 2026-11-08): an instruction, the question, one option per line, then
+"The best answer is:". The subtitle variant of the instruction says "the video and the
+subtitles"; every arm here uses the no-subtitle instruction so prompts are identical.
+
+Extraction is deliberately strict: a reply counts only when it clearly names one option.
+Anything hedged, negated, or listing several options is invalid (and scored wrong).
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass
+
+from benchmarks.vmme.data import Question
+
+__all__ = ["PROMPT_INSTRUCTION", "PROMPT_SUFFIX", "Outcome", "build_prompt", "extract_letter",
+           "prompt_hash", "score"]
+
+PROMPT_INSTRUCTION = ("Select the best answer to the following multiple-choice question based on "
+                      "the video. Respond with only the letter (A, B, C, or D) of the correct "
+                      "option.")
+PROMPT_SUFFIX = "The best answer is:"
+
+
+def build_prompt(q: Question) -> str:
+    """The standard prompt: instruction, question, options, answer cue."""
+    return "\n".join([PROMPT_INSTRUCTION, q.question, *q.options, PROMPT_SUFFIX])
+
+
+def prompt_hash() -> str:
+    """sha256 of the instruction and the prompt layout (recorded in the freeze record)."""
+    layout = "\n".join([PROMPT_INSTRUCTION, "{question}", "{options}", PROMPT_SUFFIX])
+    return hashlib.sha256(layout.encode()).hexdigest()
+
+
+Patterns = tuple[re.Pattern[str], re.Pattern[str], re.Pattern[str], re.Pattern[str]]
+
+
+def _forms(letters: str) -> Patterns:
+    cls = f"[{letters}{letters.lower()}]"
+    whole = re.compile(rf"\(?\s*({cls})\s*\)?\s*[.!]?")
+    echo = re.compile(rf"\(?({letters.join(['[', ']'])})[.)]\s+\S")
+    # Only the lead-in words are case-insensitive; the letter itself must be uppercase here,
+    # because a lowercase "a" after "answer is" is usually the English article.
+    phrase = re.compile(
+        rf"(?i:(?:the\s+)?(?:best\s+|correct\s+|final\s+)?answer\s*(?:is|would be)?\s*[:\-]?\s*)"
+        rf"\(?\s*({letters.join(['[', ']'])})\s*\)?(?![A-Za-z])")
+    marker = re.compile(rf"(?:^|\s)\(?({letters.join(['[', ']'])})[.)]\s")
+    return whole, echo, phrase, marker
+
+
+_MORE = re.compile(r"^\s*(?:,|/|;|\bor\b|\band\b|\bnot\b|\bbut\b)", re.IGNORECASE)
+
+
+def extract_letter(text: str, letters: str = "ABCD") -> str | None:
+    """The single option letter a reply clearly chooses, else ``None``."""
+    cleaned = re.sub(r"[*_`]", "", text).strip()
+    if not cleaned:
+        return None
+    whole, echo, phrase, marker = _forms(letters)
+    first_line = cleaned.splitlines()[0].strip()
+    if (m := whole.fullmatch(first_line)) is not None:
+        return m.group(1).upper()
+    if len({g.upper() for g in marker.findall(cleaned)}) >= 2:
+        return None  # several options listed
+    if (m := echo.match(first_line)) is not None and not re.search(r"\b(?:or|not)\b", first_line):
+        return m.group(1).upper()
+    decisive = {(p.group(1).upper(), p.end()) for p in phrase.finditer(cleaned)}
+    letters_found = {letter for letter, _ in decisive}
+    if len(letters_found) != 1:
+        return None
+    end = max(e for _, e in decisive)
+    if _MORE.match(cleaned[end:]):
+        return None
+    return next(iter(letters_found))
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """A scored reply: which letter was chosen, whether that was clear, whether it was right."""
+
+    letter: str | None
+    valid: bool
+    correct: bool
+
+
+def score(q: Question, text: str) -> Outcome:
+    """Score a reply against the question's answer. Unclear replies are invalid and wrong."""
+    letter = extract_letter(text)
+    return Outcome(letter, letter is not None, letter is not None and letter == q.answer)
