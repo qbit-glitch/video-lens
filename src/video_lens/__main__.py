@@ -8,6 +8,7 @@ from collections.abc import Sequence
 
 from video_lens import __version__
 from video_lens.config import load_settings
+from video_lens.doctor import format_report, run_doctor
 from video_lens.errors import InvalidArgument
 from video_lens.server import build_app
 
@@ -21,6 +22,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         description="MCP server that lets Claude understand any video.",
     )
     parser.add_argument("--version", action="store_true", help="print the version and exit")
+    parser.add_argument("--doctor", action="store_true",
+                        help="check ffmpeg, yt-dlp, speech models and the cache, then exit")
     args = parser.parse_args(argv)
     if args.version:
         sys.stdout.write(f"video-lens {__version__}\n")
@@ -32,6 +35,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     except InvalidArgument as exc:
         sys.stderr.write(f"video-lens: {exc}\n")
         raise SystemExit(2) from exc
+    if args.doctor:
+        checks = run_doctor(settings)
+        sys.stdout.write(format_report(checks))
+        if any(c.required and not c.ok for c in checks):
+            raise SystemExit(1)
+        return
     server, app = build_app(settings)
     try:
         server.run("stdio")

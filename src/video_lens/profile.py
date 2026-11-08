@@ -51,9 +51,13 @@ _SLIDES_STATIC = 0.9
 _LOCAL_NONE = 0.1
 _LOCAL_MOTION_MIN = 0.3
 _SCREEN_LOCAL_MIN = 0.2  # screens change in bursts, so they need less motion to qualify
+_SCREEN_STATIC_MIN = 0.3  # screens idle; camera footage is never perfectly still (real: 0.00)
+_TALKING_MAX_MOTION = 0.03  # a talking head moves a little (0.008); handheld footage a lot (0.057)
 _EDGE_TEXT = 0.025  # calibrated on the synthetic corpus; re-tune on real footage
 SILENT_RATIO = 0.95
 _MAX_FPS = 2.0  # never plan more than this many frames per second of window
+_MIN_LOOKS = 8  # a short clip still gets about this many time-floor looks
+_MIN_FLOOR = 2.0  # but never denser than one look per this many seconds
 _EFFORT = {"low": 0.4, "medium": 1.0, "high": 2.0}
 
 # SamplingParams(scene_threshold, floor_interval s, max_frames, frame_width,
@@ -218,11 +222,12 @@ def _classify(s: Signals) -> tuple[str, str]:
         return "fast_cut", f"rapid cuts ({detail})"
     if s.static_ratio >= _SLIDES_STATIC and s.local_motion < _LOCAL_NONE:
         return "slides", f"mostly static frames with occasional changes ({detail})"
-    if s.local_motion >= _SCREEN_LOCAL_MIN and s.edge_density >= _EDGE_TEXT:
-        return "screen", f"small localized motion over text-like detail ({detail})"
+    if (s.local_motion >= _SCREEN_LOCAL_MIN and s.edge_density >= _EDGE_TEXT
+            and s.static_ratio >= _SCREEN_STATIC_MIN):
+        return "screen", f"idle frames with small localized motion over fine detail ({detail})"
     if s.scene_rate >= _BROADCAST_RATE:
         return "broadcast", f"moderate cut rate ({detail})"
-    if s.local_motion >= _LOCAL_MOTION_MIN:
+    if s.local_motion >= _LOCAL_MOTION_MIN and s.motion < _TALKING_MAX_MOTION:
         return "talking_head", f"small localized motion, few cuts ({detail})"
     return "general", f"no strong visual signature ({detail})"
 
@@ -231,6 +236,8 @@ def _scale_params(base: SamplingParams, effort: str, max_frames: int | None,
                   win_duration: float) -> SamplingParams:
     if base.max_frames <= 0:
         return base
+    floor = min(base.floor_interval, max(_MIN_FLOOR, win_duration / _MIN_LOOKS))
+    base = replace(base, floor_interval=floor)
     if max_frames is not None:
         return replace(base, max_frames=max_frames)
     scaled = round(base.max_frames * _EFFORT[effort])

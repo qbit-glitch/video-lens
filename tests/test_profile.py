@@ -98,11 +98,36 @@ def test_hand_built_signals_pick_expected_profiles() -> None:
 
     assert name(scene_rate=1.2, static_ratio=0.1) == "fast_cut"
     assert name(scene_rate=0.05, static_ratio=0.97, local_motion=0.0) == "slides"
-    assert name(scene_rate=0.02, static_ratio=0.2, local_motion=0.9, edge_density=0.2) == "screen"
+    assert name(scene_rate=0.02, static_ratio=0.5, local_motion=0.4, edge_density=0.2) == "screen"
     assert name(scene_rate=0.2, static_ratio=0.1, local_motion=0.1) == "broadcast"
     assert name(scene_rate=0.01, static_ratio=0.2, local_motion=0.9, edge_density=0.01) \
         == "talking_head"
     assert name() == "general"
+
+
+def test_natural_camera_footage_is_not_mistaken_for_a_screen_recording() -> None:
+    """Measured on a real handheld YouTube clip: detailed (edges) but never still."""
+    info = make_info()
+    real = sig(scene_rate=0.05, motion=0.0567, static_ratio=0.0, local_motion=0.99,
+               edge_density=0.119, silence_ratio=0.0)
+    profile = choose_profile(info, real, "auto", "medium", None, 19.0)
+    assert profile.name == "general"
+    assert profile.params.text_anchors is False
+
+
+def test_idle_text_heavy_screen_with_sparse_activity_is_a_screen() -> None:
+    quiet_screen = sig(scene_rate=0.02, motion=0.0004, static_ratio=0.66, local_motion=0.33,
+                       edge_density=0.049)
+    assert choose_profile(make_info(), quiet_screen, "auto", "medium", None, 300.0).name == "screen"
+
+
+def test_talking_head_needs_small_global_motion() -> None:
+    steady = sig(scene_rate=0.0, motion=0.0075, static_ratio=0.08, local_motion=0.92,
+                 edge_density=0.007)
+    restless = sig(scene_rate=0.0, motion=0.08, static_ratio=0.0, local_motion=0.95,
+                   edge_density=0.007)
+    assert choose_profile(make_info(), steady, "auto", "medium", None, 300.0).name == "talking_head"
+    assert choose_profile(make_info(), restless, "auto", "medium", None, 300.0).name == "general"
 
 
 def test_silent_video_marks_silent_in_reason() -> None:
@@ -148,6 +173,22 @@ def test_max_frames_override_wins() -> None:
 def test_short_window_caps_frames_by_duration() -> None:
     profile = choose_profile(make_info(), sig(), "general", "medium", None, 10.0)
     assert profile.params.max_frames == 20  # at most two frames per second
+
+
+def test_short_windows_get_a_denser_time_floor() -> None:
+    """A 19 s clip should not be sampled once per 10 s; an hour-long video should be."""
+    def floor(duration: float, name: str = "general") -> float:
+        profile = choose_profile(make_info(), sig(), name, "medium", None, duration)
+        return profile.params.floor_interval
+
+    assert floor(19.0) == pytest.approx(19.0 / 8)
+    assert floor(3600.0) == PROFILES["general"].floor_interval
+    assert floor(1.0) == 2.0  # never denser than one look per two seconds
+    assert floor(60.0, "slides") == pytest.approx(60.0 / 8)
+    assert floor(3600.0, "slides") == PROFILES["slides"].floor_interval
+    audio = choose_profile(make_info(has_video=False, is_audio_only=True), sig(), "auto",
+                           "medium", None, 19.0)
+    assert audio.params.floor_interval == 0.0
 
 
 def test_every_named_profile_exists_with_sane_params() -> None:

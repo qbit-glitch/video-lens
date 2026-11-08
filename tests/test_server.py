@@ -13,13 +13,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from mcp.client import Client
-from mcp.server.mcpserver import MCPServer
-from mcp.types import CallToolResult, ImageContent, TextContent
 from PIL import Image
 
 import video_lens.pipeline as pipeline
 import video_lens.tools_ingest as tools_ingest
+from mcp_helpers import LazyClient, call, images, texts
 from video_lens.config import Settings, load_settings
 from video_lens.download_errors import download_failed
 from video_lens.models import Segment
@@ -51,40 +49,9 @@ def fake_backend(monkeypatch: pytest.MonkeyPatch) -> FakeBackend:
     return fake
 
 
-class LazyClient:
-    """Opens a fresh in-process connection per call; all state lives in the server."""
-
-    def __init__(self, server: MCPServer) -> None:
-        self.server = server
-
-    async def call_tool(self, name: str, arguments: dict[str, Any]) -> CallToolResult:
-        async with Client(self.server) as connected:
-            return await connected.call_tool(name, arguments)
-
-    async def list_tools(self) -> Any:
-        async with Client(self.server) as connected:
-            return await connected.list_tools()
-
-    async def instructions(self) -> str:
-        async with Client(self.server) as connected:
-            return connected.instructions or ""
-
-
 @pytest.fixture
 def client(settings: Settings) -> LazyClient:
     return LazyClient(build_server(settings))
-
-
-def texts(result: CallToolResult) -> str:
-    return "\n".join(c.text for c in result.content if isinstance(c, TextContent))
-
-
-def images(result: CallToolResult) -> list[ImageContent]:
-    return [c for c in result.content if isinstance(c, ImageContent)]
-
-
-async def call(client: Any, name: str, **args: Any) -> CallToolResult:
-    return await client.call_tool(name, {k: v for k, v in args.items() if v is not None})
 
 
 async def ingest(client: Any, make_video: MakeVideo, name: str, **args: Any) -> str:
