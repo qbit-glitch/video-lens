@@ -15,6 +15,7 @@ from typing import Any
 
 from benchmarks.vmme import state
 from benchmarks.vmme.acquire import CHUNKS, build_zip_index, fetch_all, remote_zip_opener
+from benchmarks.vmme.cli_datasets import DATASETS, fetch_dataset, select_dataset, write_fetched
 from benchmarks.vmme.data import DataError, Question, VideoMeta, load_metadata
 from benchmarks.vmme.orchestrate import RunSummary, run_all
 from benchmarks.vmme.prepare import prepare_all
@@ -65,7 +66,14 @@ def _err(message: str) -> None:
 
 
 def _paths(args: argparse.Namespace) -> state.Paths:
-    return state.Paths(Path(args.results_dir), Path(args.work_dir), Path(args.published))
+    """Each dataset has its own results and work folders (Video-MME keeps the original ones)."""
+    legacy = args.dataset == "videomme"
+    results = args.results_dir or str(_REPO / "benchmarks/results" / ("stage1" if legacy
+                                                                      else args.dataset))
+    work = args.work_dir or str(_REPO / "benchmarks/work" / ("" if legacy else args.dataset))
+    published = args.published or str(_REPO / "benchmarks/data" / (
+        "published_videomme.json" if legacy else f"published_{args.dataset}.json"))
+    return state.Paths(Path(results), Path(work), Path(published))
 
 
 def _settings(args: argparse.Namespace, paths: state.Paths) -> Settings:
@@ -101,6 +109,10 @@ def cmd_select(args: argparse.Namespace, deps: dict[str, Any]) -> int:
     paths = _paths(args)
     if paths.split.exists():
         raise SplitFrozen(f"{paths.split} already exists: the selection is frozen")
+    if args.dataset != "videomme":
+        _out(select_dataset(args.dataset, paths, max_videos=args.max_videos, seed=args.seed,
+                            dev_fraction=args.dev_fraction, deps=deps))
+        return 0
     videos = load_metadata(paths.work, Path(args.metadata) if args.metadata else None)
     durations = fetch_durations(videos, paths.work / "durations.json",
                                 extractor=deps.get("extractor"), workers=args.workers)
@@ -130,14 +142,15 @@ def cmd_select(args: argparse.Namespace, deps: dict[str, Any]) -> int:
 def cmd_fetch(args: argparse.Namespace, deps: dict[str, Any]) -> int:
     paths = _paths(args)
     videos, _d, _x, _r = state.load_selection(paths.selection)
-    opener = deps.get("opener", remote_zip_opener)
-    index = build_zip_index(CHUNKS, opener)
-    got = fetch_all(videos, paths.work / "videos", index, _settings(args, paths),
-                    workers=args.workers, opener=opener, ytdlp_fallback=not args.no_fallback)
-    summary = {k: {"path": str(v.path) if v.path else None, "source": v.source, "error": v.error,
-                   "duration": v.duration} for k, v in sorted(got.items())}
-    (paths.work / "fetched.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
-    ok = sum(1 for v in got.values() if v.path)
+    if args.dataset != "videomme":
+        got = fetch_dataset(args.dataset, videos, paths, _settings(args, paths),
+                            workers=args.workers, deps=deps)
+    else:
+        opener = deps.get("opener", remote_zip_opener)
+        index = build_zip_index(CHUNKS, opener)
+        got = fetch_all(videos, paths.work / "videos", index, _settings(args, paths),
+                        workers=args.workers, opener=opener, ytdlp_fallback=not args.no_fallback)
+    ok = write_fetched(paths.work / "fetched.json", got)
     _out(f"fetched {ok} of {len(got)} videos; failures are listed in {paths.work / 'fetched.json'}")
     return 0 if ok else 1
 
@@ -301,10 +314,11 @@ def _parser() -> argparse.ArgumentParser:
     def add(name: str, func: Callable[..., int], help_: str) -> argparse.ArgumentParser:
         p = sub.add_parser(name, help=help_)
         p.set_defaults(func=func)
-        p.add_argument("--results-dir", default=str(_REPO / "benchmarks/results/stage1"))
-        p.add_argument("--work-dir", default=str(_REPO / "benchmarks/work"))
-        p.add_argument("--published",
-                       default=str(_REPO / "benchmarks/data/published_videomme.json"))
+        p.add_argument("--dataset", choices=DATASETS, default="videomme",
+                       help="each dataset has its own results and work folders")
+        p.add_argument("--results-dir", default="")
+        p.add_argument("--work-dir", default="")
+        p.add_argument("--published", default="")
         p.add_argument("--repo", default=str(_REPO))
         p.add_argument("--claude", default="claude")
         p.add_argument("--model", default="claude-sonnet-5-5")
@@ -343,12 +357,15 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None, *,
          extractor: Callable[[str], float | None] | None = None,
          run_fn: Callable[..., RunResult] | None = None,
-         opener: Callable[[str], Any] | None = None) -> int:
+         opener: Callable[[str], Any] | None = None,
+         fetch_json: Callable[[str], Any] | None = None,
+         url_opener: Callable[[str], Any] | None = None) -> int:
     """Run a command; returns the process exit code (2 for refusals and expected errors)."""
     args = _parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, stream=sys.stderr,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    deps = {k: v for k, v in (("extractor", extractor), ("run_fn", run_fn), ("opener", opener))
+    deps = {k: v for k, v in (("extractor", extractor), ("run_fn", run_fn), ("opener", opener),
+                              ("fetch_json", fetch_json), ("url_opener", url_opener))
             if v is not None}
     if args.command in ("run", "pilot"):
         install_stop_handlers()

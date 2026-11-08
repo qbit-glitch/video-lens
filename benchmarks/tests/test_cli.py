@@ -333,3 +333,77 @@ def test_stop_signals_become_a_clean_keyboard_interrupt(sig: str) -> None:
     finally:
         for number, handler in previous.items():
             signal.signal(number, handler)
+
+
+# ---- other datasets (MMVU) -------------------------------------------------------------------
+MMVU_ROWS = [
+    {"id": f"validation_{i}", "video": f"https://h/{i}.mp4", "question_type": "multiple-choice",
+     "metadata": {"subject": "Art" if i % 2 else "Physics"}, "question": f"Q{i}?",
+     "choices": {"A": "a", "B": "b", "C": "c", "D": "d", "E": "e"}, "answer": "B"}
+    for i in range(1, 9)
+]
+
+
+def test_other_datasets_get_their_own_folders(repo: Path) -> None:
+    from benchmarks.vmme.cli import _parser, _paths
+    legacy = _paths(_parser().parse_args(["select"]))
+    mmvu = _paths(_parser().parse_args(["select", "--dataset", "mmvu"]))
+    assert legacy.results.name == "stage1" and legacy.work.name == "work"
+    assert mmvu.results.name == "mmvu" and mmvu.work.name == "mmvu"
+    assert mmvu.results != legacy.results and mmvu.work != legacy.work
+    assert mmvu.published.name == "published_mmvu.json"
+
+
+def test_select_mmvu_writes_a_frozen_selection(repo: Path, tmp_path: Path) -> None:
+    results, work = tmp_path / "res", tmp_path / "wk"
+    argv = ["select", "--dataset", "mmvu", "--results-dir", str(results), "--work-dir", str(work),
+            "--max-videos", "6", "--dev-fraction", "0.5", "--repo", str(repo)]
+    assert main(argv, fetch_json=lambda url: MMVU_ROWS) == 0
+    videos, _d, excluded, _r = load_selection(results / "selection.json")
+    assert len(videos) == 6 and len(excluded) == 2
+    assert all(v.questions[0].question_id == f"{v.video_key}-1" for v in videos)
+    split = json.loads((results / "split.json").read_text())
+    assert split["criteria"]["dataset"] == "yale-nlp/MMVU"
+    assert main(argv, fetch_json=lambda url: MMVU_ROWS) == 2  # frozen: a second select is refused
+
+
+def test_report_title_follows_the_dataset(repo: Path, tmp_path: Path) -> None:
+    results, work = tmp_path / "res", tmp_path / "wk"
+    base = ["--dataset", "mmvu", "--results-dir", str(results), "--work-dir", str(work),
+            "--repo", str(repo)]
+    main(["select", *base, "--max-videos", "4", "--dev-fraction", "0.5"],
+         fetch_json=lambda url: MMVU_ROWS)
+    assert main(["report", *base]) == 0
+    text = (results / "report.md").read_text()
+    assert text.startswith("# video-lens on yale-nlp/MMVU")
+    assert "Video-MME" not in text.split("## Limitations")[1]
+
+
+class _Bytes:
+    def __init__(self, data: bytes) -> None:
+        self.data, self.pos = data, 0
+
+    def __enter__(self) -> _Bytes:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def read(self, n: int = -1) -> bytes:
+        chunk = self.data[self.pos:] if n < 0 else self.data[self.pos:self.pos + n]
+        self.pos += len(chunk)
+        return chunk
+
+
+def test_fetch_mmvu_downloads_each_selected_video(repo: Path, tmp_path: Path,
+                                                  tiny_clip: Path) -> None:
+    results, work = tmp_path / "res", tmp_path / "wk"
+    base = ["--dataset", "mmvu", "--results-dir", str(results), "--work-dir", str(work),
+            "--repo", str(repo)]
+    main(["select", *base, "--max-videos", "2", "--dev-fraction", "0.5"],
+         fetch_json=lambda url: MMVU_ROWS)
+    data = tiny_clip.read_bytes()
+    assert main(["fetch", *base], url_opener=lambda url: _Bytes(data)) == 0
+    fetched = json.loads((work / "fetched.json").read_text())
+    assert len(fetched) == 2 and all(v["path"] and v["error"] is None for v in fetched.values())
+    assert all(Path(v["path"]).name.startswith("mmvu_") for v in fetched.values())

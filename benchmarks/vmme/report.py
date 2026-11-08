@@ -39,6 +39,11 @@ CAVEAT = (
     "it matches: video_lens, which is given the speech, with the 'with subtitles' rows, and the "
     "frames-only arm with the 'without subtitles' rows."
 )
+VIDEO_MME = "lmms-eval/Video-MME"
+CAVEAT_OTHER = (
+    "Published numbers, when present, come from each paper's own prompt, frame budget and model; "
+    "this run used one prompt and a Claude model driven through Claude Code on a sample, so a "
+    "difference of a few points in either direction cannot be taken as evidence.")
 LIMITATIONS = (
     "- The sample is small, so only large differences are detectable; the intervals say how large.",
     "- The three questions about a video are correlated; claims use intervals that resample "
@@ -128,7 +133,11 @@ def build_report(*, results: Sequence[RunResult], questions: Mapping[str, Questi
     claims = arm_claims + compare_published(accs, published)
     lens = accs["video_lens"]
 
-    out: list[str] = ["# video-lens on Video-MME: stage 1 (videos of about 5 minutes)", ""]
+    dataset = str(split.criteria.get("dataset", VIDEO_MME))
+    video_mme = dataset == VIDEO_MME
+    title = ("video-lens on Video-MME: stage 1 (videos of about 5 minutes)" if video_mme
+             else f"video-lens on {dataset}")
+    out: list[str] = [f"# {title}", ""]
     if partial:
         out += ["> **PARTIAL RESULTS.** Not every selected question was answered by every arm "
                 "(the run did not finish, or some selected videos were not prepared); numbers "
@@ -149,7 +158,8 @@ def build_report(*, results: Sequence[RunResult], questions: Mapping[str, Questi
     fetched_missing = sorted(set(split.dev + split.test) - set(prepared))
     reasons = Counter(selection.excluded.values())
     named = sorted(k for k, v in selection.excluded.items()
-                   if v not in ("wrong class", "outside range"))
+                   if v not in ("wrong class", "outside range")
+                   and not v.startswith("not sampled"))
     out += ["## Selection and exclusions", "",
             f"- Videos: {len(split.dev)} dev, {len(split.test)} test (split seed {split.seed}).",
             f"- Selection criteria: {split.criteria}",
@@ -206,7 +216,7 @@ def build_report(*, results: Sequence[RunResult], questions: Mapping[str, Questi
                 f"- Completed {summary.done}, skipped (already done) {summary.skipped}, "
                 f"gave up on {summary.failed}",
                 f"- Time paused for usage limits: {summary.paused_seconds:.0f} s", ""]
-    out += ["## Comparison with published results", "", CAVEAT, ""]
+    out += ["## Comparison with published results", "", CAVEAT if video_mme else CAVEAT_OTHER, ""]
     if published:
         out += _table(["model", "paper", "venue", "year", "split", "setting", "accuracy %",
                        "locator", "source", "retrieved"],
@@ -220,5 +230,8 @@ def build_report(*, results: Sequence[RunResult], questions: Mapping[str, Questi
                    "with the literature is made.")
     out += ["", "## Claims", ""]
     out += [f"- **{c.verdict}**: {c.text}" for c in claims] or ["No claims could be evaluated."]
-    out += ["", "## Limitations", "", *LIMITATIONS, ""]
+    limits = LIMITATIONS if video_mme else tuple(
+        line.replace("Video-MME is public", f"{dataset} is public") for line in LIMITATIONS
+        if "three questions about a video" not in line)
+    out += ["", "## Limitations", "", *limits, ""]
     return "\n".join(out)
