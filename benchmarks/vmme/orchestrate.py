@@ -64,10 +64,16 @@ class _State:
                 self.pause_until = until
 
 
+_WRITE_LOCK = threading.Lock()
+
+
 def _atomic_write(path: Path, payload: dict[str, object]) -> None:
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(payload, indent=1), encoding="utf-8")
-    os.replace(tmp, path)
+    """Write JSON atomically; concurrent callers are serialized and never share a temp file."""
+    with _WRITE_LOCK:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        tmp.write_text(json.dumps(payload, indent=1), encoding="utf-8")
+        os.replace(tmp, path)
 
 
 def run_all(  # noqa: PLR0913  (the clock and sleep hooks make this testable without waiting)

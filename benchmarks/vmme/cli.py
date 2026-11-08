@@ -151,9 +151,12 @@ def cmd_pilot(args: argparse.Namespace, deps: dict[str, Any]) -> int:
     for arm in ARMS:
         rows = [r for r in results if r.arm == arm and r.error is None]
         if rows:
-            _out(f"{arm:15s} runs={len(rows):3d} mean {sum(r.seconds for r in rows) / len(rows):5.0f} s"
-                 f"  tokens {sum(r.input_tokens + r.cache_read_tokens + r.output_tokens for r in rows) // len(rows):>8,}"
-                 f"  tools {sum(r.tool_calls for r in rows) / len(rows):.1f}")
+            seconds = sum(r.seconds for r in rows) / len(rows)
+            tokens = sum(r.input_tokens + r.cache_read_tokens + r.output_tokens
+                         for r in rows) // len(rows)
+            tools = sum(r.tool_calls for r in rows) / len(rows)
+            _out(f"{arm:15s} runs={len(rows):3d} mean {seconds:5.0f} s  tokens {tokens:>8,}  "
+                 f"tools {tools:.1f}")
     util = [r for r in results if r.five_hour_utilization is not None]
     if util:
         last = util[-1]
@@ -171,9 +174,9 @@ def cmd_freeze(args: argparse.Namespace, deps: dict[str, Any]) -> int:
     if dirty:
         raise state.FreezeError("uncommitted changes in the repository: " + ", ".join(dirty[:5]))
     load_split(paths.split)  # raises SplitTampered if the file was edited
-    record = state.make_freeze(head=state.git_head(repo), split_sum=state.split_checksum(paths.split),
-                               model=args.model, claude_version=_claude_version(args.claude),
-                               schedule_seed=args.seed)
+    record = state.make_freeze(
+        head=state.git_head(repo), split_sum=state.split_checksum(paths.split), model=args.model,
+        claude_version=_claude_version(args.claude), schedule_seed=args.seed)
     paths.freeze.write_text(json.dumps(record, indent=1), encoding="utf-8")
     _out(f"frozen at {record['git_commit'][:10]} with model {record['model']}; commit "
          f"{paths.freeze.name} before running")
@@ -254,7 +257,8 @@ def _parser() -> argparse.ArgumentParser:
         p.set_defaults(func=func)
         p.add_argument("--results-dir", default=str(_REPO / "benchmarks/results/stage1"))
         p.add_argument("--work-dir", default=str(_REPO / "benchmarks/work"))
-        p.add_argument("--published", default=str(_REPO / "benchmarks/data/published_videomme.json"))
+        p.add_argument("--published",
+                       default=str(_REPO / "benchmarks/data/published_videomme.json"))
         p.add_argument("--repo", default=str(_REPO))
         p.add_argument("--claude", default="claude")
         p.add_argument("--model", default="claude-sonnet-5-5")
@@ -283,9 +287,10 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Sequence[str] | None = None, *, extractor: Callable[[str], float | None] | None = None,
-         run_fn: Callable[..., RunResult] | None = None, opener: Callable[[str], Any] | None = None
-         ) -> int:
+def main(argv: Sequence[str] | None = None, *,
+         extractor: Callable[[str], float | None] | None = None,
+         run_fn: Callable[..., RunResult] | None = None,
+         opener: Callable[[str], Any] | None = None) -> int:
     """Run a command; returns the process exit code (2 for refusals and expected errors)."""
     args = _parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, stream=sys.stderr,

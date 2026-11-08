@@ -33,6 +33,7 @@ def repo(tmp_path: Path) -> Path:
     git(root, "config", "user.email", "t@example.com")
     git(root, "config", "user.name", "T")
     (root / "code.py").write_text("x = 1\n")
+    (root / ".gitignore").write_text("benchmarks/work/\n")  # as in the real repository
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "init")
     return root
@@ -40,7 +41,8 @@ def repo(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def paths(repo: Path) -> Paths:
-    return Paths(results=repo / "benchmarks" / "results" / "stage1", work=repo / "benchmarks" / "work",
+    bench = repo / "benchmarks"
+    return Paths(results=bench / "results" / "stage1", work=bench / "work",
                  published=repo / "benchmarks" / "data" / "published.json")
 
 
@@ -68,8 +70,8 @@ def write_parquet(path: Path, keys: list[str], classes: dict[str, str] | None = 
     pd.DataFrame(rows).to_parquet(path)
 
 
-def seed_state(paths: Paths, repo: Path, tiny_clip: Path, keys: tuple[str, ...] = ("a1", "a2", "a3", "a4")
-               ) -> None:
+def seed_state(paths: Paths, repo: Path, tiny_clip: Path,
+               keys: tuple[str, ...] = ("a1", "a2", "a3", "a4")) -> None:
     """A valid selection, split and prepared videos for ``keys`` (real ffmpeg, no network)."""
     videos = [meta(k) for k in keys]
     save_selection(paths.selection, videos, {k: 300.0 for k in keys}, {"zz": "wrong class"},
@@ -100,7 +102,8 @@ def test_select_then_split_end_to_end_with_fake_metadata(paths: Paths, repo: Pat
     assert sorted(v.video_key for v in videos) == keys[:10] and rng == (270.0, 330.0)
     assert excluded == {"010": "outside range", "011": "duration unknown", "900": "wrong class"}
     split = json.loads(paths.split.read_text())
-    assert len(split["dev"]) + len(split["test"]) == 10 and not set(split["dev"]) & set(split["test"])
+    assert len(split["dev"]) + len(split["test"]) == 10
+    assert not set(split["dev"]) & set(split["test"])
     assert main(["select", *common(paths, repo), "--metadata", str(parquet)],
                 extractor=lambda url: 300.0) == 2  # the split is frozen: no re-selection
 
@@ -167,7 +170,8 @@ def test_run_refuses_a_dirty_tree_or_a_changed_commit_prompt_split_or_model(
         paths.split.write_text(json.dumps(data))
     elif tamper == "model":
         model = "claude-opus-9"
-    code = main(["run", *common(paths, repo), "--hours", "0.01", "--claude", FAKE, "--model", model])
+    code = main(["run", *common(paths, repo), "--hours", "0.01", "--claude", FAKE,
+                 "--model", model])
     assert code == 2 and not paths.results_jsonl.exists()
     assert capsys.readouterr().err.strip()
 

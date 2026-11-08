@@ -252,3 +252,24 @@ def test_keyboard_interrupt_flushes_and_reports_interrupted(cfg: RunConfig, cloc
     assert summary.stopped_reason == "interrupted"
     assert all(r.question_id for r in store.load())  # file still readable
     assert len(store.load()) < 120
+
+
+def test_parallel_workers_writing_progress_never_crash_or_lose_runs(
+    cfg: RunConfig, clock: FakeTime, tmp_path: Path
+) -> None:
+    crashes: list[BaseException] = []
+    old_hook = threading.excepthook
+    threading.excepthook = lambda args: crashes.append(args.exc_value)  # type: ignore[arg-type]
+    try:
+        store = ResultStore(tmp_path / "r.jsonl")
+
+        def run_fn(spec: RunSpec, c: RunConfig, attempt: int = 1) -> RunResult:
+            return result(spec, attempt)
+
+        summary = go(make_schedule(questions(30), ARMS, 4), cfg, store, clock, run_fn, workers=6,
+                     progress_path=tmp_path / "out" / "progress.json")
+    finally:
+        threading.excepthook = old_hook
+    assert crashes == []
+    assert summary.done == 120 and len(store.completed()) == 120
+    assert json.loads((tmp_path / "out" / "progress.json").read_text())["total"] == 120
