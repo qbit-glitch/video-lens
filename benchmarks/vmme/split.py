@@ -37,7 +37,8 @@ def make_split(selected: Sequence[str], seed: int, dev_fraction: float,
                criteria: Mapping[str, object]) -> Split:
     """Deterministic, disjoint split. Dev gets ``round(n * dev_fraction)`` videos."""
     keys = sorted(set(selected))
-    shuffled = random.Random(seed).sample(keys, len(keys))
+    # A seeded shuffle for reproducibility, not for security.
+    shuffled = random.Random(seed).sample(keys, len(keys))  # noqa: S311
     n_dev = round(len(keys) * dev_fraction)
     if len(keys) >= 2:
         n_dev = min(max(n_dev, 1), len(keys) - 1)
