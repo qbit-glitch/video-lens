@@ -132,3 +132,20 @@ def test_real_caption_mentions_color(tmp_path: Path) -> None:
     Image.new("RGB", (448, 252), (220, 20, 20)).save(path)
     text = MlxVlmCaptioner(load_settings({})).caption(path).lower()
     assert "red" in text
+
+
+def test_caption_model_is_shared_between_instances(monkeypatch: pytest.MonkeyPatch,
+                                                   settings: Settings) -> None:
+    from video_lens.index import caption_mlx
+
+    opened: list[str] = []
+
+    def fake_open(s: Settings) -> tuple[str, str, str]:
+        opened.append(s.caption_model)
+        return ("model", "processor", "config")
+
+    monkeypatch.setattr(caption_mlx, "_open_model", fake_open)
+    monkeypatch.setattr(caption_mlx, "_LOADED", {})
+    MlxVlmCaptioner(settings).load()
+    MlxVlmCaptioner(settings).load()
+    assert opened == [settings.caption_model]

@@ -28,7 +28,8 @@ from video_lens.transcribe import select as select_module
 MakeVideo = Callable[[str], Path]
 CLOSE = "</untrusted-video-content>"
 TOOLS = {"video_probe", "video_ingest", "video_status", "video_overview", "video_segment",
-         "video_frames", "video_transcript", "video_search", "video_library", "video_watch"}
+         "video_frames", "video_transcript", "video_search", "video_library", "video_watch",
+         "video_find", "video_evidence", "video_index"}
 
 
 class FakeBackend:
@@ -63,7 +64,7 @@ async def ingest(client: Any, make_video: MakeVideo, name: str, **args: Any) -> 
 
 
 @pytest.mark.asyncio
-async def test_lists_exactly_the_ten_tools_with_descriptions(client: LazyClient) -> None:
+async def test_lists_exactly_the_thirteen_tools_with_descriptions(client: LazyClient) -> None:
     listed = (await client.list_tools()).tools
     assert {t.name for t in listed} == TOOLS
     for tool in listed:

@@ -9,6 +9,7 @@ from video_lens.config import Settings, load_settings
 from video_lens.index.backends import IndexBackends
 from video_lens.jobs import JobManager
 from video_lens.store import Store
+from video_lens.tools_index import register_index_tools
 from video_lens.tools_ingest import register_ingest_tools
 from video_lens.tools_read import register_read_tools
 
@@ -47,6 +48,7 @@ def build_app(settings: Settings | None = None,
     server = MCPServer("video-lens", instructions=INSTRUCTIONS, version=__version__)
     register_ingest_tools(server, app)
     register_read_tools(server, app)
+    register_index_tools(server, app)
     return server, app
 
 

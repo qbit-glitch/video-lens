@@ -5,11 +5,13 @@ from collections.abc import Mapping, Sequence
 
 from video_lens.index.layers import IndexFiles
 from video_lens.index.models import TextUnit
-from video_lens.index.text_rank import speech_units
+from video_lens.index.text_rank import rank_units, speech_units
 from video_lens.models import VideoRecord
 from video_lens.security import untrusted_block
+from video_lens.timeline import fmt_time
 
-__all__ = ["KINDS", "load_units", "render_snippets", "snippets", "tier_widths"]
+__all__ = ["KINDS", "load_units", "render_snippets", "screen_search", "snippets",
+           "tier_widths"]
 
 KINDS = ("speech", "ocr", "caption")
 _LABEL = {"speech": "transcript", "ocr": "ocr", "caption": "caption"}
@@ -58,3 +60,23 @@ def render_snippets(snips: Sequence[tuple[str, str]]) -> str:
         if texts:
             blocks.append(untrusted_block(_LABEL[kind], "\n".join(texts)))
     return "\n".join(blocks)
+
+
+def screen_search(units: Mapping[str, Sequence[TextUnit]], query: str, scope: str,
+                  max_results: int, indexed: bool) -> str:
+    """``video_search`` for ``scope`` ``screen`` (OCR + captions) or ``all`` (plus speech)."""
+    kinds = ("ocr", "caption") if scope == "screen" else KINDS
+    pool = [u for kind in kinds for u in units.get(kind, ())]
+    if scope == "screen" and not indexed:
+        return ("On-screen text and captions are not indexed for this video yet "
+                "(call video_index with layers='text' or 'full' to build them).")
+    hits = rank_units(pool, query, max_results)
+    if not hits:
+        where = "on-screen text and captions" if scope == "screen" else "any indexed text"
+        return f"No matches for {query!r} in {where}."
+    blocks = []
+    for kind in KINDS:
+        lines = [f"[{fmt_time(u.t)}] {_short(u.text, 240)}" for u, _ in hits if u.kind == kind]
+        if lines:
+            blocks.append(untrusted_block(_LABEL[kind], "\n".join(lines)))
+    return f"{len(hits)} match(es):\n" + "\n".join(blocks)

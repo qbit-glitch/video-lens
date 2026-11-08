@@ -98,3 +98,21 @@ def test_real_siglip_ranks_colors() -> None:
     assert sims.argmax(axis=1).tolist() == [0, 1, 2]
     assert np.allclose(np.linalg.norm(emb.embed_images(frames), axis=1), 1.0, atol=1e-3)
 
+
+
+def test_sessions_are_shared_between_instances(monkeypatch: pytest.MonkeyPatch,
+                                               settings: Settings) -> None:
+    from video_lens.index import embed_siglip
+
+    opened: list[str] = []
+
+    def fake_open(s: Settings) -> tuple[str, str, str]:
+        opened.append(s.index_model)
+        return ("vision", "text", "tokenizer")
+
+    monkeypatch.setattr(embed_siglip, "_open_sessions", fake_open)
+    monkeypatch.setattr(embed_siglip, "_LOADED", {})
+    first, second = OnnxSiglip(settings), OnnxSiglip(settings)
+    first.load()
+    second.load()
+    assert opened == [settings.index_model]

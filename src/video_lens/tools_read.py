@@ -16,6 +16,8 @@ from pydantic import Field
 from video_lens.app import AppContext, check_range, guarded, load_video, source_path, summary_text
 from video_lens.errors import ExtractionFailed, InvalidArgument, NoVideoStream
 from video_lens.frames import cap_evenly, extract_frame
+from video_lens.index.evidence import load_units, screen_search
+from video_lens.index.layers import IndexFiles
 from video_lens.models import Frame, Segment, VideoRecord, Window
 from video_lens.render import contact_sheets, encode_jpeg, frame_blocks
 from video_lens.security import safe_lang, untrusted_block
@@ -36,6 +38,7 @@ _SEGMENT_TEXT_CHARS = 20_000  # transcript text per video_segment result
 _ON_DEMAND_TARGET = 4  # a window with fewer recorded frames than this gets extra ones
 _MIN_FRAME_GAP = 0.4  # on-demand frames closer than this to a recorded frame are skipped
 _Format = Literal["text", "srt", "json"]
+_Scope = Literal["speech", "screen", "all"]
 
 
 def _window(rec: VideoRecord, start: float | None, end: float | None) -> tuple[float, float]:
@@ -342,16 +345,28 @@ def register_read_tools(server: MCPServer, app: AppContext) -> None:
         video_id: Annotated[str, Field(description="A video_id from video_ingest.")],
         query: Annotated[str, Field(description="Words to find in the transcript.")],
         max_results: Annotated[int, Field(description="Most matches to return (1-50).")] = 10,
+        scope: Annotated[_Scope, Field(
+            description="speech (default): the transcript. screen: on-screen text and captions "
+                        "from the index. all: all three.")] = "speech",
     ) -> str:
-        """Find where something is said: transcript matches with timestamps and context.
+        """Find where something is said or shown: matches with timestamps.
 
-        Matching ignores case and accents, needs every query word, and tolerates small typos.
-        Pass a returned time to video_segment to see what was on screen then.
+        With the default scope this searches the transcript: matching ignores case and
+        accents, needs every query word, and tolerates small typos. scope='screen' or 'all'
+        also searches on-screen text and captions once video_index has built them. Pass a
+        returned time to video_segment to see what was on screen then.
         """
         check_range("max_results", max_results, 1, 50)
         if not query.strip():
             raise InvalidArgument("query is empty", hint="Pass the words to look for.")
+        if scope not in ("speech", "screen", "all"):
+            raise InvalidArgument(f"unknown scope: {scope!r}", hint="Use speech, screen, or all.")
         rec = load_video(app, video_id)
+        if scope != "speech":
+            files = IndexFiles(app.store.video_dir(video_id) / "index")
+            units = load_units(rec, files)
+            return screen_search(units, query, scope, max_results,
+                                 indexed=bool(units["ocr"] or units["caption"]))
         note = _speech_note(rec)
         if note:
             return note

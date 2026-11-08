@@ -20,8 +20,8 @@ from video_lens.security import safe_lang, untrusted_block
 from video_lens.store import Store
 from video_lens.timeline import fmt_time
 
-__all__ = ["AppContext", "check_range", "dir_megabytes", "guarded", "job_text", "load_video",
-           "source_path", "summary_text"]
+__all__ = ["AppContext", "check_range", "dir_megabytes", "guarded", "job_result", "job_text",
+           "load_video", "source_path", "summary_text"]
 
 
 @dataclass(frozen=True)
@@ -127,6 +127,20 @@ def job_text(job: Job) -> str:
     percent = round(job.progress * 100)
     return (f"job_id: {job.id}\nstate: {job.state}\nstage: {job.stage} ({percent}%)\n"
             f'Still working. Call video_status(job_id="{job.id}") to check progress.')
+
+
+def job_result(job: Job) -> str:
+    """Text for a job: the video summary or index status when done, the coded error when it
+    failed (raised), or its progress while it still runs."""
+    if job.state == "done" and isinstance(job.result, VideoRecord):
+        return summary_text(job.result)
+    if job.state == "done" and isinstance(job.result, str):
+        return job.result
+    if job.state == "failed" and job.error is not None:
+        raise VideoLensError(job.error["message"], hint=job.error["hint"], code=job.error["code"])
+    if job.state == "cancelled":
+        return f"job_id: {job.id}\nstate: cancelled"
+    return job_text(job)
 
 
 def clean_args(args: dict[str, Any]) -> dict[str, Any]:

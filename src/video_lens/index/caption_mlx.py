@@ -33,6 +33,19 @@ def fetch_caption_model(settings: Settings) -> str:
     return snapshot_download(settings.caption_model)
 
 
+_LOADED: dict[str, tuple[Any, Any, Any]] = {}  # model id -> (model, processor, config)
+_LOAD_LOCK = threading.Lock()
+_GENERATE_LOCK = threading.Lock()  # MLX generation is not thread-safe
+
+
+def _open_model(settings: Settings) -> tuple[Any, Any, Any]:
+    mlx_vlm = importlib.import_module("mlx_vlm")  # optional dependency, so loaded by name
+    utils = importlib.import_module("mlx_vlm.utils")
+    path = fetch_caption_model(settings)
+    model, processor = mlx_vlm.load(path)
+    return model, processor, utils.load_config(path)
+
+
 def _cached(settings: Settings) -> bool:
     try:
         snapshot_download(settings.caption_model, local_files_only=True)
@@ -49,7 +62,6 @@ class MlxVlmCaptioner:
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
-        self._lock = threading.Lock()  # MLX generation is not thread-safe
         self._model: Any = None
         self._processor: Any = None
         self._config: Any = None
@@ -62,21 +74,19 @@ class MlxVlmCaptioner:
             return False
         return _cached(self._settings)
 
-    def _load(self) -> None:
-        if self._model is not None:
-            return
-        mlx_vlm = importlib.import_module("mlx_vlm")  # optional dependency, so loaded by name
-        utils = importlib.import_module("mlx_vlm.utils")
-        path = fetch_caption_model(self._settings)
-        self._model, self._processor = mlx_vlm.load(path)
-        self._config = utils.load_config(path)
+    def load(self) -> None:
+        """Load the model (once per process and model, shared by all instances)."""
+        with _LOAD_LOCK:
+            if self._settings.caption_model not in _LOADED:
+                _LOADED[self._settings.caption_model] = _open_model(self._settings)
+            self._model, self._processor, self._config = _LOADED[self._settings.caption_model]
 
     def caption(self, image: Path) -> str:
         """A short description of ``image``, ending with a ``Text:`` line for on-screen text."""
         mlx_vlm = importlib.import_module("mlx_vlm")
         prompt_utils = importlib.import_module("mlx_vlm.prompt_utils")
-        with self._lock, tempfile.TemporaryDirectory(prefix="video-lens-cap-") as tmp:
-            self._load()
+        with _GENERATE_LOCK, tempfile.TemporaryDirectory(prefix="video-lens-cap-") as tmp:
+            self.load()
             with Image.open(image) as src:
                 small = src.convert("RGB")
             if small.width > _MAX_WIDTH:

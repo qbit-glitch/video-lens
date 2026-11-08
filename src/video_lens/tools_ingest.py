@@ -13,11 +13,9 @@ from video_lens.app import (
     check_range,
     dir_megabytes,
     guarded,
-    job_text,
-    summary_text,
+    job_result,
 )
-from video_lens.errors import InvalidArgument, VideoLensError
-from video_lens.jobs import Job
+from video_lens.errors import InvalidArgument
 from video_lens.models import IngestOptions, VideoRecord, Window
 from video_lens.pipeline import ingest, ingest_key, quick_probe
 from video_lens.profile import PROFILES
@@ -63,16 +61,6 @@ def _validated_options(window_start: float | None, window_end: float | None, pro
                          max_frames=max_frames, transcribe=transcribe,
                          langs=tuple(langs or ()), effort=effort,
                          cookies_from_browser=cookies_from_browser)
-
-
-def _job_result(job: Job) -> str:
-    if job.state == "done" and isinstance(job.result, VideoRecord):
-        return summary_text(job.result)
-    if job.state == "failed" and job.error is not None:
-        raise VideoLensError(job.error["message"], hint=job.error["hint"], code=job.error["code"])
-    if job.state == "cancelled":
-        return f"job_id: {job.id}\nstate: cancelled"
-    return job_text(job)
 
 
 def register_ingest_tools(server: MCPServer, app: AppContext) -> None:
@@ -128,7 +116,7 @@ def register_ingest_tools(server: MCPServer, app: AppContext) -> None:
         key = ingest_key(source, opts)
         job = app.jobs.submit(key, lambda progress: ingest(source, opts, app.settings, app.store,
                                                            progress))
-        return _job_result(app.jobs.wait(job.id, wait))
+        return job_result(app.jobs.wait(job.id, wait))
 
     @server.tool(annotations=ToolAnnotations(title="Watch a video", read_only_hint=False,
                                              destructive_hint=False, idempotent_hint=True,
@@ -154,7 +142,7 @@ def register_ingest_tools(server: MCPServer, app: AppContext) -> None:
         job = app.jobs.submit(key, lambda progress: ingest(source, opts, app.settings, app.store,
                                                            progress))
         done = app.jobs.wait(job.id, wait)
-        text = _job_result(done)
+        text = job_result(done)
         if done.state == "done" and isinstance(done.result, VideoRecord):
             return overview_content(app, done.result.video_id, max_sheets)
         return [text]
@@ -170,7 +158,7 @@ def register_ingest_tools(server: MCPServer, app: AppContext) -> None:
         Returns the video summary when done (including its video_id), the progress while it
         runs, or the coded error if it failed.
         """
-        return _job_result(app.jobs.get(job_id))
+        return job_result(app.jobs.get(job_id))
 
     @server.tool(annotations=ToolAnnotations(title="Manage cached videos", read_only_hint=False,
                                              destructive_hint=True, idempotent_hint=True,
