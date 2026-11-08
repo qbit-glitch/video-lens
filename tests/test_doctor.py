@@ -94,3 +94,15 @@ def test_doctor_flag_exits_nonzero_when_a_required_check_fails(
         main(["--doctor"])
     assert exit_info.value.code == 1
     assert "brew install ffmpeg" in capsys.readouterr().out
+
+
+def test_doctor_reports_index_checks_as_optional(settings: Settings,
+                                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("video_lens.doctor.models_cached", lambda _s: False)
+    checks = by_name(run_doctor(settings))
+    for name in ("index-embedder", "index-ocr", "index-captions"):
+        assert name in checks and checks[name].required is False, name
+    assert checks["index-embedder"].ok is False
+    assert checks["index-embedder"].fix and "--fetch-models" in checks["index-embedder"].fix
+    report = format_report(list(checks.values()))
+    assert "index-embedder (optional)" in report

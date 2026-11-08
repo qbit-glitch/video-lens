@@ -16,6 +16,9 @@ from pathlib import Path
 
 from video_lens.config import Settings
 from video_lens.errors import VideoLensError
+from video_lens.index.caption_base import available_captioner
+from video_lens.index.embed_siglip import models_cached
+from video_lens.index.ocr_base import available_ocr
 from video_lens.proc import find_tool, run_cmd
 
 __all__ = ["Check", "format_report", "run_doctor", "ytdlp_age_days"]
@@ -119,6 +122,27 @@ def _model(settings: Settings) -> Check:
                  required=False)
 
 
+def _index(settings: Settings) -> list[Check]:
+    cached = models_cached(settings)
+    ocr = available_ocr()
+    captioner = available_captioner(settings)
+    return [
+        Check("index-embedder", cached,
+              f"{settings.index_model} is downloaded" if cached
+              else f"{settings.index_model} is not downloaded (about 0.8 GB, once)",
+              None if cached else "video-lens-mcp --fetch-models", required=False),
+        Check("index-ocr", ocr is not None,
+              f"{ocr.name}" if ocr else "no engine (optional: search on-screen text)",
+              None if ocr else "macOS: uv sync --extra ocr", required=False),
+        Check("index-captions", captioner is not None,
+              f"{captioner.name} ({settings.caption_model})" if captioner
+              else "no captioning model ready (optional: frame captions, Apple Silicon)",
+              None if captioner else
+              "uv sync --extra captions, then video-lens-mcp --fetch-captions",
+              required=False),
+    ]
+
+
 def _cache(settings: Settings) -> list[Check]:
     try:
         settings.cache_dir.mkdir(parents=True, exist_ok=True)
@@ -142,7 +166,7 @@ def _cache(settings: Settings) -> list[Check]:
 def run_doctor(settings: Settings) -> list[Check]:
     """Run every check. Required failures mean the server cannot work; others are advice."""
     return [_python(), _tool("ffmpeg"), _tool("ffprobe"), *_ytdlp(), *_speech(), _model(settings),
-            *_cache(settings)]
+            *_index(settings), *_cache(settings)]
 
 
 def format_report(checks: Sequence[Check]) -> str:

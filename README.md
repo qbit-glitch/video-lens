@@ -16,6 +16,9 @@ You need [`uv`](https://docs.astral.sh/uv/) and `ffmpeg` (macOS: `brew install f
 cd video-lens
 uv sync                          # Python 3.12 is fetched by uv; your system Python is not used
 uv sync --extra mlx              # optional, Apple Silicon: much faster speech recognition
+uv sync --extra ocr              # optional, macOS: search on-screen text
+uv sync --extra captions         # optional, Apple Silicon: frame captions (see Searching a video)
+uv run video-lens-mcp --fetch-models   # downloads the image-search model (about 0.8 GB, once)
 uv run video-lens-mcp --doctor   # checks ffmpeg, yt-dlp, speech models, cache, disk
 ```
 
@@ -58,13 +61,40 @@ Claude works from the whole video toward the part that matters:
 | `video_segment(video_id, start, end)` | One stretch of the video: frames interleaved with what was said. |
 | `video_frames(video_id, timestamps, crop)` | Exact frames at any time, optionally cropped and enlarged to read small text. |
 | `video_transcript(video_id, ...)` | The words as text, SRT or JSON, for a window, cut with a "continue from" hint. |
-| `video_search(video_id, query)` | Where something is said, with timestamps and context. |
+| `video_search(video_id, query, scope)` | Where something is said (default), or shown: `scope="screen"` searches on-screen text and captions, `"all"` searches all three. |
+| `video_find(video_id, query, options?)` | Moments that *look like* a description, found by a local image-text model, returned as real frames with the speech and text around them. |
+| `video_evidence(video_id, question, options?, budget?)` | One call that gathers the evidence for a question: fuses speech, on-screen text, captions and visual similarity, then returns the best moments with frames (fewer for speech questions, in time order for order/counting questions). |
+| `video_index(video_id, layers)` | Builds the search index ahead of time (`embed`, `text`, or `full`); the search tools build what they need on first use. |
 | `video_library(action)` | List, delete, or clear the cache. |
 
 A typical exchange:
 
 > **You:** What does the speaker recommend at the end of this talk? https://youtu.be/…
 > **Claude:** *(video_probe, video_ingest, video_overview, then video_segment on the last two minutes)*
+
+## Searching a video (visual search, on-screen text, captions)
+
+`video_find` and `video_evidence` answer "where in this video is X?" without reading the
+whole video. They use a per-video **index** with three layers, built on demand and cached
+next to the video:
+
+| Layer | What it holds | How it is made | Needs |
+|---|---|---|---|
+| `embed` | a vector per frame (a dense pass, one frame every 0.5 s up to 1800 frames, plus the recorded frames) | SigLIP base through `onnxruntime` on the CPU, about 20 ms per frame | installed by default; the model (about 0.8 GB) downloads once |
+| `ocr` | on-screen text of the recorded frames | Apple Vision | macOS, `uv sync --extra ocr` |
+| `captions` | a short description (plus visible text) per keyframe, at most 96 | a small vision-language model through `mlx-vlm` | Apple Silicon, `uv sync --extra captions`, then `video-lens-mcp --fetch-captions` (about 2 GB). Off by default: set `VIDEO_LENS_CAPTIONS=auto` or call `video_index(layers="full")`. |
+
+Everything runs on your machine; the only network use is the one-time model download.
+Pre-download so that offline runs work: `uv run video-lens-mcp --fetch-models`.
+
+Text from the index (speech, on-screen text, captions) is used to decide where to look; the
+tools return real frames, and Claude is told to answer from the frames. A missing layer is not
+an error: results come from the layers that exist, with a note.
+
+What is and is not claimed: the question router in `video_evidence` is a fixed keyword
+heuristic, not a model. Ranking quality depends on SigLIP, which handles scenes and objects
+better than fine detail or small text (use `video_frames` with a crop for that). Whether the
+index improves answers on long videos has not been measured yet.
 
 ## What it does with different kinds of video
 
@@ -118,6 +148,11 @@ All optional, set as environment variables on the server process.
 | `VIDEO_LENS_WORKERS` | `2` | parallel ingest jobs |
 | `VIDEO_LENS_ALLOWED_ROOTS` | *(any)* | colon-separated folders local files must live under |
 | `VIDEO_LENS_ALLOW_PRIVATE_HOSTS` | `0` | set `1` to allow URLs on localhost/private networks |
+| `VIDEO_LENS_INDEX_MODEL` | `Xenova/siglip-base-patch16-224` | Hub repo of the ONNX image-text model for `video_find` |
+| `VIDEO_LENS_INDEX_MAX_FRAMES` | `1800` | most frames embedded per video (longer videos are sampled more sparsely) |
+| `VIDEO_LENS_CAPTIONS` | `off` | `auto` builds captions whenever an index is built (slow: minutes per video) |
+| `VIDEO_LENS_CAPTION_MODEL` | `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` | the captioning model |
+| `VIDEO_LENS_CAPTION_MAX_FRAMES` | `96` | most keyframes captioned per video |
 
 ## Security
 

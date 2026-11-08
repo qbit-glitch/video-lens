@@ -12,7 +12,7 @@ from huggingface_hub import hf_hub_download
 from video_lens.config import Settings
 from video_lens.index.embed_base import INPUT_SIZE, register_embedder
 
-__all__ = ["OnnxSiglip", "fetch_models", "preprocess", "tokenize"]
+__all__ = ["OnnxSiglip", "fetch_models", "models_cached", "preprocess", "tokenize"]
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +33,11 @@ def _cached(settings: Settings) -> list[str] | None:
                 for name in _FILES]
     except (OSError, ValueError):  # LocalEntryNotFoundError is an OSError
         return None
+
+
+def models_cached(settings: Settings) -> bool:
+    """True when the model files are already on disk (no network is used to find out)."""
+    return _cached(settings) is not None
 
 
 def preprocess(frames: np.ndarray) -> np.ndarray:
