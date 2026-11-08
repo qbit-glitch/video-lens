@@ -87,3 +87,24 @@ class FakeOcr:
         if image.name in self.fail_on:
             raise RuntimeError("ocr exploded")
         return self.by_name.get(image.name, "")
+
+
+class FakeCaptioner:
+    """Captioner double: a preset caption per file name; can fail on chosen files."""
+
+    name = "fake-cap"
+
+    def __init__(self, by_name: dict[str, str] | None = None,
+                 fail_on: set[str] | None = None) -> None:
+        self.by_name = by_name or {}
+        self.fail_on = fail_on or set()
+        self.calls: list[str] = []
+
+    def available(self) -> bool:
+        return True
+
+    def caption(self, image: Path) -> str:
+        self.calls.append(image.name)
+        if image.name in self.fail_on:
+            raise RuntimeError("caption exploded")
+        return self.by_name.get(image.name, f"scene {image.stem}")

@@ -10,6 +10,7 @@ import numpy as np
 
 from video_lens.app import AppContext, load_video, source_path
 from video_lens.errors import ExtractionFailed, InvalidArgument, NoVideoStream
+from video_lens.index.caption_layer import build_caption_layer
 from video_lens.index.layers import IndexFiles
 from video_lens.index.models import EmbedLayer
 from video_lens.index.ocr_layer import build_ocr_layer
@@ -105,6 +106,9 @@ def ensure_layers(app: AppContext, video_id: str, layers: Sequence[str],
                 build_embed_layer(app, rec, progress)
         if "ocr" in layers and files.load_text("ocr") is None:
             _build_ocr(app, rec, files, progress, warnings)
+        explicit = "captions" in layers
+        if (explicit or app.settings.captions_auto) and files.load_text("captions") is None:
+            _build_captions(app, rec, files, progress, warnings, explicit)
         progress.stage("done", 1.0)
         logger.info("index layers %s ready for %s in %.1fs", list(layers), video_id,
                     time.monotonic() - started)
@@ -128,3 +132,17 @@ def submit_index(app: AppContext, video_id: str, layers: Sequence[str]) -> Job:
     wanted = list(layers)
     key = f"index:{video_id}:{'+'.join(wanted)}"
     return app.jobs.submit(key, lambda progress: ensure_layers(app, video_id, wanted, progress))
+
+
+def _build_captions(app: AppContext, rec: VideoRecord, files: IndexFiles,
+                    progress: ProgressReporter, warnings: list[str], explicit: bool) -> None:
+    captioner = app.index.resolve_captioner(app.settings)
+    if captioner is None:
+        if explicit:
+            warnings.append("note: no captioning model is available, so captions were not built "
+                            "(macOS: uv sync --extra captions, then video-lens-mcp --fetch-models)")
+    elif not rec.frames:
+        if explicit:
+            warnings.append("note: this video has no frames to caption")
+    else:
+        files.save_text("captions", build_caption_layer(app, rec, captioner, progress))
