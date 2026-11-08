@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
-from video_lens.errors import NotFound
+from video_lens.errors import InvalidArgument, NotFound
 from video_lens.models import SCHEMA_VERSION, VideoRecord
 from video_lens.security import Source
 
@@ -29,6 +29,7 @@ __all__ = ["Store", "canonical_url", "video_id_for"]
 logger = logging.getLogger(__name__)
 
 _ID_RE = re.compile(r"^[0-9a-f]{12}$")
+_LOCK_NAME_RE = re.compile(r"^[a-z]{1,16}$")
 _TRACKING = {"fbclid", "gclid", "igshid", "si", "feature", "pp", "ab_channel", "mc_cid",
              "mc_eid", "ref", "ref_src", "spm"}
 _EDGE_BYTES = 1024 * 1024
@@ -94,9 +95,16 @@ class Store:
         return path
 
     @contextmanager
-    def lock(self, video_id: str) -> Iterator[None]:
-        """Exclusive cross-thread, cross-process lock for one video id."""
-        lock_path = self.root / f"{self._check(video_id)}.lock"
+    def lock(self, video_id: str, name: str = "") -> Iterator[None]:
+        """Exclusive cross-thread, cross-process lock for one video id.
+
+        ``name`` selects an independent lock (``"index"`` for index builds), so a long index
+        build never blocks an ingest of the same video or the reads that follow it.
+        """
+        if name and not _LOCK_NAME_RE.match(name):
+            raise InvalidArgument(f"bad lock name: {name!r}", hint="Use 1-16 lowercase letters.")
+        suffix = f".{name}" if name else ""
+        lock_path = self.root / f"{self._check(video_id)}{suffix}.lock"
         with lock_path.open("a+") as fh:
             fcntl.flock(fh, fcntl.LOCK_EX)
             try:
@@ -171,7 +179,8 @@ class Store:
         directory = self.root / self._check(video_id)
         existed = directory.exists()
         shutil.rmtree(directory, ignore_errors=True)
-        (self.root / f"{video_id}.lock").unlink(missing_ok=True)
+        for lock in (self.root / f"{video_id}.lock", *self.root.glob(f"{video_id}.*.lock")):
+            lock.unlink(missing_ok=True)
         return existed
 
     def _last_used(self, directory: Path) -> float:

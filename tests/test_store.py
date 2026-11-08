@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from factories import make_record
-from video_lens.errors import NotFound
+from video_lens.errors import InvalidArgument, NotFound
 from video_lens.models import SCHEMA_VERSION
 from video_lens.security import Source
 from video_lens.store import Store, video_id_for
@@ -153,3 +153,31 @@ def test_evict_is_a_noop_under_budget_and_clears_stale_dirs(store: Store) -> Non
     assert store.evict(max_bytes=10**9) == []
     assert not (store.root / "abc123abc123.stale-1").exists()
     assert len(store.list_records()) == 1
+
+
+def test_named_lock_is_independent_of_default_lock(tmp_path: Path) -> None:
+    store = Store(tmp_path)
+    got = threading.Event()
+    with store.lock("abc123abc123"):
+        def other() -> None:
+            with store.lock("abc123abc123", "index"):
+                got.set()
+
+        t = threading.Thread(target=other)
+        t.start()
+        assert got.wait(2.0)
+        t.join()
+
+
+def test_named_lock_rejects_bad_name(tmp_path: Path) -> None:
+    with pytest.raises(InvalidArgument), Store(tmp_path).lock("abc123abc123", "../x"):
+        pass
+
+
+def test_delete_removes_named_locks(tmp_path: Path) -> None:
+    store = Store(tmp_path)
+    with store.lock("abc123abc123", "index"):
+        pass
+    assert (tmp_path / "abc123abc123.index.lock").exists()
+    store.delete("abc123abc123")
+    assert not list(tmp_path.glob("abc123abc123*.lock"))
