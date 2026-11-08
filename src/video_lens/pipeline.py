@@ -250,6 +250,7 @@ def _build(source: Source, video_id: str, fingerprint: str, opts: IngestOptions,
         frames=frames, transcript=transcript, warnings=tuple(warnings), created_at=time.time(),
         schema=SCHEMA_VERSION,
     )
+    store.save_window(video_id, win)
     store.save_record(record)
     return record
 

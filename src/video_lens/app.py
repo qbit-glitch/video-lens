@@ -4,7 +4,7 @@ from __future__ import annotations
 import functools
 import os
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +13,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from video_lens.config import Settings
 from video_lens.download_errors import REMOTE_TEXT_CODES
 from video_lens.errors import InvalidArgument, NotFound, VideoLensError
+from video_lens.index.backends import IndexBackends
 from video_lens.jobs import Job, JobManager
 from video_lens.models import VideoRecord
 from video_lens.security import safe_lang, untrusted_block
@@ -25,11 +26,12 @@ __all__ = ["AppContext", "check_range", "dir_megabytes", "guarded", "job_text", 
 
 @dataclass(frozen=True)
 class AppContext:
-    """What every tool needs: settings, the cache, and the job runner."""
+    """What every tool needs: settings, the cache, the job runner, and the index backends."""
 
     settings: Settings
     store: Store
     jobs: JobManager
+    index: IndexBackends = field(default_factory=IndexBackends)
 
 
 def _error_text(exc: VideoLensError) -> str:

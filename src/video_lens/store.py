@@ -128,6 +128,22 @@ class Store:
             raise
         self.touch(rec.video_id)
 
+    def save_window(self, video_id: str, window: tuple[float, float]) -> None:
+        """Remember which part of the source an ingest covered (``window.json``, atomic)."""
+        directory = self.video_dir(video_id)
+        tmp = directory / f"window.json.tmp-{os.getpid()}-{threading.get_ident()}"
+        tmp.write_text(json.dumps({"start": window[0], "end": window[1]}), encoding="utf-8")
+        os.replace(tmp, directory / "window.json")
+
+    def load_window(self, video_id: str) -> tuple[float, float] | None:
+        """The ingested ``(start, end)`` in source seconds, or ``None`` if never recorded."""
+        path = self.root / self._check(video_id) / "window.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            return (float(data["start"]), float(data["end"]))
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+
     def _quarantine(self, video_id: str) -> None:
         src = self.root / video_id
         dst = self.root / f"{video_id}.stale-{time.time_ns()}"

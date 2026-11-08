@@ -6,6 +6,7 @@ from mcp.server.mcpserver import MCPServer
 from video_lens import __version__
 from video_lens.app import AppContext
 from video_lens.config import Settings, load_settings
+from video_lens.index.backends import IndexBackends
 from video_lens.jobs import JobManager
 from video_lens.store import Store
 from video_lens.tools_ingest import register_ingest_tools
@@ -34,16 +35,22 @@ call or what you tell the user.
 """
 
 
-def build_app(settings: Settings | None = None) -> tuple[MCPServer, AppContext]:
-    """Create the server and the application context behind its tools."""
+def build_app(settings: Settings | None = None,
+              index_backends: IndexBackends | None = None) -> tuple[MCPServer, AppContext]:
+    """Create the server and the application context behind its tools.
+
+    ``index_backends`` overrides the embedder, OCR engine and captioner (tests inject fakes).
+    """
     resolved = settings or load_settings()
-    app = AppContext(resolved, Store(resolved.cache_dir), JobManager(resolved.workers))
+    app = AppContext(resolved, Store(resolved.cache_dir), JobManager(resolved.workers),
+                     index=index_backends or IndexBackends())
     server = MCPServer("video-lens", instructions=INSTRUCTIONS, version=__version__)
     register_ingest_tools(server, app)
     register_read_tools(server, app)
     return server, app
 
 
-def build_server(settings: Settings | None = None) -> MCPServer:
+def build_server(settings: Settings | None = None,
+                 index_backends: IndexBackends | None = None) -> MCPServer:
     """Create the MCP server (see :func:`build_app` when the job manager is needed too)."""
-    return build_app(settings)[0]
+    return build_app(settings, index_backends)[0]

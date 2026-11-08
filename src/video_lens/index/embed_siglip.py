@@ -60,10 +60,10 @@ def _unit(rows: np.ndarray) -> np.ndarray:
 class OnnxSiglip:
     """SigLIP base (224 px) with vision and text towers as separate ONNX sessions."""
 
-    name = "onnx-siglip"
     dim = 768
 
     def __init__(self, settings: Settings) -> None:
+        self.name = f"onnx-siglip:{settings.index_model}"  # vectors are only comparable per model
         self._settings = settings
         self._lock = threading.Lock()
         self._vision: Any = None
