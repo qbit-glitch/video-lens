@@ -6,6 +6,7 @@ import csv
 import json
 import logging
 import random
+import signal
 import subprocess  # noqa: S404
 import sys
 from collections.abc import Callable, Sequence
@@ -40,6 +41,23 @@ logger = logging.getLogger(__name__)
 _EXPECTED_ERRORS = (state.FreezeError, SplitFrozen, SplitTampered, DataError, UnsourcedResult,
                     FileNotFoundError)
 _REPO = Path(__file__).resolve().parents[2]
+
+
+def install_stop_handlers() -> dict[int, Any]:
+    """Make SIGINT and SIGTERM raise ``KeyboardInterrupt`` in the main thread.
+
+    Background jobs ignore SIGINT by default and a plain ``kill`` sends SIGTERM; both must reach
+    the orchestrator's interrupt path, which kills the running claude processes and flushes.
+    Returns the previous handlers so callers can restore them.
+    """
+    def stop(_signum: int, _frame: Any) -> None:
+        raise KeyboardInterrupt
+
+    previous: dict[int, Any] = {sig: signal.getsignal(sig)
+                                for sig in (signal.SIGINT, signal.SIGTERM)}
+    for sig in previous:
+        signal.signal(sig, stop)
+    return previous
 
 
 def _err(message: str) -> None:
@@ -332,6 +350,8 @@ def main(argv: Sequence[str] | None = None, *,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     deps = {k: v for k, v in (("extractor", extractor), ("run_fn", run_fn), ("opener", opener))
             if v is not None}
+    if args.command in ("run", "pilot"):
+        install_stop_handlers()
     try:
         code: int = args.func(args, deps)
     except _EXPECTED_ERRORS as exc:

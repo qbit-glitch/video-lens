@@ -313,3 +313,23 @@ def test_select_can_cap_the_number_of_videos_with_a_recorded_seeded_sample(
           "--min-videos", "5", "--max-videos", "6", "--seed", "3"], extractor=lambda url: 300.0)
     resampled = {v.video_key for v in load_selection(other.selection)[0]}
     assert resampled == {v.video_key for v in videos}
+
+
+@pytest.mark.parametrize("sig", ["SIGTERM", "SIGINT"])
+def test_stop_signals_become_a_clean_keyboard_interrupt(sig: str) -> None:
+    """kill (SIGTERM) and Ctrl+C (SIGINT, ignored by default in background jobs) must both reach
+    the orchestrator's interrupt path, which terminates the running claude processes."""
+    import os
+    import signal
+    import time
+
+    from benchmarks.vmme.cli import install_stop_handlers
+
+    previous = install_stop_handlers()
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            os.kill(os.getpid(), getattr(signal, sig))
+            time.sleep(1.0)
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
