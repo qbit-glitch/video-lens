@@ -21,7 +21,7 @@ from video_lens.render import contact_sheets, encode_jpeg, frame_blocks
 from video_lens.security import safe_lang, untrusted_block
 from video_lens.timeline import fmt_time, outline, search
 
-__all__ = ["register_read_tools"]
+__all__ = ["overview_content", "register_read_tools"]
 
 logger = logging.getLogger(__name__)
 
@@ -176,6 +176,23 @@ def _fit(units: list[str], sep: str, max_chars: int) -> tuple[list[str], int]:
     return kept, len(units) - len(kept)
 
 
+def overview_content(app: AppContext, video_id: str, max_sheets: int) -> list[str | Image]:
+    """The overview text plus contact sheets for an ingested video (shared by two tools)."""
+    check_range("max_sheets", max_sheets, 1, 6)
+    rec = load_video(app, video_id)
+    header = summary_text(rec).rsplit("\nnext:", 1)[0]
+    content: list[str | Image] = [f"{header}\n{_chapters_text(rec)}"]
+    if rec.frames:
+        shown = cap_evenly(list(rec.frames), max_sheets * _PER_SHEET)
+        sheets = contact_sheets(shown, _PER_SHEET, _SHEET_THUMB,
+                                app.store.video_dir(video_id) / "sheets")
+        content[0] = (f"{content[0]}\n{len(shown)} of {len(rec.frames)} frames are shown on "
+                      f"{len(sheets)} contact sheet(s); each thumbnail reads '#number time'.")
+        content += [Image(data=encode_jpeg(p, 1600, 80, _SHEET_BYTES), format="jpeg")
+                    for p in sheets]
+    return content
+
+
 def register_read_tools(server: MCPServer, app: AppContext) -> None:
     """Register video_overview, video_segment, video_frames, video_transcript, video_search."""
     read_only = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True,
@@ -193,19 +210,7 @@ def register_read_tools(server: MCPServer, app: AppContext) -> None:
         Each contact sheet is a grid of frames whose labels read '#frame_number time', so you
         can see the whole video at a glance and then drill into any range with video_segment.
         """
-        check_range("max_sheets", max_sheets, 1, 6)
-        rec = load_video(app, video_id)
-        header = summary_text(rec).rsplit("\nnext:", 1)[0]
-        content: list[str | Image] = [f"{header}\n{_chapters_text(rec)}"]
-        if rec.frames:
-            shown = cap_evenly(list(rec.frames), max_sheets * _PER_SHEET)
-            sheets = contact_sheets(shown, _PER_SHEET, _SHEET_THUMB,
-                                    app.store.video_dir(video_id) / "sheets")
-            content[0] = (f"{content[0]}\n{len(shown)} of {len(rec.frames)} frames are shown on "
-                          f"{len(sheets)} contact sheet(s); each thumbnail reads '#number time'.")
-            content += [Image(data=encode_jpeg(p, 1600, 80, _SHEET_BYTES), format="jpeg")
-                        for p in sheets]
-        return content
+        return overview_content(app, video_id, max_sheets)
 
     @server.tool(annotations=read_only, structured_output=False)
     @guarded

@@ -34,9 +34,8 @@ FRAME_PREAMBLE = ("A video of {duration:.0f} seconds has been sampled into {k} e
                   "View them with the Read tool:\n{files}")
 SPEECH_PREAMBLE = "\nThe video's speech transcript is in {transcript}; read it too."
 VIDEO_LENS_PREAMBLE = ("Use the video-lens tools to watch the video at {video} (it is "
-                       "{duration:.0f} seconds long). Start with video_probe and video_ingest, "
-                       "then video_overview, and look closer with video_segment or video_frames "
-                       "when the question needs detail.")
+                       "{duration:.0f} seconds long). Start with video_watch, and look closer "
+                       "with video_segment or video_frames when the question needs detail.")
 
 
 def option_letters(count: int) -> str:

@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Image, MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
@@ -23,6 +23,7 @@ from video_lens.pipeline import ingest, ingest_key, quick_probe
 from video_lens.profile import PROFILES
 from video_lens.security import untrusted_block
 from video_lens.timeline import fmt_time
+from video_lens.tools_read import overview_content
 
 __all__ = ["register_ingest_tools"]
 
@@ -75,7 +76,7 @@ def _job_result(job: Job) -> str:
 
 
 def register_ingest_tools(server: MCPServer, app: AppContext) -> None:
-    """Register video_probe, video_ingest, video_status, and video_library."""
+    """Register video_probe, video_ingest, video_watch, video_status, and video_library."""
 
     @server.tool(annotations=ToolAnnotations(title="Probe a video source", read_only_hint=True,
                                              open_world_hint=True))
@@ -128,6 +129,35 @@ def register_ingest_tools(server: MCPServer, app: AppContext) -> None:
         job = app.jobs.submit(key, lambda progress: ingest(source, opts, app.settings, app.store,
                                                            progress))
         return _job_result(app.jobs.wait(job.id, wait))
+
+    @server.tool(annotations=ToolAnnotations(title="Watch a video", read_only_hint=False,
+                                             destructive_hint=False, idempotent_hint=True,
+                                             open_world_hint=True), structured_output=False)
+    @guarded
+    def video_watch(
+        source: Annotated[str, Field(description=_SOURCE_HELP)],
+        max_sheets: Annotated[int, Field(description="Contact sheets to return (1-6).")] = 3,
+        wait_seconds: Annotated[float, Field(description="How long to wait for the result "
+                                             "before returning a job id (0-55).")] = 45.0,
+    ) -> list[str | Image]:
+        """The one-call start: ingest the video and return its outline and contact sheets.
+
+        Does what video_probe, video_ingest and video_overview do in sequence. Use it first
+        for any video; then drill into a range with video_segment, read small text with
+        video_frames, or use video_transcript and video_search. If the work takes longer than
+        wait_seconds you get a job_id; poll it with video_status, then call video_overview.
+        """
+        wait = check_range("wait_seconds", float(wait_seconds), 0.0, _MAX_WAIT)
+        check_range("max_sheets", max_sheets, 1, 6)
+        opts = _validated_options(None, None, "auto", "medium", True, None, None, None)
+        key = ingest_key(source, opts)
+        job = app.jobs.submit(key, lambda progress: ingest(source, opts, app.settings, app.store,
+                                                           progress))
+        done = app.jobs.wait(job.id, wait)
+        text = _job_result(done)
+        if done.state == "done" and isinstance(done.result, VideoRecord):
+            return overview_content(app, done.result.video_id, max_sheets)
+        return [text]
 
     @server.tool(annotations=ToolAnnotations(title="Check an ingest job", read_only_hint=True,
                                              open_world_hint=False))

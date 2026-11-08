@@ -17,11 +17,11 @@ INSTRUCTIONS = """\
 video-lens lets you understand videos (local files or URLs: YouTube and 1000+ other sites).
 
 Workflow:
-1. video_probe(source): cheap facts (duration, subtitles, live stream?) before any work.
-2. video_ingest(source): downloads if needed, picks the frames that matter, gets the speech.
-   It returns a video_id. If it returns a job_id instead, poll video_status(job_id).
-3. video_overview(video_id): an outline plus contact sheets of the whole video.
-4. Drill down: video_segment(video_id, start, end) for frames interleaved with speech,
+1. video_watch(source): the one-call start. It downloads if needed, picks the frames that
+   matter, gets the speech, and returns an outline plus contact sheets and a video_id.
+   (video_probe gives cheap facts first; video_ingest and video_overview are the same
+   work in two steps. If a call returns a job_id instead, poll video_status(job_id).)
+2. Drill down: video_segment(video_id, start, end) for frames interleaved with speech,
    video_frames(video_id, timestamps, crop) to read small on-screen text, video_transcript
    for the words, video_search to find where something is said.
 
