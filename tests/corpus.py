@@ -118,8 +118,10 @@ def _concat_colors(n: int, size: str, rate: int, seg: float) -> tuple[list[str],
 
 
 def _moving_box(size: str = "320x180", rate: int = 10, duration: float = 6) -> list[str]:
+    """A dark scene with a white box swaying side to side (geq evaluates T per frame)."""
+    box = "between(X,100+30*sin(T*4),160+30*sin(T*4))*between(Y,110,124)"
     graph = (f"color=c=0x303a4a:s={size}:r={rate}:d={duration},"
-             "drawbox=x='100+30*sin(t*4)':y=110:w=60:h=14:color=white:t=fill")
+             f"geq=lum='if({box},255,lum(X,Y))':cb='cb(X,Y)':cr='cr(X,Y)'")
     return ["-f", "lavfi", "-i", graph]
 
 
@@ -137,10 +139,11 @@ def _slides_static(out_dir: Path, out: Path) -> Path:
 
 
 def _screen_recording(out_dir: Path, out: Path) -> Path:
-    graph = ("color=c=0xf2f2f2:s=320x180:r=10:d=20,"
-             "drawbox=x='20+t*10':y=100:w=8:h=8:color=black:t=fill,"
-             "drawbox=x=0:y=0:w=320:h=180:color=0x2b2b2b:t=fill:enable='gt(t,6)',"
-             "drawbox=x='20+t*5':y=60:w=8:h=8:color=white:t=fill:enable='gt(t,6)'")
+    # drawgrid mimics the dense thin edges of text, the main visual trait of screen recordings.
+    # geq (not drawbox: its `t` is thickness, not time) moves a cursor and switches the window.
+    cursor = "between(X,20+T*10,28+T*10)*between(Y,100,108)"
+    graph = ("color=c=0xf2f2f2:s=320x180:r=10:d=20,drawgrid=w=12:h=14:t=1:c=0x404040@0.7,"
+             f"geq=lum='if({cursor},0,if(gt(T,6),43,lum(X,Y)))':cb='cb(X,Y)':cr='cr(X,Y)'")
     _ff("-f", "lavfi", "-i", graph, "-i", _speech(out_dir), "-shortest", *_X264, "-c:a", "aac", out)
     return out
 
@@ -191,8 +194,9 @@ def _rotated_90(out_dir: Path, out: Path) -> Path:
 
 
 def _portrait(_: Path, out: Path) -> Path:
+    box = "between(X,100+T*100,300+T*100)*between(Y,800,1000)"
     graph = ("color=c=0x225522:s=1080x1920:r=5:d=3,"
-             "drawbox=x='100+t*100':y=800:w=200:h=200:color=white:t=fill")
+             f"geq=lum='if({box},255,lum(X,Y))':cb='cb(X,Y)':cr='cr(X,Y)'")
     _ff("-f", "lavfi", "-i", graph, "-an", *_X264, out)
     return out
 
@@ -205,8 +209,9 @@ def _vfr(_: Path, out: Path) -> Path:
 
 
 def _uhd_4k(_: Path, out: Path) -> Path:
+    box = "between(X,200+T*300,600+T*300)*between(Y,900,1300)"
     graph = ("color=c=0x112233:s=3840x2160:r=5:d=2,"
-             "drawbox=x='200+t*300':y=900:w=400:h=400:color=white:t=fill")
+             f"geq=lum='if({box},255,lum(X,Y))':cb='cb(X,Y)':cr='cr(X,Y)'")
     _ff("-f", "lavfi", "-i", graph, "-an", *_X264, out)
     return out
 
