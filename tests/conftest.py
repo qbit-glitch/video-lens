@@ -1,6 +1,7 @@
 """Shared pytest fixtures for video-lens."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -18,3 +19,23 @@ def settings(tmp_path: Path) -> Settings:
             "VIDEO_LENS_WORKERS": "2",
         }
     )
+
+
+@pytest.fixture(scope="session")
+def corpus_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """One directory holding every synthetic video built during the session."""
+    return tmp_path_factory.mktemp("corpus")
+
+
+@pytest.fixture
+def make_video(corpus_dir: Path) -> Callable[[str], Path]:
+    """Return ``make_video(name)``: build (or reuse) one corpus category."""
+    from corpus import CorpusUnavailable, build
+
+    def _make(name: str) -> Path:
+        try:
+            return build(name, corpus_dir)
+        except CorpusUnavailable as exc:
+            pytest.skip(str(exc))
+
+    return _make
