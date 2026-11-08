@@ -1,0 +1,29 @@
+{
+ "checksum": "cd0dfa1682b7ff9c8cb6fa46fb13e14e69cad37c5cc96da37c4098e4241229b3",
+ "criteria": {
+  "class": "medium",
+  "dataset": "lmms-eval/Video-MME",
+  "max_videos": 12,
+  "range": [
+   270.0,
+   330.0
+  ]
+ },
+ "dev": [
+  "324",
+  "334",
+  "361"
+ ],
+ "seed": 20261108,
+ "test": [
+  "303",
+  "306",
+  "319",
+  "328",
+  "338",
+  "363",
+  "364",
+  "423",
+  "482"
+ ]
+}
