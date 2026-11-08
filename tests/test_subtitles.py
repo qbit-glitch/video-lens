@@ -14,6 +14,7 @@ from video_lens.transcribe.subtitles import (
     extract_embedded,
     parse_subtitles,
     pick_subtitle,
+    rank_subtitles,
 )
 
 SRT = """1
@@ -172,3 +173,14 @@ def test_extract_embedded_missing_stream_returns_none(make_video: MakeVideo, set
                                                       tmp_path: Path) -> None:
     assert extract_embedded(make_video("embedded_subs"), 5, tmp_path / "x.srt", settings) is None
     assert extract_embedded(make_video("tiny_1s"), 0, tmp_path / "y.srt", settings) is None
+
+
+def test_rank_subtitles_orders_every_candidate_best_first(tmp_path: Path) -> None:
+    files = {k: tmp_path / f"{i}.vtt" for i, k in enumerate(
+        ["auto:en", "manual:fr", "manual:en", "auto:de-orig"])}
+    ranked = [key for key, _path in rank_subtitles(files, ["de", "en"])]
+    assert ranked == ["auto:de-orig", "manual:en", "auto:en", "manual:fr"]
+    assert rank_subtitles(files, [])[0][0] == "manual:en"
+    assert rank_subtitles({}, ["en"]) == []
+    first = pick_subtitle(files, ["fr"])
+    assert first is not None and first[0] == rank_subtitles(files, ["fr"])[0][0]

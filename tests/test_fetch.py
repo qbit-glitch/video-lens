@@ -110,7 +110,11 @@ def test_local_file_returned_in_place(make_video: MakeVideo, settings: Settings,
 
 def test_local_sidecar_subtitles_discovered(make_video: MakeVideo, settings: Settings,
                                             tmp_path: Path) -> None:
-    video = make_video("sidecar_srt")
+    original = make_video("sidecar_srt")
+    video = tmp_path / "work" / original.name  # a private copy: never write into the shared corpus
+    video.parent.mkdir()
+    video.write_bytes(original.read_bytes())
+    video.with_suffix(".srt").write_text(original.with_suffix(".srt").read_text())
     (video.parent / "sidecar_srt.fr.vtt").write_text("WEBVTT\n")
     result = fetch(Source("file", str(video)), tmp_path / "dest", OPTS, settings)
     assert set(result.subtitle_files) == {"manual:und", "manual:fr"}

@@ -19,7 +19,8 @@ from video_lens.errors import ExtractionFailed
 from video_lens.models import Segment
 from video_lens.proc import find_tool, run_cmd
 
-__all__ = ["clip", "collapse_rolling", "extract_embedded", "parse_subtitles", "pick_subtitle"]
+__all__ = ["clip", "collapse_rolling", "extract_embedded", "parse_subtitles", "pick_subtitle",
+           "rank_subtitles"]
 
 logger = logging.getLogger(__name__)
 
@@ -167,12 +168,13 @@ def _family(code: str) -> str:
     return code.lower().removesuffix("-orig").split("-")[0].split("_")[0]
 
 
-def pick_subtitle(files: Mapping[str, Path], langs: Sequence[str]) -> tuple[str, Path] | None:
-    """Choose a subtitle file. Keys are ``"<manual|auto>:<lang>"``.
+def rank_subtitles(files: Mapping[str, Path], langs: Sequence[str]) -> list[tuple[str, Path]]:
+    """Every subtitle file, best first. Keys are ``"<manual|auto>:<lang>"``.
 
-    Preferred languages are tried in order, manual before auto within each language;
-    exact language codes beat same-family variants. With no match, the first manual
-    track (then the first auto track) is used.
+    Preferred languages come first, in the order given, manual before auto within each
+    language, exact language codes before same-family variants. Whatever is left follows:
+    manual tracks, then auto tracks. Callers try candidates in order, so one empty or
+    corrupt file does not lose the others.
     """
     def kind_of(key: str) -> str:
         return key.partition(":")[0]
@@ -180,15 +182,22 @@ def pick_subtitle(files: Mapping[str, Path], langs: Sequence[str]) -> tuple[str,
     def lang_of(key: str) -> str:
         return key.partition(":")[2]
 
+    ranked: list[str] = []
+
+    def add(keys: Sequence[str]) -> None:
+        ranked.extend(k for k in keys if k not in ranked)
+
+    for want in langs:
+        for kind in ("manual", "auto"):
+            keys = sorted(k for k in files if kind_of(k) == kind)
+            add([k for k in keys if lang_of(k).lower() == want.lower()])
+            add([k for k in keys if _family(lang_of(k)) == _family(want)])
     for kind in ("manual", "auto"):
-        keys = sorted(k for k in files if kind_of(k) == kind)
-        for want in langs:
-            exact = [k for k in keys if lang_of(k).lower() == want.lower()]
-            same_family = [k for k in keys if _family(lang_of(k)) == _family(want)]
-            for key in (exact or same_family)[:1]:
-                return key, files[key]
-    for kind in ("manual", "auto"):
-        keys = sorted(k for k in files if kind_of(k) == kind)
-        if keys:
-            return keys[0], files[keys[0]]
-    return None
+        add(sorted(k for k in files if kind_of(k) == kind))
+    return [(key, files[key]) for key in ranked]
+
+
+def pick_subtitle(files: Mapping[str, Path], langs: Sequence[str]) -> tuple[str, Path] | None:
+    """The single best subtitle file (see :func:`rank_subtitles`), or ``None`` if there are none."""
+    ranked = rank_subtitles(files, langs)
+    return ranked[0] if ranked else None
