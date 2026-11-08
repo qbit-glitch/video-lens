@@ -46,12 +46,16 @@ git add benchmarks/results && git commit -m "bench: selection and split"
 uv run python -m benchmarks.vmme fetch             # videos from the official zips (range reads)
 uv run python -m benchmarks.vmme prepare           # video-lens ingest + control-arm inputs
 uv run python -m benchmarks.vmme pilot --questions 10   # dev split only: speed, tokens, limits
-# tune video-lens on DEV only if the pilot shows a fixable weakness, then:
-# add sourced rows to benchmarks/data/published_videomme.json
+# 1. read every INVALID pilot reply per arm; fix scoring.extract_letter on DEV replies only
+# 2. tune video-lens on DEV only if the pilot shows a fixable weakness, then RE-RUN `prepare`
+#    (the freeze pins a manifest of the prepared data, so stale preparation is refused)
+# 3. add sourced rows (with quote + locator) to benchmarks/data/published_videomme.json
 git commit -am "bench: ready"
-uv run python -m benchmarks.vmme freeze            # needs a clean tree
+uv run python -m benchmarks.vmme freeze --hours 5  # clean tree; pins code, split, prompt, model,
+                                                   # selection, registry, prepared data, settings
 git add benchmarks/results/stage1/freeze.json && git commit -m "bench: freeze"
-uv run python -m benchmarks.vmme run --hours 5 --workers 4    # the test run
+uv run python -m benchmarks.vmme run --workers 4   # the test run; budget = the frozen hours,
+                                                   # shared across ALL invocations
 uv run python -m benchmarks.vmme report            # report.md + results.csv
 ```
 
@@ -59,6 +63,17 @@ Start the test run **right after your 5-hour usage window resets** (the pilot pr
 time). The run pauses itself when a limit is hit or the window is nearly used, and can be
 interrupted and re-run: finished (question, arm) pairs are skipped, and stopping always leaves
 whole questions, so earlier questions have all four arms.
+
+Every `run` invocation is appended to `run_history.jsonl` and shown in the report, so stopping
+and resuming cannot hide. Timeouts and errors by the method count as wrong answers (after one
+retry); crashes, rate-limit pauses and isolation failures are retried and excluded.
+
+## Known open items before a real run
+
+- `extract_letter` (scoring.py) still misses some phrasings and accepts a few wrong ones; calibrate
+  it on dev pilot replies before freezing (see the build ledger).
+- The pilot must show how many frames the frame arms actually open (K can be 100+).
+- Two simultaneous `run` processes are not locked against each other.
 
 ## Reading the report
 
