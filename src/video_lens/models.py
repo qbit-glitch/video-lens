@@ -85,6 +85,8 @@ class VideoInfo(_Model):
     title: str | None
     uploader: str | None
     embedded_subtitle_langs: tuple[str, ...]
+    sar: float = 1.0
+    audio_tracks: int = 0
 
 
 @dataclass(frozen=True)
