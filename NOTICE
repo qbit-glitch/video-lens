@@ -1,0 +1,5 @@
+video-lens borrows ideas (not code) from these open-source projects:
+- claude-real-video (MIT): scene-change frame selection, deduplication, subtitles-first transcription, analysis windows
+- claude-watch (MIT): effort levels, timestamped frame names, cost awareness
+- video-context-plugin (MIT): private-URL auth, dependency bootstrap
+- mcp-video: frame sampling and caching plan (unlicensed; ideas only, no code copied)

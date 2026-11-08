@@ -1,0 +1,58 @@
+[project]
+name = "video-lens"
+version = "0.1.0"
+description = "MCP server that lets Claude understand any video: probe, overview, segments, exact frames, transcript, search."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = { text = "MIT" }
+dependencies = [
+    "mcp>=2.3,<3",
+    "yt-dlp",
+    "faster-whisper",
+    "Pillow",
+    "numpy",
+]
+
+[project.optional-dependencies]
+mlx = ["mlx-whisper; sys_platform == 'darwin' and platform_machine == 'arm64'"]
+
+[project.scripts]
+video-lens-mcp = "video_lens.__main__:main"
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "ruff", "mypy"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/video_lens"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["src", "tests"]
+markers = [
+    "slow: long-running tests (real models, 20-minute video)",
+    "network: tests that need the internet",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603", "S607", "S108"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+python_version = "3.12"
+
+[[tool.mypy.overrides]]
+module = ["faster_whisper.*", "mlx_whisper.*", "yt_dlp.*"]
+ignore_missing_imports = true
