@@ -4,9 +4,9 @@
  "skipped": 0,
  "failed": 0,
  "paused_seconds": 0.0,
- "elapsed_s": 95.91817108402029,
+ "elapsed_s": 93.38912608381361,
  "pause_until": 0.0,
- "five_hour_utilization": 0.14,
+ "five_hour_utilization": 0.18,
  "stopped_reason": "finished",
- "updated_at": 1794204830.237582
+ "updated_at": 1794205174.1066492
 }
