@@ -276,14 +276,14 @@ def _frozen_commit(paths: state.Paths) -> str:
 def _write_csv(path: Path, results: Sequence[RunResult]) -> None:
     fields = ["question_id", "arm", "correct", "valid", "letter", "turns", "tool_calls", "seconds",
               "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens",
-              "cost_list_usd", "attempt", "error", "isolation_problems"]
+              "cost_list_usd", "attempt", "error", "isolation_problems", "tool_names"]
     with path.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh)
         writer.writerow(fields)
         for r in results:
             row = r.to_dict()
-            writer.writerow([";".join(row[f]) if f == "isolation_problems" else row[f]
-                             for f in fields])
+            joined = ("isolation_problems", "tool_names")
+            writer.writerow([";".join(row[f]) if f in joined else row[f] for f in fields])
 
 
 def cmd_report(args: argparse.Namespace, deps: dict[str, Any]) -> int:

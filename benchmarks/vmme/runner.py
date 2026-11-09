@@ -217,6 +217,7 @@ class ParsedRun:
     five_hour_resets_at: float | None
     reads: tuple[str, ...] = ()
     mcp_calls: tuple[dict[str, Any], ...] = ()
+    tool_names: tuple[str, ...] = ()
 
 
 def audit_tool_use(spec: RunSpec, run: ParsedRun) -> list[str]:
@@ -290,6 +291,7 @@ def parse_stream(stdout: str) -> ParsedRun:
         five_hour_utilization=float(util) if util is not None else None,
         five_hour_resets_at=float(resets) if resets is not None else None,
         reads=reads, mcp_calls=mcp_calls,
+        tool_names=tuple(str(b.get("name", "")) for b in uses),
     )
 
 
@@ -340,16 +342,19 @@ class RunResult:
     five_hour_utilization: float | None = None
     five_hour_resets_at: float | None = None
     error_kind: str = ""  # '' | infra | timeout | run_error | limit
+    tool_names: tuple[str, ...] = ()  # every tool the run called, in order
 
     def to_dict(self) -> dict[str, Any]:
         data = dict(self.__dict__)
         data["isolation_problems"] = list(self.isolation_problems)
+        data["tool_names"] = list(self.tool_names)
         return data
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> RunResult:
         values = dict(data)
         values["isolation_problems"] = tuple(values.get("isolation_problems", ()))
+        values["tool_names"] = tuple(values.get("tool_names", ()))
         return cls(**values)
 
 
@@ -452,5 +457,5 @@ def run_one(spec: RunSpec, cfg: RunConfig, attempt: int = 1) -> RunResult:
         denials=parsed.denials if parsed else 0,
         five_hour_utilization=parsed.five_hour_utilization if parsed else None,
         five_hour_resets_at=parsed.five_hour_resets_at if parsed else None,
-        error_kind=kind,
+        error_kind=kind, tool_names=parsed.tool_names if parsed else (),
     )

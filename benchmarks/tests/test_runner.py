@@ -491,3 +491,30 @@ def test_run_config_variant_reaches_the_command(prepared: Prepared, cfg: RunConf
     assert "video_evidence" in cmd[2]
     assert "video_evidence" not in build_command(spec("video_lens", prepared), config,
                                                  tmp_path / "mcp.json")[2]
+
+
+def test_parse_stream_collects_the_names_of_every_tool_call() -> None:
+    stdout = "\n".join([
+        json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "mcp__video-lens__video_watch", "input": {"source": "x"}},
+            {"type": "tool_use", "name": "mcp__video-lens__video_evidence",
+             "input": {"video_id": "abc123abc123", "question": "q"}}]}}),
+        json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Read", "input": {"file_path": "/x"}}]}}),
+        json.dumps({"type": "result", "is_error": False, "result": "A"}),
+    ])
+    run = parse_stream(stdout)
+    assert run.tool_names == ("mcp__video-lens__video_watch", "mcp__video-lens__video_evidence",
+                              "Read")
+
+
+def test_run_result_keeps_tool_names_and_old_rows_still_load(prepared: Prepared, cfg: RunConfig,
+                                                             monkeypatch: pytest.MonkeyPatch
+                                                             ) -> None:
+    monkeypatch.setenv("FAKE_CLAUDE_ANSWER", "C")
+    result = run_one(spec("blind", None), cfg)
+    data = result.to_dict()
+    assert data["tool_names"] == []
+    assert RunResult.from_dict({**data, "tool_names": ["a", "b"]}).tool_names == ("a", "b")
+    legacy = {k: v for k, v in data.items() if k != "tool_names"}
+    assert RunResult.from_dict(legacy).tool_names == ()
