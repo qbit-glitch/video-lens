@@ -118,3 +118,19 @@ def test_a_reply_that_ends_with_a_lone_letter_line_chooses_that_letter(text: str
 ])
 def test_a_lone_last_line_does_not_rescue_unclear_replies(text: str) -> None:
     assert extract_letter(text) in (None, "A") and extract_letter(text) != "D"
+
+
+def test_watch_hash_ignores_the_evidence_wording_and_evidence_hash_includes_it(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    import benchmarks.vmme.scoring as scoring
+    watch, evidence = prompt_hash("watch"), prompt_hash("evidence")
+    assert watch == prompt_hash() and watch != evidence
+    monkeypatch.setattr(scoring, "VIDEO_LENS_PREAMBLE_EVIDENCE",
+                        scoring.VIDEO_LENS_PREAMBLE_EVIDENCE + " changed")
+    assert prompt_hash("watch") == watch  # experiments frozen before this variant still verify
+    assert prompt_hash("evidence") != evidence
+
+
+def test_unknown_prompt_variant_is_rejected() -> None:
+    with pytest.raises(ValueError, match="variant"):
+        prompt_hash("nope")

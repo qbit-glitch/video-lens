@@ -172,6 +172,7 @@ _INPUT_LABELS = {
     "prepared_sha256": "the prepared video data (re-run `prepare` after tuning, then freeze)",
     "effort": "the effort level", "timeout_s": "the per-run timeout",
     "whisper_model": "the Whisper model", "claude_version": "the claude CLI version",
+    "video_lens_variant": "the video_lens prompt variant",
 }
 
 
@@ -181,8 +182,13 @@ def _sha256_file(path: Path) -> str:
 
 
 def current_inputs(paths: Paths, prepared: Mapping[str, Prepared], *, effort: str,
-                   timeout_s: int, whisper_model: str, claude_version: str) -> dict[str, str]:
-    """Everything beyond code, split, prompt and model that the freeze pins."""
+                   timeout_s: int, whisper_model: str, claude_version: str,
+                   variant: str = "watch") -> dict[str, str]:
+    """Everything beyond code, split, prompt and model that the freeze pins.
+
+    A non-default ``variant`` of the video_lens prompt is recorded; the default is left out so
+    freezes written before the variant existed compare equal.
+    """
     import hashlib
     manifest = sorted((p.video_key, p.k, p.video_lens_frames, p.video_lens_video_id, p.speech,
                        round(p.duration, 2)) for p in prepared.values())
@@ -192,6 +198,7 @@ def current_inputs(paths: Paths, prepared: Mapping[str, Prepared], *, effort: st
         "prepared_sha256": hashlib.sha256(json.dumps(manifest).encode()).hexdigest(),
         "effort": effort, "timeout_s": str(timeout_s), "whisper_model": whisper_model,
         "claude_version": claude_version,
+        **({"video_lens_variant": variant} if variant != "watch" else {}),
     }
 
 
@@ -200,7 +207,8 @@ def make_freeze(*, head: str, split_sum: str, model: str, schedule_seed: int, ma
     """The record written by ``freeze``."""
     import hashlib
     return {
-        "git_commit": head, "split_checksum": split_sum, "prompt_hash": prompt_hash(),
+        "git_commit": head, "split_checksum": split_sum,
+        "prompt_hash": prompt_hash(inputs.get("video_lens_variant", "watch")),
         "system_prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
         "model": model, "schedule_seed": schedule_seed, "max_hours": max_hours, **inputs,
         "python": sys.version.split()[0], "platform": platform.platform(),
@@ -221,7 +229,7 @@ def check_freeze(paths: Paths, model: str, *, dirty: Sequence[str],
         raise FreezeError("code changed since the freeze commit: " + ", ".join(code_changes[:5]))
     if not paths.split.exists() or split_checksum(paths.split) != freeze["split_checksum"]:
         raise FreezeError("the split no longer matches the frozen checksum")
-    if prompt_hash() != freeze["prompt_hash"]:
+    if prompt_hash(str(freeze.get("video_lens_variant", "watch"))) != freeze["prompt_hash"]:
         raise FreezeError("the prompt changed since the freeze")
     if hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest() != freeze["system_prompt_sha256"]:
         raise FreezeError("the system prompt changed since the freeze")

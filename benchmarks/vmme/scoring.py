@@ -18,7 +18,8 @@ from dataclasses import dataclass
 from benchmarks.vmme.data import Question
 
 __all__ = ["EXAMINE_FIRST", "FRAME_PREAMBLE", "PROMPT_INSTRUCTION", "PROMPT_SUFFIX",
-           "SPEECH_PREAMBLE", "VIDEO_LENS_PREAMBLE", "Outcome", "build_prompt", "extract_letter",
+           "SPEECH_PREAMBLE", "VARIANTS", "VIDEO_LENS_PREAMBLE", "VIDEO_LENS_PREAMBLE_EVIDENCE",
+           "Outcome", "build_prompt", "extract_letter",
            "option_letters", "prompt_hash", "score"]
 
 PROMPT_INSTRUCTION = ("Select the best answer to the following multiple-choice question based on "
@@ -36,6 +37,16 @@ SPEECH_PREAMBLE = "\nThe video's speech transcript is in {transcript}; read it t
 VIDEO_LENS_PREAMBLE = ("Use the video-lens tools to watch the video at {video} (it is "
                        "{duration:.0f} seconds long). Start with video_watch, and look closer "
                        "with video_segment or video_frames when the question needs detail.")
+# The video_lens arm can be run with a second wording that points at video_evidence (the
+# retrieval tool). "watch" is the original and stays the default, so experiments frozen
+# before this variant existed still verify.
+VIDEO_LENS_PREAMBLE_EVIDENCE = (
+    "Use the video-lens tools to watch the video at {video} (it is {duration:.0f} seconds "
+    "long). Start with video_watch to get its video_id. Then call video_evidence with the "
+    "video_id, the question and the answer options to find the moments that matter, and look "
+    "at the frames it returns before you answer. Use video_segment or video_frames if you "
+    "need more detail.")
+VARIANTS: tuple[str, ...] = ("watch", "evidence")
 
 
 def option_letters(count: int) -> str:
@@ -57,11 +68,19 @@ def build_prompt(q: Question) -> str:
     return "\n".join([_instruction(len(q.options)), q.question, *q.options, PROMPT_SUFFIX])
 
 
-def prompt_hash() -> str:
-    """sha256 of the instruction and the prompt layout (recorded in the freeze record)."""
-    layout = "\n".join([PROMPT_INSTRUCTION, "{question}", "{options}", PROMPT_SUFFIX,
-                        EXAMINE_FIRST, FRAME_PREAMBLE, SPEECH_PREAMBLE, VIDEO_LENS_PREAMBLE])
-    return hashlib.sha256(layout.encode()).hexdigest()
+def prompt_hash(variant: str = "watch") -> str:
+    """sha256 of the instruction and the prompt layout (recorded in the freeze record).
+
+    The ``evidence`` variant also covers its own preamble; ``watch`` hashes exactly what it
+    always did.
+    """
+    if variant not in VARIANTS:
+        raise ValueError(f"unknown video_lens prompt variant {variant!r}; use one of {VARIANTS}")
+    parts = [PROMPT_INSTRUCTION, "{question}", "{options}", PROMPT_SUFFIX, EXAMINE_FIRST,
+             FRAME_PREAMBLE, SPEECH_PREAMBLE, VIDEO_LENS_PREAMBLE]
+    if variant == "evidence":
+        parts.append(VIDEO_LENS_PREAMBLE_EVIDENCE)
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 
 
 Patterns = tuple[re.Pattern[str], re.Pattern[str], re.Pattern[str], re.Pattern[str]]

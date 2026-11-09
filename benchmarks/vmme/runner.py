@@ -29,6 +29,7 @@ from benchmarks.vmme.scoring import (
     FRAME_PREAMBLE,
     SPEECH_PREAMBLE,
     VIDEO_LENS_PREAMBLE,
+    VIDEO_LENS_PREAMBLE_EVIDENCE,
     build_prompt,
     score,
 )
@@ -60,6 +61,7 @@ class RunConfig:
     video_lens_project: Path
     work_root: Path
     pass_env_prefixes: tuple[str, ...] = ()
+    video_lens_variant: str = "watch"
 
 
 @dataclass(frozen=True)
@@ -71,8 +73,10 @@ class RunSpec:
     prepared: Prepared | None
 
 
-def arm_prompt(spec: RunSpec) -> str:
+def arm_prompt(spec: RunSpec, variant: str = "watch") -> str:
     """The prompt: an arm-specific preamble plus the identical question text.
+
+    ``variant`` only changes the ``video_lens`` arm's wording (``watch`` or ``evidence``).
 
     Every arm that has the video is told to examine it before answering (the same sentence), so
     no arm can quietly answer from the question alone.
@@ -82,7 +86,8 @@ def arm_prompt(spec: RunSpec) -> str:
     if spec.arm == "blind" or p is None:
         return base
     if spec.arm == "video_lens":
-        pre = VIDEO_LENS_PREAMBLE.format(video=p.video_path, duration=p.duration)
+        template = VIDEO_LENS_PREAMBLE_EVIDENCE if variant == "evidence" else VIDEO_LENS_PREAMBLE
+        pre = template.format(video=p.video_path, duration=p.duration)
     else:
         pre = FRAME_PREAMBLE.format(duration=p.duration, k=p.k,
                                     files="\n".join(str(f) for f in p.uniform_frames))
@@ -110,7 +115,8 @@ def write_mcp_config(prepared: Prepared, cfg: RunConfig, path: Path) -> Path:
 
 def build_command(spec: RunSpec, cfg: RunConfig, mcp_config: Path | None) -> list[str]:
     """The ``claude`` command line for a run (flags verified against the real CLI 2.1.x)."""
-    cmd = [cfg.claude_bin, "-p", arm_prompt(spec), "--output-format", "stream-json", "--verbose",
+    prompt = arm_prompt(spec, cfg.video_lens_variant)
+    cmd = [cfg.claude_bin, "-p", prompt, "--output-format", "stream-json", "--verbose",
            "--no-session-persistence", "--setting-sources", "project",
            "--disable-slash-commands", "--strict-mcp-config", "--system-prompt",
            cfg.system_prompt, "--model", cfg.model]

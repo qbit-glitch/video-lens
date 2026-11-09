@@ -447,3 +447,28 @@ def test_relative_folders_become_absolute_paths(monkeypatch: pytest.MonkeyPatch,
     assert got.results == tmp_path / "res" / "x" and got.work == tmp_path / "wk" / "y"
     assert got.published == tmp_path / "pub.json"
     assert got.results.is_absolute() and got.work.is_absolute()
+
+
+def test_freeze_pins_the_video_lens_variant_and_run_requires_it(
+        paths: Paths, repo: Path, tiny_clip: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    seed_state(paths, repo, tiny_clip)
+    commit_all(repo)
+    flags = ["--claude", FAKE, "--model", MODEL, "--video-lens-variant", "evidence"]
+    assert main(["freeze", *common(paths, repo), *flags]) == 0
+    freeze = json.loads(paths.freeze.read_text())
+    assert freeze["video_lens_variant"] == "evidence"
+    from benchmarks.vmme.scoring import prompt_hash
+    assert freeze["prompt_hash"] == prompt_hash("evidence")
+    commit_all(repo)
+    # running without the flag must be refused: it would use a different prompt
+    assert main(["run", *common(paths, repo), "--claude", FAKE, "--model", MODEL,
+                 "--hours", "0.01"]) == 2
+    assert "video_lens_variant" in capsys.readouterr().err
+
+
+def test_freeze_without_the_flag_records_no_variant(paths: Paths, repo: Path,
+                                                    tiny_clip: Path) -> None:
+    seed_state(paths, repo, tiny_clip)
+    commit_all(repo)
+    assert main(["freeze", *common(paths, repo), "--claude", FAKE, "--model", MODEL]) == 0
+    assert "video_lens_variant" not in json.loads(paths.freeze.read_text())

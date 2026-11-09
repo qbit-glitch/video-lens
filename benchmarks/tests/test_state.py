@@ -135,3 +135,36 @@ def test_history_budget_is_the_frozen_hours_minus_time_already_used(tmp_path: Pa
     assert len(history) == 2 and all("started" in h for h in history)
     assert remaining_seconds(5.0, history) == 5 * 3600 - 5400
     assert remaining_seconds(1.0, history) == 0.0
+
+
+def _inputs(paths: Paths, variant: str = "watch") -> dict[str, str]:
+    from benchmarks.vmme.state import current_inputs
+    return current_inputs(paths, {}, effort="", timeout_s=900, whisper_model="small",
+                          claude_version="1", variant=variant)
+
+
+def test_the_evidence_variant_is_pinned_and_the_default_is_not_recorded(tmp_path: Path) -> None:
+    paths = Paths(tmp_path / "r", tmp_path / "w", tmp_path / "published.json")
+    paths.results.mkdir()
+    paths.selection.write_text("{}")
+    plain = _inputs(paths)
+    evidence = _inputs(paths, "evidence")
+    assert "video_lens_variant" not in plain  # older freezes stay valid
+    assert evidence["video_lens_variant"] == "evidence"
+    assert _inputs(paths, "watch") == plain
+
+
+def test_check_freeze_uses_the_frozen_variant_for_the_prompt_hash(tmp_path: Path) -> None:
+    paths = Paths(tmp_path / "r", tmp_path / "w", tmp_path / "published.json")
+    paths.results.mkdir()
+    paths.selection.write_text("{}")
+    paths.split.write_text(json.dumps({"checksum": "abc"}))
+    inputs = _inputs(paths, "evidence")
+    freeze = make_freeze(head="deadbeef", split_sum="abc", model="m1", schedule_seed=5,
+                         max_hours=1.0, inputs=inputs)
+    paths.freeze.write_text(json.dumps(freeze))
+    assert check_freeze(paths, "m1", dirty=[], code_changes=[], inputs=inputs)["prompt_hash"] \
+        == freeze["prompt_hash"]
+    watch_inputs = _inputs(paths)
+    with pytest.raises(FreezeError, match="video_lens_variant"):
+        check_freeze(paths, "m1", dirty=[], code_changes=[], inputs=watch_inputs)

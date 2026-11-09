@@ -24,6 +24,7 @@ from benchmarks.vmme.published import UnsourcedResult, load_published
 from benchmarks.vmme.report import build_report
 from benchmarks.vmme.runner import ARMS, RunConfig, RunResult, run_one
 from benchmarks.vmme.schedule import make_schedule
+from benchmarks.vmme.scoring import VARIANTS
 from benchmarks.vmme.select import Selection, choose_range, fetch_durations, select_videos
 from benchmarks.vmme.split import (
     Split,
@@ -86,14 +87,16 @@ def _config(args: argparse.Namespace, paths: state.Paths, work: str) -> RunConfi
     return RunConfig(claude_bin=args.claude, model=args.model, effort=args.effort or None,
                      timeout_s=args.timeout, system_prompt=state.SYSTEM_PROMPT,
                      video_lens_project=Path(args.repo).resolve(), work_root=paths.work / work,
-                     pass_env_prefixes=tuple(args.pass_env_prefix))
+                     pass_env_prefixes=tuple(args.pass_env_prefix),
+                     video_lens_variant=args.video_lens_variant)
 
 
 def _inputs(args: argparse.Namespace, paths: state.Paths) -> dict[str, str]:
     """The pinned inputs as they are right now (see :func:`state.current_inputs`)."""
     return state.current_inputs(paths, state.load_prepared(paths.work), effort=args.effort,
                                 timeout_s=args.timeout, whisper_model=args.whisper_model,
-                                claude_version=_claude_version(args.claude))
+                                claude_version=_claude_version(args.claude),
+                                variant=args.video_lens_variant)
 
 
 def _claude_version(claude: str) -> str:
@@ -333,6 +336,9 @@ def _parser() -> argparse.ArgumentParser:
         p.add_argument("--workers", type=int, default=2)
         p.add_argument("--seed", type=int, default=state.DEFAULT_SEED)
         p.add_argument("--whisper-model", default="small")
+        p.add_argument("--video-lens-variant", choices=VARIANTS, default="watch",
+                       help="wording of the video_lens arm: watch (video_watch + drill-down) "
+                            "or evidence (video_evidence); pinned by the freeze")
         p.add_argument("--pass-env-prefix", action="append", default=[],
                        help="also pass environment variables with this prefix to claude (tests)")
         return p

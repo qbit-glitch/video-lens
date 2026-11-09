@@ -466,3 +466,28 @@ def test_arm_wording_is_part_of_the_prompt_hash(monkeypatch: pytest.MonkeyPatch)
         with monkeypatch.context() as m:
             m.setattr(scoring, name, getattr(scoring, name) + " changed")
             assert scoring.prompt_hash() != before, name
+
+
+def test_evidence_variant_points_the_video_lens_arm_at_video_evidence(
+        prepared: Prepared) -> None:
+    default = arm_prompt(spec("video_lens", prepared))
+    evidence = arm_prompt(spec("video_lens", prepared), "evidence")
+    base = build_prompt(question())
+    assert "video_evidence" in evidence and "video_evidence" not in default
+    assert evidence.endswith(base) and default.endswith(base)
+    assert str(prepared.video_path) in evidence
+    for arm in ("blind", "uniform", "uniform_speech"):
+        s = spec(arm, None if arm == "blind" else prepared)
+        assert arm_prompt(s, "evidence") == arm_prompt(s)  # only the video_lens arm changes
+
+
+def test_run_config_variant_reaches_the_command(prepared: Prepared, cfg: RunConfig,
+                                                tmp_path: Path) -> None:
+    from dataclasses import replace
+    config = cfg
+    assert config.video_lens_variant == "watch"
+    evidence = replace(config, video_lens_variant="evidence")
+    cmd = build_command(spec("video_lens", prepared), evidence, tmp_path / "mcp.json")
+    assert "video_evidence" in cmd[2]
+    assert "video_evidence" not in build_command(spec("video_lens", prepared), config,
+                                                 tmp_path / "mcp.json")[2]
