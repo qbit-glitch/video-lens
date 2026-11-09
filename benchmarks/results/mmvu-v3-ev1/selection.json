@@ -1,0 +1,3311 @@
+{
+ "range": [
+  0.0,
+  0.0
+ ],
+ "class": "n/a",
+ "excluded": {
+  "mmvu_0": "open-ended question (not scored here)",
+  "mmvu_1": "not sampled (max-videos)",
+  "mmvu_10": "open-ended question (not scored here)",
+  "mmvu_100": "not sampled (max-videos)",
+  "mmvu_101": "not sampled (max-videos)",
+  "mmvu_102": "not sampled (max-videos)",
+  "mmvu_103": "not sampled (max-videos)",
+  "mmvu_104": "open-ended question (not scored here)",
+  "mmvu_105": "open-ended question (not scored here)",
+  "mmvu_106": "not sampled (max-videos)",
+  "mmvu_107": "not sampled (max-videos)",
+  "mmvu_108": "not sampled (max-videos)",
+  "mmvu_109": "open-ended question (not scored here)",
+  "mmvu_11": "open-ended question (not scored here)",
+  "mmvu_110": "not sampled (max-videos)",
+  "mmvu_112": "not sampled (max-videos)",
+  "mmvu_113": "open-ended question (not scored here)",
+  "mmvu_114": "not sampled (max-videos)",
+  "mmvu_115": "not sampled (max-videos)",
+  "mmvu_116": "open-ended question (not scored here)",
+  "mmvu_117": "open-ended question (not scored here)",
+  "mmvu_119": "not sampled (max-videos)",
+  "mmvu_12": "not sampled (max-videos)",
+  "mmvu_121": "open-ended question (not scored here)",
+  "mmvu_122": "open-ended question (not scored here)",
+  "mmvu_123": "not sampled (max-videos)",
+  "mmvu_124": "open-ended question (not scored here)",
+  "mmvu_126": "not sampled (max-videos)",
+  "mmvu_127": "open-ended question (not scored here)",
+  "mmvu_128": "not sampled (max-videos)",
+  "mmvu_130": "not sampled (max-videos)",
+  "mmvu_131": "not sampled (max-videos)",
+  "mmvu_132": "not sampled (max-videos)",
+  "mmvu_133": "open-ended question (not scored here)",
+  "mmvu_134": "not sampled (max-videos)",
+  "mmvu_135": "open-ended question (not scored here)",
+  "mmvu_136": "not sampled (max-videos)",
+  "mmvu_137": "open-ended question (not scored here)",
+  "mmvu_138": "not sampled (max-videos)",
+  "mmvu_139": "not sampled (max-videos)",
+  "mmvu_14": "open-ended question (not scored here)",
+  "mmvu_140": "open-ended question (not scored here)",
+  "mmvu_141": "open-ended question (not scored here)",
+  "mmvu_142": "open-ended question (not scored here)",
+  "mmvu_143": "not sampled (max-videos)",
+  "mmvu_144": "not sampled (max-videos)",
+  "mmvu_146": "not sampled (max-videos)",
+  "mmvu_147": "not sampled (max-videos)",
+  "mmvu_148": "not sampled (max-videos)",
+  "mmvu_149": "open-ended question (not scored here)",
+  "mmvu_15": "not sampled (max-videos)",
+  "mmvu_150": "not sampled (max-videos)",
+  "mmvu_151": "open-ended question (not scored here)",
+  "mmvu_152": "open-ended question (not scored here)",
+  "mmvu_153": "not sampled (max-videos)",
+  "mmvu_154": "open-ended question (not scored here)",
+  "mmvu_155": "not sampled (max-videos)",
+  "mmvu_157": "open-ended question (not scored here)",
+  "mmvu_159": "not sampled (max-videos)",
+  "mmvu_16": "open-ended question (not scored here)",
+  "mmvu_160": "not sampled (max-videos)",
+  "mmvu_161": "open-ended question (not scored here)",
+  "mmvu_162": "open-ended question (not scored here)",
+  "mmvu_163": "open-ended question (not scored here)",
+  "mmvu_164": "open-ended question (not scored here)",
+  "mmvu_165": "not sampled (max-videos)",
+  "mmvu_166": "not sampled (max-videos)",
+  "mmvu_167": "not sampled (max-videos)",
+  "mmvu_168": "open-ended question (not scored here)",
+  "mmvu_169": "not sampled (max-videos)",
+  "mmvu_17": "not sampled (max-videos)",
+  "mmvu_170": "not sampled (max-videos)",
+  "mmvu_171": "not sampled (max-videos)",
+  "mmvu_172": "not sampled (max-videos)",
+  "mmvu_173": "not sampled (max-videos)",
+  "mmvu_174": "not sampled (max-videos)",
+  "mmvu_175": "not sampled (max-videos)",
+  "mmvu_176": "open-ended question (not scored here)",
+  "mmvu_177": "not sampled (max-videos)",
+  "mmvu_178": "open-ended question (not scored here)",
+  "mmvu_179": "open-ended question (not scored here)",
+  "mmvu_18": "not sampled (max-videos)",
+  "mmvu_180": "open-ended question (not scored here)",
+  "mmvu_182": "not sampled (max-videos)",
+  "mmvu_183": "not sampled (max-videos)",
+  "mmvu_185": "not sampled (max-videos)",
+  "mmvu_186": "not sampled (max-videos)",
+  "mmvu_187": "not sampled (max-videos)",
+  "mmvu_188": "not sampled (max-videos)",
+  "mmvu_189": "open-ended question (not scored here)",
+  "mmvu_19": "not sampled (max-videos)",
+  "mmvu_190": "open-ended question (not scored here)",
+  "mmvu_191": "not sampled (max-videos)",
+  "mmvu_193": "not sampled (max-videos)",
+  "mmvu_194": "open-ended question (not scored here)",
+  "mmvu_195": "not sampled (max-videos)",
+  "mmvu_196": "not sampled (max-videos)",
+  "mmvu_197": "open-ended question (not scored here)",
+  "mmvu_198": "open-ended question (not scored here)",
+  "mmvu_199": "not sampled (max-videos)",
+  "mmvu_2": "open-ended question (not scored here)",
+  "mmvu_20": "open-ended question (not scored here)",
+  "mmvu_200": "not sampled (max-videos)",
+  "mmvu_202": "not sampled (max-videos)",
+  "mmvu_203": "open-ended question (not scored here)",
+  "mmvu_204": "open-ended question (not scored here)",
+  "mmvu_205": "not sampled (max-videos)",
+  "mmvu_207": "open-ended question (not scored here)",
+  "mmvu_208": "open-ended question (not scored here)",
+  "mmvu_209": "not sampled (max-videos)",
+  "mmvu_21": "not sampled (max-videos)",
+  "mmvu_210": "not sampled (max-videos)",
+  "mmvu_211": "not sampled (max-videos)",
+  "mmvu_212": "open-ended question (not scored here)",
+  "mmvu_213": "not sampled (max-videos)",
+  "mmvu_216": "not sampled (max-videos)",
+  "mmvu_217": "not sampled (max-videos)",
+  "mmvu_218": "not sampled (max-videos)",
+  "mmvu_219": "open-ended question (not scored here)",
+  "mmvu_22": "open-ended question (not scored here)",
+  "mmvu_220": "open-ended question (not scored here)",
+  "mmvu_221": "open-ended question (not scored here)",
+  "mmvu_223": "not sampled (max-videos)",
+  "mmvu_224": "open-ended question (not scored here)",
+  "mmvu_225": "open-ended question (not scored here)",
+  "mmvu_226": "not sampled (max-videos)",
+  "mmvu_227": "not sampled (max-videos)",
+  "mmvu_228": "not sampled (max-videos)",
+  "mmvu_229": "open-ended question (not scored here)",
+  "mmvu_23": "not sampled (max-videos)",
+  "mmvu_230": "open-ended question (not scored here)",
+  "mmvu_231": "open-ended question (not scored here)",
+  "mmvu_232": "not sampled (max-videos)",
+  "mmvu_233": "not sampled (max-videos)",
+  "mmvu_234": "not sampled (max-videos)",
+  "mmvu_235": "open-ended question (not scored here)",
+  "mmvu_236": "open-ended question (not scored here)",
+  "mmvu_237": "open-ended question (not scored here)",
+  "mmvu_238": "not sampled (max-videos)",
+  "mmvu_239": "not sampled (max-videos)",
+  "mmvu_24": "not sampled (max-videos)",
+  "mmvu_240": "open-ended question (not scored here)",
+  "mmvu_241": "not sampled (max-videos)",
+  "mmvu_242": "not sampled (max-videos)",
+  "mmvu_243": "not sampled (max-videos)",
+  "mmvu_244": "open-ended question (not scored here)",
+  "mmvu_245": "not sampled (max-videos)",
+  "mmvu_246": "open-ended question (not scored here)",
+  "mmvu_247": "not sampled (max-videos)",
+  "mmvu_248": "not sampled (max-videos)",
+  "mmvu_249": "not sampled (max-videos)",
+  "mmvu_25": "not sampled (max-videos)",
+  "mmvu_250": "open-ended question (not scored here)",
+  "mmvu_251": "not sampled (max-videos)",
+  "mmvu_253": "not sampled (max-videos)",
+  "mmvu_254": "open-ended question (not scored here)",
+  "mmvu_255": "open-ended question (not scored here)",
+  "mmvu_256": "not sampled (max-videos)",
+  "mmvu_257": "not sampled (max-videos)",
+  "mmvu_258": "not sampled (max-videos)",
+  "mmvu_259": "open-ended question (not scored here)",
+  "mmvu_26": "not sampled (max-videos)",
+  "mmvu_260": "not sampled (max-videos)",
+  "mmvu_261": "open-ended question (not scored here)",
+  "mmvu_262": "open-ended question (not scored here)",
+  "mmvu_263": "not sampled (max-videos)",
+  "mmvu_264": "not sampled (max-videos)",
+  "mmvu_265": "open-ended question (not scored here)",
+  "mmvu_266": "not sampled (max-videos)",
+  "mmvu_267": "not sampled (max-videos)",
+  "mmvu_268": "not sampled (max-videos)",
+  "mmvu_269": "open-ended question (not scored here)",
+  "mmvu_27": "open-ended question (not scored here)",
+  "mmvu_270": "open-ended question (not scored here)",
+  "mmvu_271": "not sampled (max-videos)",
+  "mmvu_272": "open-ended question (not scored here)",
+  "mmvu_273": "not sampled (max-videos)",
+  "mmvu_274": "not sampled (max-videos)",
+  "mmvu_275": "open-ended question (not scored here)",
+  "mmvu_276": "not sampled (max-videos)",
+  "mmvu_277": "not sampled (max-videos)",
+  "mmvu_278": "not sampled (max-videos)",
+  "mmvu_279": "open-ended question (not scored here)",
+  "mmvu_28": "not sampled (max-videos)",
+  "mmvu_280": "not sampled (max-videos)",
+  "mmvu_281": "not sampled (max-videos)",
+  "mmvu_282": "not sampled (max-videos)",
+  "mmvu_283": "not sampled (max-videos)",
+  "mmvu_284": "not sampled (max-videos)",
+  "mmvu_285": "not sampled (max-videos)",
+  "mmvu_286": "not sampled (max-videos)",
+  "mmvu_287": "open-ended question (not scored here)",
+  "mmvu_289": "not sampled (max-videos)",
+  "mmvu_29": "not sampled (max-videos)",
+  "mmvu_290": "open-ended question (not scored here)",
+  "mmvu_291": "open-ended question (not scored here)",
+  "mmvu_292": "not sampled (max-videos)",
+  "mmvu_293": "not sampled (max-videos)",
+  "mmvu_294": "not sampled (max-videos)",
+  "mmvu_295": "not sampled (max-videos)",
+  "mmvu_296": "open-ended question (not scored here)",
+  "mmvu_299": "not sampled (max-videos)",
+  "mmvu_3": "not sampled (max-videos)",
+  "mmvu_30": "open-ended question (not scored here)",
+  "mmvu_300": "open-ended question (not scored here)",
+  "mmvu_301": "not sampled (max-videos)",
+  "mmvu_302": "open-ended question (not scored here)",
+  "mmvu_303": "not sampled (max-videos)",
+  "mmvu_304": "not sampled (max-videos)",
+  "mmvu_305": "open-ended question (not scored here)",
+  "mmvu_306": "open-ended question (not scored here)",
+  "mmvu_307": "open-ended question (not scored here)",
+  "mmvu_308": "not sampled (max-videos)",
+  "mmvu_309": "not sampled (max-videos)",
+  "mmvu_31": "not sampled (max-videos)",
+  "mmvu_310": "not sampled (max-videos)",
+  "mmvu_311": "open-ended question (not scored here)",
+  "mmvu_312": "not sampled (max-videos)",
+  "mmvu_313": "open-ended question (not scored here)",
+  "mmvu_314": "not sampled (max-videos)",
+  "mmvu_315": "not sampled (max-videos)",
+  "mmvu_316": "open-ended question (not scored here)",
+  "mmvu_318": "not sampled (max-videos)",
+  "mmvu_319": "not sampled (max-videos)",
+  "mmvu_32": "open-ended question (not scored here)",
+  "mmvu_320": "open-ended question (not scored here)",
+  "mmvu_321": "open-ended question (not scored here)",
+  "mmvu_322": "open-ended question (not scored here)",
+  "mmvu_323": "not sampled (max-videos)",
+  "mmvu_324": "not sampled (max-videos)",
+  "mmvu_326": "not sampled (max-videos)",
+  "mmvu_327": "not sampled (max-videos)",
+  "mmvu_328": "not sampled (max-videos)",
+  "mmvu_329": "not sampled (max-videos)",
+  "mmvu_33": "open-ended question (not scored here)",
+  "mmvu_330": "open-ended question (not scored here)",
+  "mmvu_331": "open-ended question (not scored here)",
+  "mmvu_332": "not sampled (max-videos)",
+  "mmvu_334": "not sampled (max-videos)",
+  "mmvu_336": "open-ended question (not scored here)",
+  "mmvu_337": "not sampled (max-videos)",
+  "mmvu_338": "open-ended question (not scored here)",
+  "mmvu_339": "not sampled (max-videos)",
+  "mmvu_34": "not sampled (max-videos)",
+  "mmvu_340": "not sampled (max-videos)",
+  "mmvu_341": "not sampled (max-videos)",
+  "mmvu_342": "not sampled (max-videos)",
+  "mmvu_343": "open-ended question (not scored here)",
+  "mmvu_344": "open-ended question (not scored here)",
+  "mmvu_345": "open-ended question (not scored here)",
+  "mmvu_346": "not sampled (max-videos)",
+  "mmvu_347": "open-ended question (not scored here)",
+  "mmvu_348": "not sampled (max-videos)",
+  "mmvu_349": "open-ended question (not scored here)",
+  "mmvu_35": "not sampled (max-videos)",
+  "mmvu_350": "not sampled (max-videos)",
+  "mmvu_351": "not sampled (max-videos)",
+  "mmvu_352": "not sampled (max-videos)",
+  "mmvu_353": "open-ended question (not scored here)",
+  "mmvu_354": "open-ended question (not scored here)",
+  "mmvu_355": "open-ended question (not scored here)",
+  "mmvu_356": "not sampled (max-videos)",
+  "mmvu_357": "not sampled (max-videos)",
+  "mmvu_358": "open-ended question (not scored here)",
+  "mmvu_36": "not sampled (max-videos)",
+  "mmvu_360": "not sampled (max-videos)",
+  "mmvu_361": "not sampled (max-videos)",
+  "mmvu_362": "not sampled (max-videos)",
+  "mmvu_363": "not sampled (max-videos)",
+  "mmvu_364": "not sampled (max-videos)",
+  "mmvu_365": "open-ended question (not scored here)",
+  "mmvu_366": "not sampled (max-videos)",
+  "mmvu_367": "not sampled (max-videos)",
+  "mmvu_368": "not sampled (max-videos)",
+  "mmvu_369": "open-ended question (not scored here)",
+  "mmvu_37": "not sampled (max-videos)",
+  "mmvu_370": "open-ended question (not scored here)",
+  "mmvu_371": "open-ended question (not scored here)",
+  "mmvu_372": "open-ended question (not scored here)",
+  "mmvu_373": "not sampled (max-videos)",
+  "mmvu_374": "not sampled (max-videos)",
+  "mmvu_375": "open-ended question (not scored here)",
+  "mmvu_376": "not sampled (max-videos)",
+  "mmvu_377": "not sampled (max-videos)",
+  "mmvu_378": "not sampled (max-videos)",
+  "mmvu_38": "not sampled (max-videos)",
+  "mmvu_380": "not sampled (max-videos)",
+  "mmvu_381": "not sampled (max-videos)",
+  "mmvu_382": "not sampled (max-videos)",
+  "mmvu_383": "not sampled (max-videos)",
+  "mmvu_384": "not sampled (max-videos)",
+  "mmvu_385": "not sampled (max-videos)",
+  "mmvu_386": "open-ended question (not scored here)",
+  "mmvu_387": "not sampled (max-videos)",
+  "mmvu_388": "not sampled (max-videos)",
+  "mmvu_389": "not sampled (max-videos)",
+  "mmvu_39": "not sampled (max-videos)",
+  "mmvu_390": "not sampled (max-videos)",
+  "mmvu_391": "not sampled (max-videos)",
+  "mmvu_393": "not sampled (max-videos)",
+  "mmvu_394": "not sampled (max-videos)",
+  "mmvu_395": "open-ended question (not scored here)",
+  "mmvu_396": "not sampled (max-videos)",
+  "mmvu_397": "not sampled (max-videos)",
+  "mmvu_398": "not sampled (max-videos)",
+  "mmvu_399": "not sampled (max-videos)",
+  "mmvu_4": "open-ended question (not scored here)",
+  "mmvu_40": "not sampled (max-videos)",
+  "mmvu_400": "open-ended question (not scored here)",
+  "mmvu_401": "not sampled (max-videos)",
+  "mmvu_402": "not sampled (max-videos)",
+  "mmvu_403": "open-ended question (not scored here)",
+  "mmvu_404": "not sampled (max-videos)",
+  "mmvu_405": "not sampled (max-videos)",
+  "mmvu_406": "not sampled (max-videos)",
+  "mmvu_407": "open-ended question (not scored here)",
+  "mmvu_408": "not sampled (max-videos)",
+  "mmvu_409": "not sampled (max-videos)",
+  "mmvu_41": "open-ended question (not scored here)",
+  "mmvu_411": "not sampled (max-videos)",
+  "mmvu_412": "not sampled (max-videos)",
+  "mmvu_414": "not sampled (max-videos)",
+  "mmvu_415": "not sampled (max-videos)",
+  "mmvu_416": "not sampled (max-videos)",
+  "mmvu_417": "not sampled (max-videos)",
+  "mmvu_418": "open-ended question (not scored here)",
+  "mmvu_419": "not sampled (max-videos)",
+  "mmvu_42": "not sampled (max-videos)",
+  "mmvu_420": "not sampled (max-videos)",
+  "mmvu_421": "not sampled (max-videos)",
+  "mmvu_422": "open-ended question (not scored here)",
+  "mmvu_423": "not sampled (max-videos)",
+  "mmvu_424": "open-ended question (not scored here)",
+  "mmvu_425": "open-ended question (not scored here)",
+  "mmvu_426": "open-ended question (not scored here)",
+  "mmvu_428": "not sampled (max-videos)",
+  "mmvu_429": "open-ended question (not scored here)",
+  "mmvu_430": "not sampled (max-videos)",
+  "mmvu_432": "open-ended question (not scored here)",
+  "mmvu_433": "open-ended question (not scored here)",
+  "mmvu_434": "not sampled (max-videos)",
+  "mmvu_435": "not sampled (max-videos)",
+  "mmvu_436": "not sampled (max-videos)",
+  "mmvu_437": "not sampled (max-videos)",
+  "mmvu_438": "not sampled (max-videos)",
+  "mmvu_439": "open-ended question (not scored here)",
+  "mmvu_44": "not sampled (max-videos)",
+  "mmvu_440": "open-ended question (not scored here)",
+  "mmvu_441": "not sampled (max-videos)",
+  "mmvu_443": "not sampled (max-videos)",
+  "mmvu_444": "not sampled (max-videos)",
+  "mmvu_445": "not sampled (max-videos)",
+  "mmvu_446": "not sampled (max-videos)",
+  "mmvu_447": "open-ended question (not scored here)",
+  "mmvu_449": "open-ended question (not scored here)",
+  "mmvu_45": "not sampled (max-videos)",
+  "mmvu_450": "not sampled (max-videos)",
+  "mmvu_451": "not sampled (max-videos)",
+  "mmvu_452": "not sampled (max-videos)",
+  "mmvu_453": "open-ended question (not scored here)",
+  "mmvu_454": "not sampled (max-videos)",
+  "mmvu_455": "not sampled (max-videos)",
+  "mmvu_456": "open-ended question (not scored here)",
+  "mmvu_457": "open-ended question (not scored here)",
+  "mmvu_458": "not sampled (max-videos)",
+  "mmvu_459": "not sampled (max-videos)",
+  "mmvu_460": "not sampled (max-videos)",
+  "mmvu_461": "open-ended question (not scored here)",
+  "mmvu_462": "not sampled (max-videos)",
+  "mmvu_463": "not sampled (max-videos)",
+  "mmvu_464": "open-ended question (not scored here)",
+  "mmvu_465": "open-ended question (not scored here)",
+  "mmvu_466": "not sampled (max-videos)",
+  "mmvu_467": "not sampled (max-videos)",
+  "mmvu_468": "not sampled (max-videos)",
+  "mmvu_469": "not sampled (max-videos)",
+  "mmvu_47": "not sampled (max-videos)",
+  "mmvu_470": "open-ended question (not scored here)",
+  "mmvu_472": "not sampled (max-videos)",
+  "mmvu_473": "not sampled (max-videos)",
+  "mmvu_474": "open-ended question (not scored here)",
+  "mmvu_477": "open-ended question (not scored here)",
+  "mmvu_478": "not sampled (max-videos)",
+  "mmvu_479": "open-ended question (not scored here)",
+  "mmvu_48": "not sampled (max-videos)",
+  "mmvu_480": "not sampled (max-videos)",
+  "mmvu_481": "open-ended question (not scored here)",
+  "mmvu_483": "not sampled (max-videos)",
+  "mmvu_484": "not sampled (max-videos)",
+  "mmvu_485": "open-ended question (not scored here)",
+  "mmvu_486": "open-ended question (not scored here)",
+  "mmvu_487": "open-ended question (not scored here)",
+  "mmvu_488": "open-ended question (not scored here)",
+  "mmvu_49": "open-ended question (not scored here)",
+  "mmvu_490": "not sampled (max-videos)",
+  "mmvu_491": "not sampled (max-videos)",
+  "mmvu_492": "not sampled (max-videos)",
+  "mmvu_493": "not sampled (max-videos)",
+  "mmvu_494": "not sampled (max-videos)",
+  "mmvu_496": "not sampled (max-videos)",
+  "mmvu_497": "open-ended question (not scored here)",
+  "mmvu_498": "not sampled (max-videos)",
+  "mmvu_499": "not sampled (max-videos)",
+  "mmvu_5": "not sampled (max-videos)",
+  "mmvu_50": "not sampled (max-videos)",
+  "mmvu_500": "open-ended question (not scored here)",
+  "mmvu_501": "open-ended question (not scored here)",
+  "mmvu_502": "not sampled (max-videos)",
+  "mmvu_503": "not sampled (max-videos)",
+  "mmvu_504": "not sampled (max-videos)",
+  "mmvu_505": "open-ended question (not scored here)",
+  "mmvu_506": "open-ended question (not scored here)",
+  "mmvu_507": "not sampled (max-videos)",
+  "mmvu_508": "open-ended question (not scored here)",
+  "mmvu_509": "not sampled (max-videos)",
+  "mmvu_51": "open-ended question (not scored here)",
+  "mmvu_511": "not sampled (max-videos)",
+  "mmvu_512": "open-ended question (not scored here)",
+  "mmvu_513": "not sampled (max-videos)",
+  "mmvu_514": "not sampled (max-videos)",
+  "mmvu_515": "open-ended question (not scored here)",
+  "mmvu_516": "not sampled (max-videos)",
+  "mmvu_517": "open-ended question (not scored here)",
+  "mmvu_519": "open-ended question (not scored here)",
+  "mmvu_52": "not sampled (max-videos)",
+  "mmvu_520": "not sampled (max-videos)",
+  "mmvu_521": "not sampled (max-videos)",
+  "mmvu_522": "not sampled (max-videos)",
+  "mmvu_523": "open-ended question (not scored here)",
+  "mmvu_524": "not sampled (max-videos)",
+  "mmvu_525": "not sampled (max-videos)",
+  "mmvu_526": "not sampled (max-videos)",
+  "mmvu_527": "open-ended question (not scored here)",
+  "mmvu_528": "open-ended question (not scored here)",
+  "mmvu_529": "open-ended question (not scored here)",
+  "mmvu_53": "not sampled (max-videos)",
+  "mmvu_530": "open-ended question (not scored here)",
+  "mmvu_531": "open-ended question (not scored here)",
+  "mmvu_532": "not sampled (max-videos)",
+  "mmvu_533": "open-ended question (not scored here)",
+  "mmvu_534": "open-ended question (not scored here)",
+  "mmvu_535": "open-ended question (not scored here)",
+  "mmvu_537": "not sampled (max-videos)",
+  "mmvu_538": "not sampled (max-videos)",
+  "mmvu_539": "open-ended question (not scored here)",
+  "mmvu_54": "not sampled (max-videos)",
+  "mmvu_540": "open-ended question (not scored here)",
+  "mmvu_541": "open-ended question (not scored here)",
+  "mmvu_542": "not sampled (max-videos)",
+  "mmvu_543": "not sampled (max-videos)",
+  "mmvu_544": "open-ended question (not scored here)",
+  "mmvu_546": "not sampled (max-videos)",
+  "mmvu_547": "not sampled (max-videos)",
+  "mmvu_548": "open-ended question (not scored here)",
+  "mmvu_549": "open-ended question (not scored here)",
+  "mmvu_55": "open-ended question (not scored here)",
+  "mmvu_550": "open-ended question (not scored here)",
+  "mmvu_551": "not sampled (max-videos)",
+  "mmvu_552": "not sampled (max-videos)",
+  "mmvu_553": "open-ended question (not scored here)",
+  "mmvu_554": "not sampled (max-videos)",
+  "mmvu_555": "not sampled (max-videos)",
+  "mmvu_556": "open-ended question (not scored here)",
+  "mmvu_557": "open-ended question (not scored here)",
+  "mmvu_558": "not sampled (max-videos)",
+  "mmvu_559": "not sampled (max-videos)",
+  "mmvu_56": "not sampled (max-videos)",
+  "mmvu_560": "not sampled (max-videos)",
+  "mmvu_561": "open-ended question (not scored here)",
+  "mmvu_562": "not sampled (max-videos)",
+  "mmvu_564": "open-ended question (not scored here)",
+  "mmvu_566": "open-ended question (not scored here)",
+  "mmvu_567": "not sampled (max-videos)",
+  "mmvu_568": "not sampled (max-videos)",
+  "mmvu_569": "open-ended question (not scored here)",
+  "mmvu_57": "not sampled (max-videos)",
+  "mmvu_571": "open-ended question (not scored here)",
+  "mmvu_572": "open-ended question (not scored here)",
+  "mmvu_573": "open-ended question (not scored here)",
+  "mmvu_575": "not sampled (max-videos)",
+  "mmvu_576": "open-ended question (not scored here)",
+  "mmvu_577": "not sampled (max-videos)",
+  "mmvu_578": "not sampled (max-videos)",
+  "mmvu_58": "not sampled (max-videos)",
+  "mmvu_580": "open-ended question (not scored here)",
+  "mmvu_581": "not sampled (max-videos)",
+  "mmvu_583": "open-ended question (not scored here)",
+  "mmvu_584": "not sampled (max-videos)",
+  "mmvu_585": "not sampled (max-videos)",
+  "mmvu_586": "not sampled (max-videos)",
+  "mmvu_587": "open-ended question (not scored here)",
+  "mmvu_589": "not sampled (max-videos)",
+  "mmvu_59": "not sampled (max-videos)",
+  "mmvu_590": "not sampled (max-videos)",
+  "mmvu_591": "not sampled (max-videos)",
+  "mmvu_592": "not sampled (max-videos)",
+  "mmvu_593": "not sampled (max-videos)",
+  "mmvu_594": "open-ended question (not scored here)",
+  "mmvu_595": "open-ended question (not scored here)",
+  "mmvu_596": "not sampled (max-videos)",
+  "mmvu_597": "not sampled (max-videos)",
+  "mmvu_598": "open-ended question (not scored here)",
+  "mmvu_599": "not sampled (max-videos)",
+  "mmvu_6": "open-ended question (not scored here)",
+  "mmvu_600": "not sampled (max-videos)",
+  "mmvu_601": "not sampled (max-videos)",
+  "mmvu_602": "open-ended question (not scored here)",
+  "mmvu_603": "not sampled (max-videos)",
+  "mmvu_604": "open-ended question (not scored here)",
+  "mmvu_605": "open-ended question (not scored here)",
+  "mmvu_606": "not sampled (max-videos)",
+  "mmvu_607": "open-ended question (not scored here)",
+  "mmvu_608": "not sampled (max-videos)",
+  "mmvu_609": "not sampled (max-videos)",
+  "mmvu_61": "not sampled (max-videos)",
+  "mmvu_610": "not sampled (max-videos)",
+  "mmvu_611": "not sampled (max-videos)",
+  "mmvu_612": "not sampled (max-videos)",
+  "mmvu_614": "not sampled (max-videos)",
+  "mmvu_615": "open-ended question (not scored here)",
+  "mmvu_616": "not sampled (max-videos)",
+  "mmvu_617": "not sampled (max-videos)",
+  "mmvu_618": "not sampled (max-videos)",
+  "mmvu_619": "open-ended question (not scored here)",
+  "mmvu_62": "not sampled (max-videos)",
+  "mmvu_620": "not sampled (max-videos)",
+  "mmvu_621": "not sampled (max-videos)",
+  "mmvu_622": "not sampled (max-videos)",
+  "mmvu_623": "open-ended question (not scored here)",
+  "mmvu_624": "open-ended question (not scored here)",
+  "mmvu_625": "open-ended question (not scored here)",
+  "mmvu_626": "open-ended question (not scored here)",
+  "mmvu_627": "open-ended question (not scored here)",
+  "mmvu_628": "open-ended question (not scored here)",
+  "mmvu_629": "not sampled (max-videos)",
+  "mmvu_63": "open-ended question (not scored here)",
+  "mmvu_630": "not sampled (max-videos)",
+  "mmvu_631": "open-ended question (not scored here)",
+  "mmvu_632": "not sampled (max-videos)",
+  "mmvu_633": "not sampled (max-videos)",
+  "mmvu_634": "not sampled (max-videos)",
+  "mmvu_635": "open-ended question (not scored here)",
+  "mmvu_636": "open-ended question (not scored here)",
+  "mmvu_637": "open-ended question (not scored here)",
+  "mmvu_638": "open-ended question (not scored here)",
+  "mmvu_639": "open-ended question (not scored here)",
+  "mmvu_64": "not sampled (max-videos)",
+  "mmvu_640": "open-ended question (not scored here)",
+  "mmvu_641": "open-ended question (not scored here)",
+  "mmvu_642": "not sampled (max-videos)",
+  "mmvu_644": "open-ended question (not scored here)",
+  "mmvu_646": "open-ended question (not scored here)",
+  "mmvu_647": "not sampled (max-videos)",
+  "mmvu_648": "open-ended question (not scored here)",
+  "mmvu_649": "not sampled (max-videos)",
+  "mmvu_65": "not sampled (max-videos)",
+  "mmvu_650": "not sampled (max-videos)",
+  "mmvu_651": "not sampled (max-videos)",
+  "mmvu_652": "open-ended question (not scored here)",
+  "mmvu_653": "open-ended question (not scored here)",
+  "mmvu_654": "not sampled (max-videos)",
+  "mmvu_655": "not sampled (max-videos)",
+  "mmvu_656": "open-ended question (not scored here)",
+  "mmvu_657": "not sampled (max-videos)",
+  "mmvu_658": "open-ended question (not scored here)",
+  "mmvu_659": "not sampled (max-videos)",
+  "mmvu_66": "not sampled (max-videos)",
+  "mmvu_660": "not sampled (max-videos)",
+  "mmvu_661": "open-ended question (not scored here)",
+  "mmvu_662": "not sampled (max-videos)",
+  "mmvu_663": "not sampled (max-videos)",
+  "mmvu_665": "open-ended question (not scored here)",
+  "mmvu_666": "open-ended question (not scored here)",
+  "mmvu_667": "open-ended question (not scored here)",
+  "mmvu_668": "not sampled (max-videos)",
+  "mmvu_669": "open-ended question (not scored here)",
+  "mmvu_67": "not sampled (max-videos)",
+  "mmvu_670": "not sampled (max-videos)",
+  "mmvu_671": "not sampled (max-videos)",
+  "mmvu_672": "not sampled (max-videos)",
+  "mmvu_673": "open-ended question (not scored here)",
+  "mmvu_674": "open-ended question (not scored here)",
+  "mmvu_675": "not sampled (max-videos)",
+  "mmvu_676": "open-ended question (not scored here)",
+  "mmvu_677": "not sampled (max-videos)",
+  "mmvu_678": "open-ended question (not scored here)",
+  "mmvu_68": "not sampled (max-videos)",
+  "mmvu_680": "not sampled (max-videos)",
+  "mmvu_681": "open-ended question (not scored here)",
+  "mmvu_682": "open-ended question (not scored here)",
+  "mmvu_684": "not sampled (max-videos)",
+  "mmvu_685": "not sampled (max-videos)",
+  "mmvu_686": "open-ended question (not scored here)",
+  "mmvu_687": "not sampled (max-videos)",
+  "mmvu_688": "open-ended question (not scored here)",
+  "mmvu_689": "not sampled (max-videos)",
+  "mmvu_690": "not sampled (max-videos)",
+  "mmvu_691": "not sampled (max-videos)",
+  "mmvu_693": "open-ended question (not scored here)",
+  "mmvu_694": "open-ended question (not scored here)",
+  "mmvu_695": "not sampled (max-videos)",
+  "mmvu_696": "open-ended question (not scored here)",
+  "mmvu_697": "open-ended question (not scored here)",
+  "mmvu_698": "open-ended question (not scored here)",
+  "mmvu_699": "not sampled (max-videos)",
+  "mmvu_7": "open-ended question (not scored here)",
+  "mmvu_70": "not sampled (max-videos)",
+  "mmvu_701": "open-ended question (not scored here)",
+  "mmvu_702": "open-ended question (not scored here)",
+  "mmvu_703": "not sampled (max-videos)",
+  "mmvu_704": "open-ended question (not scored here)",
+  "mmvu_705": "open-ended question (not scored here)",
+  "mmvu_706": "open-ended question (not scored here)",
+  "mmvu_707": "not sampled (max-videos)",
+  "mmvu_709": "open-ended question (not scored here)",
+  "mmvu_71": "open-ended question (not scored here)",
+  "mmvu_710": "not sampled (max-videos)",
+  "mmvu_711": "not sampled (max-videos)",
+  "mmvu_712": "open-ended question (not scored here)",
+  "mmvu_713": "not sampled (max-videos)",
+  "mmvu_714": "not sampled (max-videos)",
+  "mmvu_715": "not sampled (max-videos)",
+  "mmvu_716": "not sampled (max-videos)",
+  "mmvu_717": "open-ended question (not scored here)",
+  "mmvu_719": "not sampled (max-videos)",
+  "mmvu_72": "not sampled (max-videos)",
+  "mmvu_720": "not sampled (max-videos)",
+  "mmvu_721": "not sampled (max-videos)",
+  "mmvu_723": "open-ended question (not scored here)",
+  "mmvu_724": "not sampled (max-videos)",
+  "mmvu_725": "not sampled (max-videos)",
+  "mmvu_726": "not sampled (max-videos)",
+  "mmvu_727": "not sampled (max-videos)",
+  "mmvu_728": "open-ended question (not scored here)",
+  "mmvu_729": "not sampled (max-videos)",
+  "mmvu_73": "not sampled (max-videos)",
+  "mmvu_730": "not sampled (max-videos)",
+  "mmvu_731": "open-ended question (not scored here)",
+  "mmvu_732": "open-ended question (not scored here)",
+  "mmvu_733": "not sampled (max-videos)",
+  "mmvu_734": "not sampled (max-videos)",
+  "mmvu_735": "not sampled (max-videos)",
+  "mmvu_737": "open-ended question (not scored here)",
+  "mmvu_739": "not sampled (max-videos)",
+  "mmvu_74": "open-ended question (not scored here)",
+  "mmvu_740": "open-ended question (not scored here)",
+  "mmvu_741": "not sampled (max-videos)",
+  "mmvu_742": "open-ended question (not scored here)",
+  "mmvu_743": "not sampled (max-videos)",
+  "mmvu_745": "open-ended question (not scored here)",
+  "mmvu_746": "not sampled (max-videos)",
+  "mmvu_749": "not sampled (max-videos)",
+  "mmvu_75": "not sampled (max-videos)",
+  "mmvu_750": "not sampled (max-videos)",
+  "mmvu_751": "not sampled (max-videos)",
+  "mmvu_752": "not sampled (max-videos)",
+  "mmvu_753": "open-ended question (not scored here)",
+  "mmvu_754": "open-ended question (not scored here)",
+  "mmvu_755": "not sampled (max-videos)",
+  "mmvu_756": "not sampled (max-videos)",
+  "mmvu_757": "open-ended question (not scored here)",
+  "mmvu_758": "not sampled (max-videos)",
+  "mmvu_759": "not sampled (max-videos)",
+  "mmvu_76": "not sampled (max-videos)",
+  "mmvu_760": "not sampled (max-videos)",
+  "mmvu_761": "open-ended question (not scored here)",
+  "mmvu_763": "open-ended question (not scored here)",
+  "mmvu_764": "not sampled (max-videos)",
+  "mmvu_765": "not sampled (max-videos)",
+  "mmvu_767": "open-ended question (not scored here)",
+  "mmvu_768": "open-ended question (not scored here)",
+  "mmvu_769": "open-ended question (not scored here)",
+  "mmvu_77": "not sampled (max-videos)",
+  "mmvu_770": "open-ended question (not scored here)",
+  "mmvu_771": "not sampled (max-videos)",
+  "mmvu_772": "not sampled (max-videos)",
+  "mmvu_773": "open-ended question (not scored here)",
+  "mmvu_774": "open-ended question (not scored here)",
+  "mmvu_775": "open-ended question (not scored here)",
+  "mmvu_776": "not sampled (max-videos)",
+  "mmvu_777": "open-ended question (not scored here)",
+  "mmvu_779": "not sampled (max-videos)",
+  "mmvu_78": "not sampled (max-videos)",
+  "mmvu_781": "open-ended question (not scored here)",
+  "mmvu_782": "open-ended question (not scored here)",
+  "mmvu_783": "not sampled (max-videos)",
+  "mmvu_784": "open-ended question (not scored here)",
+  "mmvu_785": "not sampled (max-videos)",
+  "mmvu_786": "open-ended question (not scored here)",
+  "mmvu_787": "not sampled (max-videos)",
+  "mmvu_788": "not sampled (max-videos)",
+  "mmvu_789": "open-ended question (not scored here)",
+  "mmvu_79": "open-ended question (not scored here)",
+  "mmvu_790": "open-ended question (not scored here)",
+  "mmvu_791": "not sampled (max-videos)",
+  "mmvu_792": "not sampled (max-videos)",
+  "mmvu_793": "not sampled (max-videos)",
+  "mmvu_794": "not sampled (max-videos)",
+  "mmvu_795": "not sampled (max-videos)",
+  "mmvu_798": "open-ended question (not scored here)",
+  "mmvu_799": "not sampled (max-videos)",
+  "mmvu_8": "not sampled (max-videos)",
+  "mmvu_80": "not sampled (max-videos)",
+  "mmvu_800": "not sampled (max-videos)",
+  "mmvu_801": "not sampled (max-videos)",
+  "mmvu_803": "open-ended question (not scored here)",
+  "mmvu_804": "not sampled (max-videos)",
+  "mmvu_805": "open-ended question (not scored here)",
+  "mmvu_806": "open-ended question (not scored here)",
+  "mmvu_807": "not sampled (max-videos)",
+  "mmvu_808": "open-ended question (not scored here)",
+  "mmvu_809": "not sampled (max-videos)",
+  "mmvu_810": "open-ended question (not scored here)",
+  "mmvu_811": "not sampled (max-videos)",
+  "mmvu_812": "not sampled (max-videos)",
+  "mmvu_813": "not sampled (max-videos)",
+  "mmvu_814": "open-ended question (not scored here)",
+  "mmvu_815": "not sampled (max-videos)",
+  "mmvu_816": "open-ended question (not scored here)",
+  "mmvu_817": "not sampled (max-videos)",
+  "mmvu_818": "not sampled (max-videos)",
+  "mmvu_819": "not sampled (max-videos)",
+  "mmvu_82": "open-ended question (not scored here)",
+  "mmvu_820": "open-ended question (not scored here)",
+  "mmvu_822": "not sampled (max-videos)",
+  "mmvu_823": "not sampled (max-videos)",
+  "mmvu_824": "open-ended question (not scored here)",
+  "mmvu_825": "open-ended question (not scored here)",
+  "mmvu_826": "not sampled (max-videos)",
+  "mmvu_827": "not sampled (max-videos)",
+  "mmvu_828": "not sampled (max-videos)",
+  "mmvu_829": "open-ended question (not scored here)",
+  "mmvu_83": "not sampled (max-videos)",
+  "mmvu_830": "open-ended question (not scored here)",
+  "mmvu_831": "open-ended question (not scored here)",
+  "mmvu_832": "open-ended question (not scored here)",
+  "mmvu_833": "open-ended question (not scored here)",
+  "mmvu_834": "not sampled (max-videos)",
+  "mmvu_835": "not sampled (max-videos)",
+  "mmvu_836": "not sampled (max-videos)",
+  "mmvu_837": "not sampled (max-videos)",
+  "mmvu_838": "not sampled (max-videos)",
+  "mmvu_839": "open-ended question (not scored here)",
+  "mmvu_84": "open-ended question (not scored here)",
+  "mmvu_841": "open-ended question (not scored here)",
+  "mmvu_842": "not sampled (max-videos)",
+  "mmvu_843": "not sampled (max-videos)",
+  "mmvu_844": "not sampled (max-videos)",
+  "mmvu_845": "open-ended question (not scored here)",
+  "mmvu_846": "open-ended question (not scored here)",
+  "mmvu_847": "not sampled (max-videos)",
+  "mmvu_848": "not sampled (max-videos)",
+  "mmvu_849": "open-ended question (not scored here)",
+  "mmvu_850": "not sampled (max-videos)",
+  "mmvu_851": "not sampled (max-videos)",
+  "mmvu_852": "not sampled (max-videos)",
+  "mmvu_853": "not sampled (max-videos)",
+  "mmvu_854": "not sampled (max-videos)",
+  "mmvu_855": "open-ended question (not scored here)",
+  "mmvu_856": "not sampled (max-videos)",
+  "mmvu_857": "not sampled (max-videos)",
+  "mmvu_858": "open-ended question (not scored here)",
+  "mmvu_859": "not sampled (max-videos)",
+  "mmvu_86": "not sampled (max-videos)",
+  "mmvu_860": "not sampled (max-videos)",
+  "mmvu_861": "not sampled (max-videos)",
+  "mmvu_862": "open-ended question (not scored here)",
+  "mmvu_863": "not sampled (max-videos)",
+  "mmvu_864": "not sampled (max-videos)",
+  "mmvu_865": "not sampled (max-videos)",
+  "mmvu_866": "open-ended question (not scored here)",
+  "mmvu_867": "not sampled (max-videos)",
+  "mmvu_868": "open-ended question (not scored here)",
+  "mmvu_869": "open-ended question (not scored here)",
+  "mmvu_87": "not sampled (max-videos)",
+  "mmvu_870": "not sampled (max-videos)",
+  "mmvu_871": "not sampled (max-videos)",
+  "mmvu_872": "not sampled (max-videos)",
+  "mmvu_873": "not sampled (max-videos)",
+  "mmvu_874": "not sampled (max-videos)",
+  "mmvu_875": "open-ended question (not scored here)",
+  "mmvu_876": "not sampled (max-videos)",
+  "mmvu_877": "open-ended question (not scored here)",
+  "mmvu_878": "not sampled (max-videos)",
+  "mmvu_879": "not sampled (max-videos)",
+  "mmvu_88": "open-ended question (not scored here)",
+  "mmvu_880": "open-ended question (not scored here)",
+  "mmvu_881": "open-ended question (not scored here)",
+  "mmvu_882": "not sampled (max-videos)",
+  "mmvu_884": "not sampled (max-videos)",
+  "mmvu_885": "not sampled (max-videos)",
+  "mmvu_886": "not sampled (max-videos)",
+  "mmvu_888": "not sampled (max-videos)",
+  "mmvu_89": "open-ended question (not scored here)",
+  "mmvu_890": "open-ended question (not scored here)",
+  "mmvu_891": "open-ended question (not scored here)",
+  "mmvu_892": "not sampled (max-videos)",
+  "mmvu_893": "open-ended question (not scored here)",
+  "mmvu_894": "open-ended question (not scored here)",
+  "mmvu_895": "not sampled (max-videos)",
+  "mmvu_896": "not sampled (max-videos)",
+  "mmvu_897": "open-ended question (not scored here)",
+  "mmvu_898": "not sampled (max-videos)",
+  "mmvu_9": "open-ended question (not scored here)",
+  "mmvu_900": "open-ended question (not scored here)",
+  "mmvu_901": "not sampled (max-videos)",
+  "mmvu_902": "open-ended question (not scored here)",
+  "mmvu_903": "open-ended question (not scored here)",
+  "mmvu_904": "not sampled (max-videos)",
+  "mmvu_905": "not sampled (max-videos)",
+  "mmvu_906": "open-ended question (not scored here)",
+  "mmvu_907": "not sampled (max-videos)",
+  "mmvu_908": "open-ended question (not scored here)",
+  "mmvu_909": "open-ended question (not scored here)",
+  "mmvu_91": "not sampled (max-videos)",
+  "mmvu_910": "not sampled (max-videos)",
+  "mmvu_911": "not sampled (max-videos)",
+  "mmvu_912": "not sampled (max-videos)",
+  "mmvu_913": "not sampled (max-videos)",
+  "mmvu_914": "open-ended question (not scored here)",
+  "mmvu_915": "not sampled (max-videos)",
+  "mmvu_916": "not sampled (max-videos)",
+  "mmvu_917": "open-ended question (not scored here)",
+  "mmvu_918": "not sampled (max-videos)",
+  "mmvu_919": "not sampled (max-videos)",
+  "mmvu_92": "open-ended question (not scored here)",
+  "mmvu_920": "not sampled (max-videos)",
+  "mmvu_922": "not sampled (max-videos)",
+  "mmvu_923": "open-ended question (not scored here)",
+  "mmvu_924": "open-ended question (not scored here)",
+  "mmvu_925": "not sampled (max-videos)",
+  "mmvu_926": "open-ended question (not scored here)",
+  "mmvu_927": "open-ended question (not scored here)",
+  "mmvu_928": "open-ended question (not scored here)",
+  "mmvu_929": "open-ended question (not scored here)",
+  "mmvu_93": "not sampled (max-videos)",
+  "mmvu_930": "not sampled (max-videos)",
+  "mmvu_931": "not sampled (max-videos)",
+  "mmvu_932": "not sampled (max-videos)",
+  "mmvu_933": "not sampled (max-videos)",
+  "mmvu_934": "open-ended question (not scored here)",
+  "mmvu_935": "open-ended question (not scored here)",
+  "mmvu_936": "not sampled (max-videos)",
+  "mmvu_937": "not sampled (max-videos)",
+  "mmvu_938": "open-ended question (not scored here)",
+  "mmvu_939": "open-ended question (not scored here)",
+  "mmvu_94": "not sampled (max-videos)",
+  "mmvu_941": "open-ended question (not scored here)",
+  "mmvu_943": "open-ended question (not scored here)",
+  "mmvu_945": "open-ended question (not scored here)",
+  "mmvu_946": "not sampled (max-videos)",
+  "mmvu_947": "open-ended question (not scored here)",
+  "mmvu_949": "open-ended question (not scored here)",
+  "mmvu_95": "open-ended question (not scored here)",
+  "mmvu_950": "not sampled (max-videos)",
+  "mmvu_951": "open-ended question (not scored here)",
+  "mmvu_953": "not sampled (max-videos)",
+  "mmvu_954": "open-ended question (not scored here)",
+  "mmvu_956": "open-ended question (not scored here)",
+  "mmvu_958": "open-ended question (not scored here)",
+  "mmvu_96": "not sampled (max-videos)",
+  "mmvu_960": "open-ended question (not scored here)",
+  "mmvu_961": "not sampled (max-videos)",
+  "mmvu_962": "open-ended question (not scored here)",
+  "mmvu_964": "open-ended question (not scored here)",
+  "mmvu_966": "open-ended question (not scored here)",
+  "mmvu_967": "not sampled (max-videos)",
+  "mmvu_968": "open-ended question (not scored here)",
+  "mmvu_969": "not sampled (max-videos)",
+  "mmvu_97": "open-ended question (not scored here)",
+  "mmvu_970": "open-ended question (not scored here)",
+  "mmvu_971": "open-ended question (not scored here)",
+  "mmvu_972": "open-ended question (not scored here)",
+  "mmvu_973": "open-ended question (not scored here)",
+  "mmvu_974": "open-ended question (not scored here)",
+  "mmvu_975": "open-ended question (not scored here)",
+  "mmvu_976": "open-ended question (not scored here)",
+  "mmvu_977": "open-ended question (not scored here)",
+  "mmvu_978": "open-ended question (not scored here)",
+  "mmvu_979": "open-ended question (not scored here)",
+  "mmvu_98": "not sampled (max-videos)",
+  "mmvu_980": "open-ended question (not scored here)",
+  "mmvu_981": "open-ended question (not scored here)",
+  "mmvu_982": "open-ended question (not scored here)",
+  "mmvu_983": "open-ended question (not scored here)",
+  "mmvu_984": "open-ended question (not scored here)",
+  "mmvu_985": "open-ended question (not scored here)",
+  "mmvu_986": "open-ended question (not scored here)",
+  "mmvu_987": "open-ended question (not scored here)",
+  "mmvu_988": "open-ended question (not scored here)",
+  "mmvu_989": "open-ended question (not scored here)",
+  "mmvu_99": "open-ended question (not scored here)",
+  "mmvu_990": "not sampled (max-videos)",
+  "mmvu_991": "not sampled (max-videos)",
+  "mmvu_992": "not sampled (max-videos)",
+  "mmvu_993": "not sampled (max-videos)",
+  "mmvu_994": "not sampled (max-videos)",
+  "mmvu_995": "not sampled (max-videos)",
+  "mmvu_998": "not sampled (max-videos)",
+  "mmvu_999": "not sampled (max-videos)"
+ },
+ "videos": [
+  {
+   "video_key": "mmvu_111",
+   "youtube_id": "mmvu_111",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electromagnetism/11.mp4",
+   "domain": "Electromagnetism",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_111-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following best explains the phenomenon observed in the video?",
+     "options": [
+      "A. The heat from the lava lamp causes thermal excitation of the gas in the fluorescent bulb, leading to light emission.",
+      "B. Visible light from the lava lamp induces fluorescence in the bulb's phosphor coating, causing it to emit light.",
+      "C. Infrared radiation from the lava lamp heats the mercury vapor in the bulb, causing it to emit ultraviolet light.",
+      "D. Electric fields from the alternating current in the lava lamp induce ionization of gas within the fluorescent bulb, resulting in light emission.",
+      "E. Chemical vapors from the lava lamp enter the bulb and react with the gas inside to produce light."
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_118",
+   "youtube_id": "mmvu_118",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Law/3.mp4",
+   "domain": "Law",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_118-1",
+     "task_type": "multiple-choice",
+     "question": "If the situation in the video causes one party's obligations not to be performed as agreed in the contract, does the party need to bear the responsibility?",
+     "options": [
+      "A. They must bear the responsibility in any circumstances.",
+      "B. Only in situations of economic hardship",
+      "C. Only if both parties agree",
+      "D. They can transfer their obligations to another party",
+      "E. No"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_120",
+   "youtube_id": "mmvu_120",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Law/3.mp4",
+   "domain": "Law",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_120-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following legal avenues allows the employer to seek such an injunction in federal court against the activity shown in the video, and under what conditions is such an injunction permissible under U.S. federal labor law, given historical precedent?",
+     "options": [
+      "A. Under the Norris-LaGuardia Act of 1932, federal courts are prohibited from issuing injunctions in cases involving labor disputes, so the employer cannot seek an injunction.",
+      "B. Under the Wagner Act (National Labor Relations Act) of 1935, the employer can file an unfair labor practice charge with the National Labor Relations Board to enjoin the strike.",
+      "C. Under the Taft-Hartley Act of 1947, the President can seek an 80-day cooling-off injunction to halt the strike if it imperils national health or safety.",
+      "D. Under the Clayton Antitrust Act of 1914, the employer can seek an injunction because the strike constitutes an illegal restraint of trade.",
+      "E. Under the Taft-Hartley Act of 1947, the employer can sue the union in federal court for breach of the collective bargaining agreement, and a court can issue an injunction if the strike violates a binding arbitration clause."
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_125",
+   "youtube_id": "mmvu_125",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Civil_Engineering/1.mp4",
+   "domain": "Civil Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_125-1",
+     "task_type": "multiple-choice",
+     "question": "Which excavation method is shown in the video?",
+     "options": [
+      "A. ripping",
+      "B. digging",
+      "C. hydraulic hammering",
+      "D. blasting",
+      "E. drilling"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_129",
+   "youtube_id": "mmvu_129",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Neurobiology/5.mp4",
+   "domain": "Neurobiology",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_129-1",
+     "task_type": "multiple-choice",
+     "question": "In the context of the video showing ions moving across the neuronal membrane during an action potential, suppose a researcher applies a drug specifically inhibiting the function of the yellow channel depicted in the video. Which of the following effects is most likely to be observed as a result of this inhibition?",
+     "options": [
+      "A. The initiation of the action potential would be prevented due to lack of depolarization.",
+      "B. The neuron would hyperpolarize immediately after the action potential.",
+      "C. The frequency of action potentials generated would increase due to faster repolarization.",
+      "D. Repolarization of the neuron after the action potential would be prolonged, leading to a longer action potential duration.",
+      "E. Sodium ions would be unable to influx, preventing the rising phase of the action potential."
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_13",
+   "youtube_id": "mmvu_13",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Mechanical_Engineering/0.mp4",
+   "domain": "Mechanical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_13-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following is the most accurate explanation for why the indicator on the aluminum rod melted first?",
+     "options": [
+      "A. Aluminum has a higher thermal conductivity than copper, allowing heat to travel faster along the rod.",
+      "B. Aluminum has a lower heat capacity per unit volume than copper, so it heats up faster despite having a lower thermal conductivity.",
+      "C. The melting point of aluminum is lower than that of copper, causing the indicator to melt sooner.",
+      "D. Aluminum rods have a larger cross-sectional area, reducing thermal resistance.",
+      "E. The experiment demonstrates experimental error; copper should have heated up faster in theory."
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_145",
+   "youtube_id": "mmvu_145",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Computer_Science/6.mp4",
+   "domain": "Computer Science",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_145-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following statements correctly describes the growth rate of the total number of function calls made during the computation without optimization, and identifies a method to improve the algorithm's efficiency to achieve linear time complexity?",
+     "options": [
+      "A. The number of function calls grows exponentially with `n`, corresponding to O(2^n); applying memoization converts the algorithm to linear time complexity O(n).",
+      "B. The number of function calls grows linearly with `n`, corresponding to O(n); using an iterative approach maintains the same time complexity but reduces space complexity.",
+      "C. The number of function calls grows logarithmically with `n`, corresponding to O(log n); employing divide-and-conquer techniques can optimize further.",
+      "D. The number of function calls grows quadratically with `n`, corresponding to O(n^2); tail recursion can improve time efficiency.",
+      "E. The number of function calls grows factorially with `n`, corresponding to O(n!); parallel processing can significantly reduce computation time."
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_156",
+   "youtube_id": "mmvu_156",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Clinical_Medicine/4.mp4",
+   "domain": "Clinical Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_156-1",
+     "task_type": "multiple-choice",
+     "question": "What's the next step in the video?",
+     "options": [
+      "A. remove guidewire",
+      "B. secure the puncture site",
+      "C. flush the catheter",
+      "D. remove needle",
+      "E. dilate vessel"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_158",
+   "youtube_id": "mmvu_158",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Literature/2.mp4",
+   "domain": "Literature",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_158-1",
+     "task_type": "multiple-choice",
+     "question": "Watch the video, use Sapir-Whorf hypothesis to explain, and think about how this language system will affect the behavior pattern of language users.",
+     "options": [
+      "A. Users of this language will frequently use relative directions, like left and right, instead of absolute ones.",
+      "B. Users of this language will find it difficult to learn new spatial concepts.",
+      "C. Users of this language's spatial perception ability will be limited, and no directional description can be made.",
+      "D. Users of this language will lose their way without a clear direction sign.",
+      "E. Users of this language may form a stronger spatial perception of absolute directions ."
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_181",
+   "youtube_id": "mmvu_181",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Modern_Physics/1.mp4",
+   "domain": "Modern Physics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_181-1",
+     "task_type": "multiple-choice",
+     "question": "When the operators rotate the knob, how does the polarization angle between two polarizing filter changes?",
+     "options": [
+      "A. Bigger",
+      "B. Smaller first, then bigger",
+      "C. Remains unchanged",
+      "D. Bigger first, then smaller",
+      "E. Smaller"
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_184",
+   "youtube_id": "mmvu_184",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Art/1.mp4",
+   "domain": "Art",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_184-1",
+     "task_type": "multiple-choice",
+     "question": "What kind of phenomenon is showed in the video?",
+     "options": [
+      "A. Afterimage Effect",
+      "B. Autokinetic Effect",
+      "C. Mueller-Lyer Illusion",
+      "D. Phi Phenomenon",
+      "E. Persistence of vision"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_192",
+   "youtube_id": "mmvu_192",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Neurobiology/9.mp4",
+   "domain": "Neurobiology",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_192-1",
+     "task_type": "multiple-choice",
+     "question": "If the synaptic transmission delay of neural signals through chemical signaling at the synapse is 1 ms, what is the total synaptic delay for the reaction shown in the video?",
+     "options": [
+      "A. 0 milliseconds",
+      "B. 1 milliseconds",
+      "C. 2 milliseconds",
+      "D. 3 milliseconds",
+      "E. 4 milliseconds"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_201",
+   "youtube_id": "mmvu_201",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Mechanics/7.mp4",
+   "domain": "Mechanics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_201-1",
+     "task_type": "multiple-choice",
+     "question": "The physical variable shown in the video depends on which factor? ",
+     "options": [
+      "A. Speed",
+      "B. Temperature",
+      "C. Position",
+      "D. Mass",
+      "E. Inertia"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_206",
+   "youtube_id": "mmvu_206",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electrical_Engineering/7.mp4",
+   "domain": "Electrical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_206-1",
+     "task_type": "multiple-choice",
+     "question": "which of the following best explains why the light bulb dims most significantly when using the iron rod?",
+     "options": [
+      "A. Iron's high electrical resistivity increases the coil's resistance, reducing the current through the bulb.",
+      "B. Iron's high magnetic permeability increases the coil's inductance, raising the inductive reactance and decreasing the circuit's current, thus dimming the bulb.",
+      "C. Iron generates substantial eddy currents that oppose the applied magnetic field, increasing the circuit's impedance and dimming the bulb.",
+      "D. Iron's ferromagnetic properties cause energy losses due to hysteresis, reducing the power available to the bulb.",
+      "E. Iron decreases the coil's inductance by saturating the magnetic core, increasing current and dimming the bulb due to higher power consumption elsewhere."
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_214",
+   "youtube_id": "mmvu_214",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Chemistry/4.mp4",
+   "domain": "Chemistry",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_214-1",
+     "task_type": "multiple-choice",
+     "question": "What metal is most likely in the video?",
+     "options": [
+      "A. Fe",
+      "B. K",
+      "C. Ag",
+      "D. Li",
+      "E. Na"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_215",
+   "youtube_id": "mmvu_215",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Chemistry/4.mp4",
+   "domain": "Chemistry",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_215-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following best explains the chemical processes occurring and correctly identifies the substances involved?",
+     "options": [
+      "A. The metal is iron, which reacts slowly with water to produce hydrogen gas; the pink liquid is an acid-base indicator showing acidity due to the formation of iron(III) ions.",
+      "B. The metal is potassium, which reacts vigorously with water to produce potassium hydroxide and oxygen gas; the pink liquid is phenolphthalein indicating the formation of a basic solution.",
+      "C. The metal is silver, which does not react with water; the pink liquid is a dye added to visualize convection currents in the water.",
+      "D. The metal is lithium, which reacts moderately with water to produce lithium hydroxide and hydrogen gas; the pink liquid is phenolphthalein turning pink due to the basic solution formed.",
+      "E. The metal is sodium, which reacts with water to produce sodium hydroxide and hydrogen gas; the pink liquid is phenolphthalein indicating the formation of a basic solution."
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_222",
+   "youtube_id": "mmvu_222",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Neurobiology/10.mp4",
+   "domain": "Neurobiology",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_222-1",
+     "task_type": "multiple-choice",
+     "question": "Which disease could disrupt the action potential conduction way shown in the left neuron in this video?",
+     "options": [
+      "A. Multiple sclerosis",
+      "B. Schizophrenia",
+      "C. Amyotrophic lateral sclerosis",
+      "D. Dementia",
+      "E. Stroke"
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_252",
+   "youtube_id": "mmvu_252",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Mechanics/9.mp4",
+   "domain": "Mechanics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_252-1",
+     "task_type": "multiple-choice",
+     "question": "What measurement features are shown in the video? ",
+     "options": [
+      "A. Precision and stability",
+      "B. Linearity and sensitivity",
+      "C. Accuracy and precision",
+      "D. Accuracy and sensitivity",
+      "E. Stability and resolution"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_288",
+   "youtube_id": "mmvu_288",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electronics_and_Communication/7.mp4",
+   "domain": "Electronics and Communication",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_288-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following is true about this law related in this video?",
+     "options": [
+      "A. Its primary applications have shifted to other industries",
+      "B. It has only affected hardware development, not software",
+      "C. It's already been outdated and dead",
+      "D. It has greatly promoted the development of communication technology",
+      "E. It will continue to develop as originally envisioned"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_297",
+   "youtube_id": "mmvu_297",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Civil_Engineering/5.mp4",
+   "domain": "Civil Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_297-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following interventions would be best suited to prevent future events such as those shown in the video from occurring in the future?",
+     "options": [
+      "A. Installing horizontal drainage systems to reduce groundwater pressure within the slope.",
+      "B. Regrading the slope to a gentler angle by removing material from the upper sections.",
+      "C. Securing the cliff face with rock bolts and covering it with wire mesh to stabilize loose rocks.",
+      "D. Planting deep-rooted vegetation on the cliff face to reinforce the slope with root systems.",
+      "E. Diverting the road away from the cliff by constructing a tunnel through the mountain."
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_298",
+   "youtube_id": "mmvu_298",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Civil_Engineering/5.mp4",
+   "domain": "Civil Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_298-1",
+     "task_type": "multiple-choice",
+     "question": "What is the main reason for the phenomenon in the video?",
+     "options": [
+      "A. temperature",
+      "B. water",
+      "C. dynamite",
+      "D. human activity",
+      "E. gravity"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_317",
+   "youtube_id": "mmvu_317",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Civil_Engineering/6.mp4",
+   "domain": "Civil Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_317-1",
+     "task_type": "multiple-choice",
+     "question": "Which part of site exploration is shown in the video?",
+     "options": [
+      "A. Subsurface exploration in rocks",
+      "B. Geophysical surveys",
+      "C. Sampling in soils",
+      "D. Cone penetration testing",
+      "E. Hydrogeological testing"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_325",
+   "youtube_id": "mmvu_325",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electronics_and_Communication/8.mp4",
+   "domain": "Electronics and Communication",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_325-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the footage shown in the video, which of the following technical principles is crucial to the success of this experiment?",
+     "options": [
+      "A. The invention of the vacuum tube (thermionic valve) to amplify radio signals",
+      "B. The utilization of frequency modulation (FM) to reduce signal noise over long distances",
+      "C. The development of quartz crystal oscillators for precise frequency control",
+      "D. The use of long-wavelength radio waves that propagate via ground waves",
+      "E. The application of regenerative receivers to enhance signal detection sensitivity"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_333",
+   "youtube_id": "mmvu_333",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Biomedical_Engineering/5.mp4",
+   "domain": "Biomedical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_333-1",
+     "task_type": "multiple-choice",
+     "question": "Which biomedical application is most likely being illustrated in the video?",
+     "options": [
+      "A. Gold nanoparticles as carriers for gene therapy, delivering genetic material into cells.",
+      "B. Gold nanoparticles as contrast agents to enhance Magnetic Resonance Imaging (MRI).",
+      "C. Gold nanoparticles facilitating targeted chemotherapy by delivering drugs to tumor cells.",
+      "D. Gold nanoparticles promoting tissue regeneration through angiogenesis.",
+      "E. Gold nanoparticles used in photothermal ablation therapy to destroy tumor cells."
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_335",
+   "youtube_id": "mmvu_335",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Dentistry/2.mp4",
+   "domain": "Dentistry",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_335-1",
+     "task_type": "multiple-choice",
+     "question": "Determine the pathogenesis of the disease based on the video content?",
+     "options": [
+      "A. Viral infection causes damage to neuromuscular junction",
+      "B. Mitochondrial dysfunction impairs muscle contraction",
+      "C. Environmental pollutants directly damage nerve cells",
+      "D. Autoimmune disease",
+      "E. Chronic bacterial infection leading to progressive muscle degeneration"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_359",
+   "youtube_id": "mmvu_359",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electronics_and_Communication/10.mp4",
+   "domain": "Electronics and Communication",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_359-1",
+     "task_type": "multiple-choice",
+     "question": "Which characteristic of digital communication is shown in the video?",
+     "options": [
+      "A. Efficiency",
+      "B. Robustness",
+      "C. Optimality",
+      "D. Transparency",
+      "E. Randomness"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_379",
+   "youtube_id": "mmvu_379",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Art/4.mp4",
+   "domain": "Art",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_379-1",
+     "task_type": "multiple-choice",
+     "question": "What kind of len is best fit for the movie showed in the video?",
+     "options": [
+      "A. 600mm f8",
+      "B. 35mm f1.8",
+      "C. 35mm f8",
+      "D. 200mm f8",
+      "E. 300mm f8"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_392",
+   "youtube_id": "mmvu_392",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Dentistry/3.mp4",
+   "domain": "Dentistry",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_392-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following best explains the increased susceptibility to periodontitis in patients with the disease shown in the video?",
+     "options": [
+      "A. Inflammasome activation increases pro-inflammatory cytokines, worsening periodontal inflammation.",
+      "B. Hyperglycemia enhances oral bacterial proliferation, directly causing periodontal tissue destruction.",
+      "C. Insulin resistance reduces collagen synthesis, weakening periodontal support structures.",
+      "D. Oxidative stress from free radical accumulation in beta cells results in gingival tissue damage.",
+      "E. Sentinel proteins suppress immune cell function, leading to increased periodontal infections."
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_410",
+   "youtube_id": "mmvu_410",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Management/6.mp4",
+   "domain": "Management",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_410-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the video description, which of the following organizational cultures is most likely reflected by the company's environment?",
+     "options": [
+      "A. Hierarchy Culture, emphasizing formal structure and control.",
+      "B. Market Culture, focusing on competitiveness and achieving goals.",
+      "C. Clan Culture, promoting a family-like workplace with emphasis on collaboration.",
+      "D. Mechanistic Culture, characterized by rigid procedures and centralization.",
+      "E. Bureaucratic Culture, prioritizing rules and formalities."
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_413",
+   "youtube_id": "mmvu_413",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electromagnetism/21.mp4",
+   "domain": "Electromagnetism",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_413-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following statement about the video is true?",
+     "options": [
+      "A. The magnetic field induces eddy currents in the moving balls that create opposing magnetic fields, significantly damping their motion and reducing the efficiency of momentum transfer during collisions.",
+      "B. The conductive balls, moving through the magnetic field, experience Lorentz forces that accelerate them, compensating for any energy losses due to collisions and maintaining constant speed.",
+      "C. The magnetic field causes alignment of magnetic domains within the balls, converting some thermal energy into kinetic energy during collisions, thereby increasing the balls' speed after collisions.",
+      "D. Electromagnetic induction causes charge separation within the balls, generating electrostatic forces that repel the balls before contact, reducing kinetic energy loss during collisions.",
+      "E. The induced electromagnetic effects, such as eddy currents and magnetic forces, are minimal due to the low velocities and symmetry of the system, allowing the collisions to remain nearly elastic."
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_427",
+   "youtube_id": "mmvu_427",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Law/5.mp4",
+   "domain": "Law",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_427-1",
+     "task_type": "multiple-choice",
+     "question": "If the contractual obligations cannot be fulfilled due to the events showed in the video, whether the party need to bear the responsibility?",
+     "options": [
+      "A. No",
+      "B. Liability may vary depending on jurisdictional views on force majeure.",
+      "C. The party must prove due diligence to avoid liability.",
+      "D. It depends on the specific articles of the contract.",
+      "E. The party can be exempted from liability in some events in the video, but not in other events."
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_43",
+   "youtube_id": "mmvu_43",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Economics/0.mp4",
+   "domain": "Economics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_43-1",
+     "task_type": "multiple-choice",
+     "question": "What is the main economic purpose of the event shown in the video?",
+     "options": [
+      "A. Unify the political system and social system of member states",
+      "B. Develop a unified labor market across member states",
+      "C. Create a common currency for all member states",
+      "D. Eliminate trade barriers between member states and promote economic integration",
+      "E. Strengthen exchanges among member states in the fields of culture and education"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_431",
+   "youtube_id": "mmvu_431",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Literature/3.mp4",
+   "domain": "Literature",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_431-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the video narrative, which stage of Erik Erikson's theory of psychosocial development is most prominently illustrated?",
+     "options": [
+      "A. Trust vs. Mistrust",
+      "B. Autonomy vs. Shame and Doubt",
+      "C. Initiative vs. Guilt",
+      "D. Industry vs. Inferiority",
+      "E. Identity vs. Role Confusion"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_442",
+   "youtube_id": "mmvu_442",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electrical_Engineering/16.mp4",
+   "domain": "Electrical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_442-1",
+     "task_type": "multiple-choice",
+     "question": "What is the explanation of the shown phenomenon?",
+     "options": [
+      "A. Because the plastic rod is charged, after direct contact with the iron pieces, the iron pieces acquire opposite charges, causing them to attract each other.",
+      "B. Because the plastic rod is charged and is not in direct contact with the iron pieces, the iron pieces are inductively charged and carry the same charge and repel each other.",
+      "C. Because the air ambient temperature is high, the iron sheets expand and separate when heated.",
+      "D. Because the plastic rod has a high temperature, the heat is transferred to the iron sheets causing them to expand and separate.",
+      "E. Because the plastic rod is magnetized, and when brought near the iron pieces, induces magnetic forces causing the iron pieces to attract each other."
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_448",
+   "youtube_id": "mmvu_448",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Law/6.mp4",
+   "domain": "Law",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_448-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following statements best describes the legal nature of the video protagonist's behavior under the principles of contract law?",
+     "options": [
+      "A. The protagonist's call for bids is an **invitation to treat**, and each bid from the bidders is an **offer**.",
+      "B. The protagonist's call for bids is an **offer**, and each bid from the bidders is an **acceptance**.",
+      "C. The protagonist's starting price constitutes a **firm offer** that cannot be revoked.",
+      "D. The protagonist's fall of the hammer signifies a **counter-offer** to the highest bid.",
+      "E. The protagonist is **obligated to accept the highest bid** once bidding has started."
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_46",
+   "youtube_id": "mmvu_46",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Mechanics/3.mp4",
+   "domain": "Mechanics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_46-1",
+     "task_type": "multiple-choice",
+     "question": "How does the kinetic energy of the system in the video changes?",
+     "options": [
+      "A. Larger",
+      "B. Keep same",
+      "C. Larger first, then smaller",
+      "D. Smaller",
+      "E. None of the above"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_471",
+   "youtube_id": "mmvu_471",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Computer_Science/21.mp4",
+   "domain": "Computer Science",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_471-1",
+     "task_type": "multiple-choice",
+     "question": "What kind of search algorithm is used in the video of binary search tree?",
+     "options": [
+      "A. sequential search",
+      "B. iterative deepening search",
+      "C. binary search",
+      "D. breadth first search",
+      "E. depth first search"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_475",
+   "youtube_id": "mmvu_475",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Pharmacy/14.mp4",
+   "domain": "Pharmacy",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_475-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the content of the video, which of the following medications can be used for the emergency treatment of the symptoms exhibited by the individual in the video?",
+     "options": [
+      "A. Hydrocortisone",
+      "B. Diphenhydramine",
+      "C. Loratadine",
+      "D. Lorazepam",
+      "E. Atropine"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_476",
+   "youtube_id": "mmvu_476",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Basic_Medicine/12.mp4",
+   "domain": "Basic Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_476-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following growth factors/cytokines is NOT involved in the process in the vedio?",
+     "options": [
+      "A. EGF",
+      "B. VEGF",
+      "C. CD2AP",
+      "D. IL-6",
+      "E. PDGF"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_482",
+   "youtube_id": "mmvu_482",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Geography/9.mp4",
+   "domain": "Geography",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_482-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following geographic factors most significantly contributed to the extent of inland flooding observed during the event?",
+     "options": [
+      "A. The broad and low-lying coastal plains of the region, which allowed tsunami waves to travel far inland",
+      "B. The steep mountainous terrain immediately adjacent to the coastline, which funneled waves into narrow valleys",
+      "C. The dense urban infrastructure along the coast, which amplified the tsunami's wave energy",
+      "D. The occurrence of the tsunami during high tide, increasing the overall sea level",
+      "E. The location of the region within a sheltered bay, which concentrated the tsunami waves"
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_489",
+   "youtube_id": "mmvu_489",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Thermodynamics/4.mp4",
+   "domain": "Thermodynamics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_489-1",
+     "task_type": "multiple-choice",
+     "question": "What kind of heat transfer phenomenon occurs in the video?",
+     "options": [
+      "A. Thermal radiation. Heat is transferred from the paper to the outside world.",
+      "B. Thermal convection. Heat is transferred from the outside to the paper.",
+      "C. Heat conduction. Heat is transferred from the paper to the outside world.",
+      "D. Thermal radiation. Heat is transferred from the outside to the paper.",
+      "E. Thermal convection. Heat is transferred from the paper to the outside world."
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_495",
+   "youtube_id": "mmvu_495",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Computer_Science/23.mp4",
+   "domain": "Computer Science",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_495-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following operations or data structures is most accurately being depicted in the animation?",
+     "options": [
+      "A. Insertion into an AVL Tree",
+      "B. Breadth-First Search (BFS) traversal of a binary tree",
+      "C. Construction of a Complete Binary Heap",
+      "D. Depth-First Search (DFS) traversal of a binary tree",
+      "E. Insertion into a Red-Black Tree"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_510",
+   "youtube_id": "mmvu_510",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Biomedical_Engineering/12.mp4",
+   "domain": "Biomedical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_510-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the video, which of the following technologies is primarily being utilized?",
+     "options": [
+      "A. Stem cell transplantation to replace damaged heart tissue",
+      "B. Gene therapy using viral vectors to deliver functional genes",
+      "C. Activation of regenerative genes using CRISPR activation (CRISPRa) technology",
+      "D. Suppression of harmful genes using RNA interference (RNAi)",
+      "E. Implantation of bioengineered tissue scaffolds to support heart tissue growth"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_518",
+   "youtube_id": "mmvu_518",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Economics/8.mp4",
+   "domain": "Economics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_518-1",
+     "task_type": "multiple-choice",
+     "question": "What is the main reason for the debt crisis in the region as shown in the video?",
+     "options": [
+      "A. Tight monetary policy suppresses consumption",
+      "B. The rapid-growing economy and a fiscal surplus",
+      "C. Uneven development among members and accumulated fiscal deficits",
+      "D. The unified monetary system enhances policy coordination",
+      "E. Reduced investment in infrastructure leading to economic stagnation"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_536",
+   "youtube_id": "mmvu_536",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electrical_Engineering/21.mp4",
+   "domain": "Electrical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_536-1",
+     "task_type": "multiple-choice",
+     "question": "What energy conversion process occurs in the video?",
+     "options": [
+      "A. No electrical energy is produced when the strings are plucked.",
+      "B. All the mechanical energy generated by plucking the strings is converted into heat energy.",
+      "C. Thermal energy in the air is converted into electrical energy.",
+      "D. Electrical energy from the electric guitar speaker is converted into sound energy.",
+      "E. The mechanical energy generated by plucking the strings is converted into sound energy and heat energy."
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_545",
+   "youtube_id": "mmvu_545",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Literature/4.mp4",
+   "domain": "Literature",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_545-1",
+     "task_type": "multiple-choice",
+     "question": "The linguist in this video is the very first who came up with this theory ,who is he?",
+     "options": [
+      "A. Benjamin Whorf",
+      "B. Noam Chomsky",
+      "C. Eric Lenneberg",
+      "D. Roman Jakobson",
+      "E. Ferdinand de Saussure"
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_563",
+   "youtube_id": "mmvu_563",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electromagnetism/24.mp4",
+   "domain": "Electromagnetism",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_563-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following best explains the behavior observed in the circuit?",
+     "options": [
+      "A. The capacitor charges instantaneously when the switch is closed, and the light bulb operates independently from the capacitor.",
+      "B. The capacitor charges through the light bulb, which acts as a resistor, causing a gradual increase in voltage across the capacitor while the bulb lights up then goes out during the charging process.",
+      "C. The capacitor discharges through the light bulb when the switch is closed, resulting in a decreasing voltage across the capacitor and causing the bulb to light up due to the discharge current.",
+      "D. The capacitor and the light bulb are connected in parallel, and the capacitor charges directly from the battery without affecting the light bulb's operation.",
+      "E. The capacitor charges when the switch is opened due to a sudden change in the magnetic field, and the light bulb lights up because of transient currents in the circuit."
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_565",
+   "youtube_id": "mmvu_565",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Materials_Science/8.mp4",
+   "domain": "Materials Science",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_565-1",
+     "task_type": "multiple-choice",
+     "question": "How many degrees of freedom are there in the NDT process?",
+     "options": [
+      "A. Nine",
+      "B. Seven",
+      "C. Six",
+      "D. Eight",
+      "E. Five"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_570",
+   "youtube_id": "mmvu_570",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Basic_Medicine/16.mp4",
+   "domain": "Basic Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_570-1",
+     "task_type": "multiple-choice",
+     "question": "What is this disease based on the typical symptoms of a common disease shown in the video?",
+     "options": [
+      "A. Coronary Heart Disease",
+      "B. Hypertension",
+      "C. Parkinson's disease",
+      "D. Chronic Kidney Disease",
+      "E. Hyperglycemia"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_574",
+   "youtube_id": "mmvu_574",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Thermodynamics/7.mp4",
+   "domain": "Thermodynamics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_574-1",
+     "task_type": "multiple-choice",
+     "question": "Can the wheel rotate for a longer period of time and why?",
+     "options": [
+      "A. No. Because the water in the bottle absorbs the energy of the wheel.",
+      "B. No. Because there is no external source of energy for the wheel.",
+      "C. Yes. Because the water below provides energy to the wheel.",
+      "D. Yes. Because wind energy is converted into mechanical energy of the wheel.",
+      "E. Yes. Because electrical energy is converted into mechanical energy of the wheel."
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_579",
+   "youtube_id": "mmvu_579",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Computer_Science/31.mp4",
+   "domain": "Computer Science",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_579-1",
+     "task_type": "multiple-choice",
+     "question": "What is the worst-case time complexity of this algorithm?",
+     "options": [
+      "A. O(n)",
+      "B. O(n log n)",
+      "C. O(log n)",
+      "D. O(n\u00b2)",
+      "E. O(n\u00b3)"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_582",
+   "youtube_id": "mmvu_582",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Basic_Medicine/17.mp4",
+   "domain": "Basic Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_582-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following categories does the disease shown in the video belong to?",
+     "options": [
+      "A. Syndrome",
+      "B. Neoplasia",
+      "C. Malformation",
+      "D. Disruption",
+      "E. Degeneration"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_588",
+   "youtube_id": "mmvu_588",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Chemistry/7.mp4",
+   "domain": "Chemistry",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_588-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the observations in the video, which element is most likely involved?",
+     "options": [
+      "A. Sodium (Na)",
+      "B. Magnesium (Mg)",
+      "C. Lithium (Li)",
+      "D. Aluminum (Al)",
+      "E. Iron (Fe)"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_60",
+   "youtube_id": "mmvu_60",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Preventive_Medicine/1.mp4",
+   "domain": "Preventive Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_60-1",
+     "task_type": "multiple-choice",
+     "question": "Considering the environmental conditions shown in the video, which of the following pathogens is the most likely cause of this outbreak?",
+     "options": [
+      "A. Hepatitis A virus",
+      "B. Hepatitis E virus",
+      "C. Hepatitis B virus",
+      "D. Leptospira interrogans",
+      "E. Schistosoma haematobium"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_613",
+   "youtube_id": "mmvu_613",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Art/9.mp4",
+   "domain": "Art",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_613-1",
+     "task_type": "multiple-choice",
+     "question": "Which cinematographic technique is most prominently used to create the film's visual style?",
+     "options": [
+      "A. High-key lighting with wide depth of field to convey a cheerful atmosphere",
+      "B. Handheld camera with shaky movements to increase realism",
+      "C. Use of wide-angle lenses and deep focus to emphasize the environment",
+      "D. Low-key lighting with shallow depth of field to create a sense of intimacy and tension",
+      "E. Time-lapse photography to depict the passage of time"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_643",
+   "youtube_id": "mmvu_643",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Geography/11.mp4",
+   "domain": "Geography",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_643-1",
+     "task_type": "multiple-choice",
+     "question": "What kind of effect is showed in the video?",
+     "options": [
+      "A. Lever effect",
+      "B. Greenhouse effect",
+      "C. Butterfly effect",
+      "D. Doppler effect",
+      "E. Amplification effect"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_645",
+   "youtube_id": "mmvu_645",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Geography/12.mp4",
+   "domain": "Geography",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_645-1",
+     "task_type": "multiple-choice",
+     "question": "What phenomenon of exercise is reflected in the video? ",
+     "options": [
+      "A. Tidal wobble",
+      "B. Geomagnetic wobble",
+      "C. Nutation wobble",
+      "D. Precession wobble",
+      "E. Chandler wobble"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_664",
+   "youtube_id": "mmvu_664",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Mechanical_Engineering/23.mp4",
+   "domain": "Mechanical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_664-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following modifications would decrease the first natural frequency of vibrations in the video while simultaneously increasing the maximum bending stress at the fixed end during deflection?",
+     "options": [
+      "A. Decrease the overhanging length and increase the thickness of the ruler.",
+      "B. Increase the overhanging length and decrease the density of the ruler's material.",
+      "C. Increase the overhanging length and increase the width of the ruler.",
+      "D. Increase the overhanging length and decrease the thickness of the ruler.",
+      "E. Decrease the overhanging length and increase the density of the ruler's material."
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_679",
+   "youtube_id": "mmvu_679",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Biomedical_Engineering/16.mp4",
+   "domain": "Biomedical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_679-1",
+     "task_type": "multiple-choice",
+     "question": "What biomaterial is shown in the video?",
+     "options": [
+      "A. Adipose cell",
+      "B. Keratin",
+      "C. DNA adjuvant",
+      "D. Collagen",
+      "E. Bioplastics"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_683",
+   "youtube_id": "mmvu_683",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Pharmacy/21.mp4",
+   "domain": "Pharmacy",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_683-1",
+     "task_type": "multiple-choice",
+     "question": "What method is shown in the video?",
+     "options": [
+      "A. Intramuscular injection",
+      "B. Mucosal administration",
+      "C. Transdermal administration",
+      "D. Inhalation administration",
+      "E. Intravenous injection"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_69",
+   "youtube_id": "mmvu_69",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Management/1.mp4",
+   "domain": "Management",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_69-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the video description, which of the following strategies is the company most likely adopting?",
+     "options": [
+      "A. Global Standardization Strategy",
+      "B. Transnational Strategy",
+      "C. Localization Strategy",
+      "D. Multi-Domestic Strategy",
+      "E. Export Strategy"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_692",
+   "youtube_id": "mmvu_692",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Preventive_Medicine/9.mp4",
+   "domain": "Preventive Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_692-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following diseases is the most likely cause of this condition?",
+     "options": [
+      "A. Brucellosis",
+      "B. Rabies",
+      "C. Toxoplasmosis",
+      "D. Leptospirosis",
+      "E. Anthrax"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_700",
+   "youtube_id": "mmvu_700",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Pharmacy/22.mp4",
+   "domain": "Pharmacy",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_700-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following drugs can suppress the symptoms in the video?",
+     "options": [
+      "A. Glycopyrrolate",
+      "B. Amoxicillin",
+      "C. Ibuprofen",
+      "D. Aspirin",
+      "E. Lisinopril"
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_708",
+   "youtube_id": "mmvu_708",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Biology/7.mp4",
+   "domain": "Biology",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_708-1",
+     "task_type": "multiple-choice",
+     "question": "Which combination of specialized cells and structures allows the bahavior of the animal?",
+     "options": [
+      "A. Melanophores and neuromasts",
+      "B. Iridophores and statocysts",
+      "C. Photophores and hydrostatic skeleton",
+      "D. Chromatophores and dermal papillae",
+      "E. Melanocytes and osteoderms"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_718",
+   "youtube_id": "mmvu_718",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Thermodynamics/9.mp4",
+   "domain": "Thermodynamics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_718-1",
+     "task_type": "multiple-choice",
+     "question": "Considering thermodynamic principles, which of the following properties must the red liquid possess to enable this continuous cycling behavior in the apparatus?",
+     "options": [
+      "A. High viscosity to resist flow and enhance thermal conductivity.",
+      "B. Low specific heat capacity to rapidly change temperature with small heat input.",
+      "C. High boiling point to remain liquid under heating and prevent vaporization.",
+      "D. Minimal coefficient of thermal expansion to maintain volume despite temperature changes.",
+      "E. Low boiling point and high coefficient of thermal expansion to vaporize and expand readily with small heat input."
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_722",
+   "youtube_id": "mmvu_722",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Basic_Medicine/21.mp4",
+   "domain": "Basic Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_722-1",
+     "task_type": "multiple-choice",
+     "question": "There are four aspects of a disease process that form the core of pathology. Which of these does the video show? ",
+     "options": [
+      "A. Pathogenesis",
+      "B. Diagnosis",
+      "C. Etiology",
+      "D. Prognosis",
+      "E. Morphologic changes"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_736",
+   "youtube_id": "mmvu_736",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Chemistry/9.mp4",
+   "domain": "Chemistry",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_736-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following best explains the reactions in the video?",
+     "options": [
+      "A. The solid is magnesium; it reacts with water producing hydrogen gas and magnesium dihydroxide, and the liquid in the beaker is an acid-base indicator turning color indicating a basic solution.",
+      "B. The solid is sodium; it reacts with water producing hydrogen gas and sodium hydroxide, and the liquid in the beaker is acid-base indicator indicating a basic solution.",
+      "C. The solid is zinc; it reacts slowly with water producing hydrogen gas, and the liquid in the beaker is an indicator showing the formation of a neutral solution.",
+      "D. The solid is phosphorus; it reacts with water producing phosphine gas, and the liquid in the beaker indicates the presence of a phosphorous acid.",
+      "E. The solid is iron; it does not react significantly with water, and the liquid in the beaker is an indicator detecting iron ions in solution."
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_738",
+   "youtube_id": "mmvu_738",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Materials_Science/10.mp4",
+   "domain": "Materials Science",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_738-1",
+     "task_type": "multiple-choice",
+     "question": "Which is incorrect about the shown process?",
+     "options": [
+      "A. The temperature at point T3 is always the highest",
+      "B. The ambient temperature greatly influences the shown process",
+      "C. Temperature of the prepreg during the process not exceeding 100 degrees Celsius",
+      "D. No gas emissions occur during the process",
+      "E. The mold is made of ceramic material to enhance oxidation resistance"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_744",
+   "youtube_id": "mmvu_744",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Modern_Physics/13.mp4",
+   "domain": "Modern Physics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_744-1",
+     "task_type": "multiple-choice",
+     "question": "From Earth, one of the figures, A or B, remains stationary, while the other moves at 0.8 times the speed of light (0.8c). If B's stopwatch shows that 1 hour has passed, how much time has elapsed on A's stopwatch due to the time dilation effect in special relativity?",
+     "options": [
+      "A. 0.6 hours",
+      "B. 0.8 hours",
+      "C. 1.0 hour",
+      "D. 1.25 hours",
+      "E. 1.67 hours"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_747",
+   "youtube_id": "mmvu_747",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Clinical_Medicine/24.mp4",
+   "domain": "Clinical Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_747-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the immune response and symptoms demonstrated in the video, and considering the underlying immune mechanisms, which interleukin plays a dominant role in this process and finally contributes to the symptoms?",
+     "options": [
+      "A. Interleukin-2 (IL-2)",
+      "B. Interleukin-4 (IL-4)",
+      "C. Interleukin-5 (IL-5)",
+      "D. Interleukin-10 (IL-10)",
+      "E. Interleukin-12 (IL-12)"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_748",
+   "youtube_id": "mmvu_748",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Modern_Physics/14.mp4",
+   "domain": "Modern Physics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_748-1",
+     "task_type": "multiple-choice",
+     "question": "Which role the right thing at the start of the video plays in the experiment later?",
+     "options": [
+      "A. Reference object",
+      "B. Real image",
+      "C. Apparent image",
+      "D. Control variable",
+      "E. Virtual image"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_762",
+   "youtube_id": "mmvu_762",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Mechanical_Engineering/24.mp4",
+   "domain": "Mechanical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_762-1",
+     "task_type": "multiple-choice",
+     "question": "In what directions can the AGV in the video travel?",
+     "options": [
+      "A. cannot be seen from the video",
+      "B. bidirectional",
+      "C. omnidirectional",
+      "D. unidirectional",
+      "E. circular"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_766",
+   "youtube_id": "mmvu_766",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Art/12.mp4",
+   "domain": "Art",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_766-1",
+     "task_type": "multiple-choice",
+     "question": "Which aspect ratio would be most appropriate for displaying the scene described?",
+     "options": [
+      "A. 1.37:1 (Standard 4:3)",
+      "B. 2.35:1 (CinemaScope Widescreen)",
+      "C. 1.85:1 (Modern Widescreen)",
+      "D. 16:9 (HDTV Standard)",
+      "E. 2:1 (Univisium)"
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_778",
+   "youtube_id": "mmvu_778",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Economics/12.mp4",
+   "domain": "Economics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_778-1",
+     "task_type": "multiple-choice",
+     "question": "The scene depicted in the video is most likely to occur in which stage of the economic cycle?",
+     "options": [
+      "A. expansion",
+      "B. trough",
+      "C. stagnation",
+      "D. contraction",
+      "E. recession"
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_780",
+   "youtube_id": "mmvu_780",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Economics/12.mp4",
+   "domain": "Economics",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_780-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the urban scene depicted in the video, an economic analyst is preparing a forecast. Considering these observations, which of the following is the analyst most likely to adjust upward in their economic model, and which sector is expected to benefit the most from this adjustment?",
+     "options": [
+      "A. Lower inflation expectations; Basic Materials sector.",
+      "B. Higher consumer confidence levels; Consumer Discretionary sector.",
+      "C. Increased unemployment rates; Healthcare sector.",
+      "D. Decreased GDP growth forecasts; Utilities sector.",
+      "E. Anticipated interest rate cuts; Financial Services sector."
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_796",
+   "youtube_id": "mmvu_796",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Management/13.mp4",
+   "domain": "Management",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_796-1",
+     "task_type": "multiple-choice",
+     "question": " Based on the video, which management approach is primarily demonstrated by the office staff's behavior?",
+     "options": [
+      "A. Bureaucratic Management emphasizing hierarchical authority and strict adherence to rules.",
+      "B. Human Relations Management focusing on employee well-being and interpersonal relationships.",
+      "C. Contingency Management adapting organizational practices based on situational needs.",
+      "D. Scientific Management aiming for efficiency through task standardization and simplification.",
+      "E. Transformational Leadership inspiring and motivating employees toward a shared vision."
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_797",
+   "youtube_id": "mmvu_797",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Management/13.mp4",
+   "domain": "Management",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_797-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the video, which management approach would BEST enable the staff to consider situational variables and adjust their behaviors?",
+     "options": [
+      "A. Scientific Management Theory, emphasizing task optimization and standardization to increase efficiency.",
+      "B. Human Relations Approach, highlighting the importance of employee morale and interpersonal relationships among staff.",
+      "C. Transactional Leadership, centered on exchanges between leaders and followers to meet established goals through rewards and punishments.",
+      "D. Total Quality Management (TQM), advocating continuous improvement and customer satisfaction through employee involvement.",
+      "E. Contingency Management Theory, suggesting that managerial actions should adapt to the particulars of each situation."
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_802",
+   "youtube_id": "mmvu_802",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Biology/8.mp4",
+   "domain": "Biology",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_802-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the video, which of the following best explains the reason of the shown abnormality?",
+     "options": [
+      "A. DNA replication errors causes genetic mutations, which leads to the shown abnormality.",
+      "B. The error of aminoacyl tRNA synthetase (aaRS) in translation period results in the production of abnormal nucleic acids that interfere with protein synthesis.",
+      "C. The additional chromosome causes an overexpression of certain genes, leading to an imbalance of proteins that regulate development.",
+      "D. The additional chromosome causes a disruption in the regulation of cell division, leading to an overproduction of certain proteins that interfere with normal cellular function and development.",
+      "E. The surplus genetic material leads to excessive lipid accumulation, altering cell membrane composition."
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_81",
+   "youtube_id": "mmvu_81",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electromagnetism/9.mp4",
+   "domain": "Electromagnetism",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_81-1",
+     "task_type": "multiple-choice",
+     "question": "Why is aluminum foil attracted to the rod in the video?",
+     "options": [
+      "A. The aluminum foil becomes charged when rubbed against the cloth, attracting the rod.",
+      "B. The aluminum foil is charged, the rod is not, and they attract each other.",
+      "C. The aluminum foil and the rod have different charges and they attract each other.",
+      "D. The aluminum foil contains water and has surface tension when it comes into contact with the rod.",
+      "E. The rod becomes charged when rubbed against the cloth, attracting the aluminum foil."
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_821",
+   "youtube_id": "mmvu_821",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Clinical_Medicine/28.mp4",
+   "domain": "Clinical Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_821-1",
+     "task_type": "multiple-choice",
+     "question": "In the event depicted in the video, an individual experiences changes in body fluids after consuming certain foods. To counteract this change, which physiological mechanism is primarily activated to promote the restoration of homeostasis?",
+     "options": [
+      "A. Increased secretion of antidiuretic hormone (vasopressin)",
+      "B. Release of atrial natriuretic peptide from the cardiac atria",
+      "C. Enhanced release of aldosterone from the adrenal cortex",
+      "D. Secretion of renin from the juxtaglomerular cells in the kidneys",
+      "E. Production of angiotensin II via the renin-angiotensin system"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_840",
+   "youtube_id": "mmvu_840",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Biology/9.mp4",
+   "domain": "Biology",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_840-1",
+     "task_type": "multiple-choice",
+     "question": "What coloration strategy did the animal switch to?",
+     "options": [
+      "A. Batesian mimicry",
+      "B. Camouflage",
+      "C. Aposematism",
+      "D. Countershading",
+      "E. Mullerian mimicry"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_85",
+   "youtube_id": "mmvu_85",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electronics_and_Communication/1.mp4",
+   "domain": "Electronics and Communication",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_85-1",
+     "task_type": "multiple-choice",
+     "question": "According to the video, which distribution does the spectrum gradually obey?",
+     "options": [
+      "A. Gaussian",
+      "B. Uniform",
+      "C. Periodical",
+      "D. Lorentzian",
+      "E. Poisson"
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_883",
+   "youtube_id": "mmvu_883",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Literature/10.mp4",
+   "domain": "Literature",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_883-1",
+     "task_type": "multiple-choice",
+     "question": "Watch  letters in the video. Choose the correct one from the following options.",
+     "options": [
+      "A. They evolved into the modern letters by completely abandoning the original symbols.",
+      "B. The original system could represent both consonants and vowels effectively.",
+      "C. They influenced English alphabets through direct inheritance.",
+      "D. The Chinese increased the number of consonant symbols in this alphabet system.",
+      "E. The number of these letters limits the expression ability of the system, but simplifies the learning process."
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_887",
+   "youtube_id": "mmvu_887",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Biomedical_Engineering/23.mp4",
+   "domain": "Biomedical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_887-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following best explains why the shown operation is effective?",
+     "options": [
+      "A. Because it inactivates prions by denaturing their protein structure.",
+      "B. Because it kills microorganisms by dehydrating their cytoplasm.",
+      "C. Because it destroys bacteria through coagulation of proteins caused by moist heat under pressure.",
+      "D. Because it removes all organic contaminants by oxidizing them at high temperatures.",
+      "E. Because it sterilizes equipment with the appropriate irradiation, high temperature and high pressure."
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_889",
+   "youtube_id": "mmvu_889",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Preventive_Medicine/13.mp4",
+   "domain": "Preventive Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_889-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following organisms is most likely responsible for their illness?",
+     "options": [
+      "A. Schistosoma mansoni",
+      "B. Hepatitis E virus",
+      "C. Dengue virus",
+      "D. Salmonella typhi",
+      "E. Plasmodium vivax"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_899",
+   "youtube_id": "mmvu_899",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Electrical_Engineering/31.mp4",
+   "domain": "Electrical Engineering",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_899-1",
+     "task_type": "multiple-choice",
+     "question": "What is the purpose of this design?",
+     "options": [
+      "A. Because it allows the plug to be inserted more easily in low-light conditions, improving user convenience.",
+      "B. Because it ensures that the plug only fits into specially designed outlets, preventing use with incompatible electrical systems.",
+      "C. Because it is intended to prevent children from inserting objects into outlets, enhancing child safety.",
+      "D. Because it indicates that the plug is intended for use with three-phase power systems commonly found in industrial settings, which has higher efficiency and higher power density.",
+      "E. Because it ensures that the plug can only be inserted in one orientation, maintaining correct hot and neutral connections to prevent potential shock hazards."
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_90",
+   "youtube_id": "mmvu_90",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Materials_Science/2.mp4",
+   "domain": "Materials Science",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_90-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following statements is not true about automated manufacturing techniques for carbon fiber tows?",
+     "options": [
+      "A. The laid carbon fiber bundles are approximately homogeneous",
+      "B. Automated systems can detect defects in real time",
+      "C. The two laying processes take approximately the same amount of time.",
+      "D. Even speed at all times during production",
+      "E. Direction can be changed"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_921",
+   "youtube_id": "mmvu_921",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Geography/14.mp4",
+   "domain": "Geography",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_921-1",
+     "task_type": "multiple-choice",
+     "question": "Based on the phenomenon described in the video, which of the following is best explained?",
+     "options": [
+      "A. High pressure in the subtropics",
+      "B. Global sea level rise",
+      "C. Intensification of land desertification",
+      "D. Formation of the Himalayas",
+      "E. Formation of trade winds near the equator"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_940",
+   "youtube_id": "mmvu_940",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Astronomy/4.mp4",
+   "domain": "Astronomy",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_940-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following concepts is illustrated in the video?",
+     "options": [
+      "A. Newton's Law of Universal Gravitation",
+      "B. The Big Bang",
+      "C. Kepler's laws",
+      "D. General Theory of Relativity",
+      "E. Gravitational Waves"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_942",
+   "youtube_id": "mmvu_942",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Astronomy/5.mp4",
+   "domain": "Astronomy",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_942-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following phenomenons is being shown in the video?",
+     "options": [
+      "A. Supermoon",
+      "B. Changing of lunar phases",
+      "C. Solar eclipse",
+      "D. Lunar eclipse",
+      "E. Tidal locking"
+     ],
+     "answer": "D"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_944",
+   "youtube_id": "mmvu_944",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Astronomy/5.mp4",
+   "domain": "Astronomy",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_944-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following phenomenons can people on the earth see in the video?",
+     "options": [
+      "A. Total lunar eclipse",
+      "B. Partial lunar eclipse",
+      "C. Supermoon",
+      "D. Total solar eclipse",
+      "E. Partial solar eclipse"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_948",
+   "youtube_id": "mmvu_948",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Astronomy/7.mp4",
+   "domain": "Astronomy",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_948-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following describes the phenomenon shown in the video?",
+     "options": [
+      "A. Gravitational microlensing",
+      "B. Tidal Disruption Events (TDEs)",
+      "C. Supernova",
+      "D. Variable Stars",
+      "E. Solar eclipse"
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_952",
+   "youtube_id": "mmvu_952",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Dentistry/5.mp4",
+   "domain": "Dentistry",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_952-1",
+     "task_type": "multiple-choice",
+     "question": "Which of the following surgeries is demonstrated in the video?",
+     "options": [
+      "A. Tooth extraction",
+      "B. Maxillofacial surgery",
+      "C. Root canal surgery",
+      "D. Periodontal surgery",
+      "E. Gum contouring or gingivectomy"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_955",
+   "youtube_id": "mmvu_955",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Dentistry/6.mp4",
+   "domain": "Dentistry",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_955-1",
+     "task_type": "multiple-choice",
+     "question": "The shown disease requires a(n) _______ surgery for effective treatment.",
+     "options": [
+      "A. Dental filling",
+      "B. Crown placement",
+      "C. Periodontal therapy",
+      "D. Apicoectomy",
+      "E. root canal surgery"
+     ],
+     "answer": "E"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_957",
+   "youtube_id": "mmvu_957",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/History/0.mp4",
+   "domain": "History",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_957-1",
+     "task_type": "multiple-choice",
+     "question": "The building shown in the video represents a significant historical and political symbol. Based on its construction year, what major event was it directly associated with?",
+     "options": [
+      "A. The start of the Korean War",
+      "B. The construction of the Berlin Wall",
+      "C. The signing of the Treaty of Versailles",
+      "D. The establishment of NATO",
+      "E. The fall of the Soviet Union"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_959",
+   "youtube_id": "mmvu_959",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/History/1.mp4",
+   "domain": "History",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_959-1",
+     "task_type": "multiple-choice",
+     "question": "The objects shown in the video indicate that they come from a certain historical period, judging by their artistic style and cultural connotations. Which period does the exhibition most likely represent?",
+     "options": [
+      "A. Old Kingdom",
+      "B. Middle Kingdom",
+      "C. New Kingdom",
+      "D. Predynastic Period",
+      "E. First Intermediate Period"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_963",
+   "youtube_id": "mmvu_963",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/History/3.mp4",
+   "domain": "History",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_963-1",
+     "task_type": "multiple-choice",
+     "question": "The war map in the animation illustrates a prolonged conflict culminating in a decisive battle. One year after this final battle, which significant naval engagement took place, altering the course of the war?",
+     "options": [
+      "A. Battle of Mylae",
+      "B. Battle of Salamis",
+      "C. Battle of Trafalgar",
+      "D. Battle of Midway",
+      "E. Battle of Tsushima"
+     ],
+     "answer": "A"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_965",
+   "youtube_id": "mmvu_965",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/History/4.mp4",
+   "domain": "History",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_965-1",
+     "task_type": "multiple-choice",
+     "question": "The animation highlights a historical crrisis that unexpectedly contributed to a region\u2019s economic and intellectual rise. Which event played this role?",
+     "options": [
+      "A. The Hundred Years\u2019 War",
+      "B. The Fall of Constantinople",
+      "C. The Black Death",
+      "D. The Protestant Reformation",
+      "E. The Reconquista"
+     ],
+     "answer": "C"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_996",
+   "youtube_id": "mmvu_996",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Biology/6.mp4",
+   "domain": "Biology",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_996-1",
+     "task_type": "multiple-choice",
+     "question": "What hypothesis does the video elaborate on mitochondria's origin?",
+     "options": [
+      "A. ox-tox hypothesis",
+      "B. endosymbiosis hypothesis",
+      "C. fusion hypothesis",
+      "D. autogenous hypothesis",
+      "E. hydrogen hypothesis"
+     ],
+     "answer": "B"
+    }
+   ]
+  },
+  {
+   "video_key": "mmvu_997",
+   "youtube_id": "mmvu_997",
+   "url": "https://huggingface.co/datasets/yale-nlp/MMVU/resolve/main/videos/Clinical_Medicine/27.mp4",
+   "domain": "Clinical Medicine",
+   "sub_category": "multiple-choice",
+   "duration_class": "n/a",
+   "duration_s": null,
+   "questions": [
+    {
+     "question_id": "mmvu_997-1",
+     "task_type": "multiple-choice",
+     "question": "What is the function of the kidney shown in the video?",
+     "options": [
+      "A. Secretion of hormones",
+      "B. Filtration function",
+      "C. Ion exchange regulation",
+      "D. Reabsorption function",
+      "E. Regulation of blood pressure"
+     ],
+     "answer": "B"
+    }
+   ]
+  }
+ ]
+}
