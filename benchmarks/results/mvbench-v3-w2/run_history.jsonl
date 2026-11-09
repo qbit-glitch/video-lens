@@ -1,0 +1,1 @@
+{"started": "2026-11-09T08:33:48+00:00", "done": 182, "skipped": 250, "failed": 0, "paused_seconds": 0.0, "stopped_reason": "finished", "elapsed_s": 359.3342180000618, "method_failures": 0, "budget_s": 3600.0, "isolation_check": {"ok": true, "arms": ["uniform_speech", "video_lens"], "locations": ["home", "other_video", "repo", "results"], "leaked": []}}
