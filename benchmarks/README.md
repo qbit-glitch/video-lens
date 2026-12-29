@@ -84,3 +84,43 @@ claims, and the limitations. A `PARTIAL` banner means the run did not finish.
 
 Large files (videos, frames, caches) live in `benchmarks/work/` (git-ignored). Committed:
 `selection.json`, `split.json`, `freeze.json`, `results.jsonl`, `report.md`, `results.csv`.
+
+## Datasets and citations
+
+The questions, answer options and answers under `benchmarks/results/*/selection.json` are
+copied from the benchmarks below, and the videos are fetched from their original hosts at run
+time. They are **not** covered by this repository's MIT license: they remain the work of the
+original authors and keep the original terms. If you use these results, cite the original papers.
+
+| Dataset | Source | Terms stated by the authors |
+|---|---|---|
+| Video-MME | [MME-Benchmarks/Video-MME](https://github.com/MME-Benchmarks/Video-MME), data via `lmms-eval/Video-MME` | Academic research only; commercial use in any form is prohibited; video copyright belongs to the video owners. |
+| MVBench | [OpenGVLab/MVBench](https://huggingface.co/datasets/OpenGVLab/MVBench) | Dataset card: MIT; video copyright belongs to the original creators or platforms, academic research use only. |
+| MMVU | [yale-nlp/MMVU](https://huggingface.co/datasets/yale-nlp/MMVU) (validation split) | The dataset card states no license; check it before reuse. |
+
+```bibtex
+@inproceedings{fu2025video,
+  title={Video-MME: The First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis},
+  author={Fu, Chaoyou and Dai, Yuhan and Luo, Yongdong and Li, Lei and Ren, Shuhuai and Zhang, Renrui and Wang, Zihan and Zhou, Chenyu and Shen, Yunhang and Zhang, Mengdan and others},
+  booktitle={CVPR},
+  year={2025}
+}
+
+@inproceedings{li2024mvbench,
+  title={MVBench: A Comprehensive Multi-modal Video Understanding Benchmark},
+  author={Li, Kunchang and Wang, Yali and He, Yinan and Li, Yizhuo and Wang, Yi and Liu, Yi and Wang, Zun and Xu, Jilan and Chen, Guo and Luo, Ping and others},
+  booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages={22195--22206},
+  year={2024}
+}
+
+@misc{zhao2025mmvu,
+  title={MMVU: Measuring Expert-Level Multi-Discipline Video Understanding},
+  author={Yilun Zhao and Lujing Xie and Haowei Zhang and Guo Gan and Yitao Long and Zhiyuan Hu and Tongyan Hu and Weiyuan Chen and Chuhan Li and Junyang Song and Zhijian Xu and Chengye Wang and Weifeng Pan and Ziyao Shangguan and Xiangru Tang and Zhenwen Liang and Yixin Liu and Chen Zhao and Arman Cohan},
+  year={2025},
+  eprint={2501.12380},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2501.12380}
+}
+```

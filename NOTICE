@@ -3,3 +3,6 @@ video-lens borrows ideas (not code) from these open-source projects:
 - claude-watch (MIT): effort levels, timestamped frame names, cost awareness
 - video-context-plugin (MIT): private-URL auth, dependency bootstrap
 - mcp-video: frame sampling and caching plan (unlicensed; ideas only, no code copied)
+
+The benchmark data under benchmarks/ comes from Video-MME, MVBench and MMVU and keeps its
+original terms (not MIT). Authors, terms and citations: benchmarks/README.md#datasets-and-citations

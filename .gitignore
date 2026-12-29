@@ -11,3 +11,5 @@ dist/
 # CCR context directory
 .ccr/
 benchmarks/work/
+.claude/
+docs/research/

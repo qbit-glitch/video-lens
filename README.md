@@ -35,8 +35,6 @@ video-lens folder, so a relative file path from your own project would resolve i
 place. With `--project` the server keeps the caller's working directory. Even so, give
 video-lens the **absolute** path of any local file (the tool descriptions tell Claude to).
 
-On this machine that path is
-`/Users/qbit-glitch/Desktop/coding-projects/claude-video-understanding/video-lens`.
 Other MCP clients take the same command in their config, for example:
 
 ```json
@@ -224,3 +222,9 @@ design and plan this was built from.
 
 Ideas (not code) came from claude-real-video, claude-watch, video-context-plugin and mcp-video;
 see `NOTICE`.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The benchmark questions and results under
+`benchmarks/` come from third-party datasets (Video-MME, MVBench, MMVU) and keep their original
+terms, which are not MIT; see [`benchmarks/README.md`](benchmarks/README.md#datasets-and-citations).
